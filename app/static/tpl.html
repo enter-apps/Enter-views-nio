@@ -270,7 +270,23 @@
 </section>
 
 <!-- PEDIDOS -->
-<section style="background:#fff;border-radius:24px;border:1px dashed rgba(25,43,28,.25);padding:24px 32px;margin-top:20px"><h2 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-0.02em">O que o autor pede</h2><p style="margin:8px 0 0;font-size:14px;color:rgba(25,43,28,.7)">Em breve: depende da leitura dos pedidos na petição inicial, que ainda não entra na carga de dados.</p></section>
+<section style="background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(25,43,28,.06),0 12px 32px rgba(25,43,28,.08);border:1px solid rgba(25,43,28,.07);padding:28px 32px;margin-top:20px">
+ <h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:12px"><span style="width:6px;height:22px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200)"></span>O que o autor pede<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Pedidos lidos da petição inicial (obrigações de fazer, indenização e pedidos processuais), cruzados com a quebra escolhida. Abra um grupo para ver cada pedido; clique numa célula para filtrar o painel. {{pedNote}}</span></span></h2>
+ <div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:18px 0 18px">
+  <div style="display:inline-flex;flex-wrap:wrap;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px"><sc-for list="{{pedByOpts}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+  <div style="display:inline-flex;flex-wrap:wrap;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px"><sc-for list="{{pedMOpts}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+ </div>
+ <div style="{{pedGrid}}">
+  <div></div><sc-for list="{{pedHead}}" as="h" hint-placeholder-count="8"><div title="{{h.title}}" style="text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:rgba(25,43,28,.6);line-height:1.2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px">{{h.l}}</div></sc-for><div style="text-align:center;font-size:10.5px;font-weight:700;color:rgba(25,43,28,.6);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px">Total</div>
+ </div>
+ <sc-for list="{{pedRows}}" as="r" hint-placeholder-count="6">
+  <div style="{{pedGrid}}">
+   <button onClick="{{r.toggle}}" style="{{r.labStyle}}"><span style="width:12px;font-size:11px">{{r.chev}}</span><span style="white-space:nowrap">{{r.label}}</span><span style="font-weight:500;font-size:11px;color:rgba(25,43,28,.5);margin-left:auto;white-space:nowrap">{{r.nTxt}}</span></button>
+   <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="8"><button title="{{c.title}}" onClick="{{c.pick}}" style="{{c.style}}">{{c.txt}}</button></sc-for>
+   <button title="{{r.totTitle}}" onClick="{{r.totPick}}" style="{{r.totStyle}}">{{r.totTxt}}</button>
+  </div>
+ </sc-for>
+</section>
 
 </main>
 <!-- PAINEL LATERAL: APROFUNDAR SELEÇÃO -->
