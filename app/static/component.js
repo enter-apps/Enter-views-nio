@@ -147,7 +147,7 @@ class Component extends DCLogic {
     const pend=all.filter(r=>r.causa==='SUBSÍDIOS PENDENTE').length, semd=all.filter(r=>r.cs==='sem_documento').length;
     const pc=x=>all.length?(x/all.length*100).toFixed(1).replace('.',',')+'%':'—';
     const ativos=all.filter(r=>!r.enc).length; const encer=all.length-ativos;
-    const kpis=[{label:'Processos',value:NF(all.length),sub:NF(encer)+' encerrados ('+(all.length?(encer/all.length*100).toFixed(1).replace('.',','):'0')+'%)'},{label:'Valor da causa · soma e mediana',value:brlS(sum),sub:'Mediana '+(vals.length?'R$ '+NF(med(vals)):'—')+'\n'+NF(vals.length)+' casos com valor'},{label:'Subsídios pendentes',value:NF(pend),sub:pc(pend)+' da seleção'}];
+    const kpis=[{label:'Processos',value:NF(all.length),sub:NF(encer)+' encerrados ('+(all.length?(encer/all.length*100).toFixed(1).replace('.',','):'0')+'%)'},{label:'Valor da causa · mediana',value:vals.length?brlS(med(vals)):'—',sub:'Soma '+brlS(sum)},{label:'Subsídios pendentes',value:NF(pend),sub:pc(pend)+' da seleção'}];
     // chips
     const chips=[]; const ch=(k,l)=>chips.push({label:l,remove:()=>this.setState({[k]:null})});
     if(per) chips.push({label:'Período: '+per[0],remove:()=>{ this.stop(); this.setState({period:'all'}); }}); if(S.bucket) ch('bucket','Período do gráfico'); if(S.uf) ch('uf','UF do processo: '+S.uf); if(S.cuf) ch('cuf','UF do CEP: '+S.cuf);
@@ -180,14 +180,20 @@ class Component extends DCLogic {
     { const rkAll=R.filter(r=>pass(r,['risk'])), rk0=R.filter(r=>r.d!=null&&pass(r,['period','bucket','risk']));
       const ms=new Map(compl.map(m=>[m,{t:0,a:0,p:0}])); rk0.forEach(r=>{ const e=ms.get(mm(r)); if(!e) return; e.t++; if(r.g) e.a++; if(r.g==='a'||r.g==='b') e.p++; });
       const sh=(ml,f)=>{ let t=0,a=0; ml.forEach(m=>{ const e=ms.get(m); if(e){ t+=e.t; a+=f(e); } }); return t?a/t:null; };
+      const spk=(rows,f,agg)=>{ const by=new Map(); rows.forEach(r=>{ const k=mm(r); (by.get(k)||by.set(k,[]).get(k)).push(f(r)); }); const ag=agg||(a=>a.reduce((x,y)=>x+y,0)); const ys=compl.map(m=>ag(by.get(m)||[],m)), n=ys.length; if(n<2) return {line:'',area:''};
+        const mx=Math.max(...ys), mn=Math.min(...ys), lo=Math.max(0,mn-(mx-mn)*.25), P=ys.map((v,i)=>[2+i*(116/(n-1)),26-22*(v-lo)/Math.max(mx-lo,1e-9)]), q=a=>a.map(x=>x.toFixed(1)).join(',');
+        let d='M'+q(P[0]); for(let i=0;i<n-1;i++){ const p0=P[i-1]||P[i], p1=P[i], p2=P[i+1], p3=P[i+2]||p2; d+=' C'+q([p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6])+' '+q([p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6])+' '+q(p2); }
+        return {line:d,area:d+' L'+P[n-1][0].toFixed(1)+',30 L'+P[0][0].toFixed(1)+',30 Z'}; };
+      const bs=R.filter(r=>r.d!=null&&pass(r,['period','bucket']));
+      const du=m=>{ const y=Math.floor(m/100), mo=m%100, nd=new Date(y,mo+1,0).getDate(); let c=0; for(let d=1;d<=nd;d++){ const w=new Date(y,mo,d).getDay(); if(w!==0&&w!==6) c++; } return c||1; }; Object.assign(kpis[0],{hasSpark:true},spk(bs,()=>1,(a,m)=>a.length/du(m))); Object.assign(kpis[1],{hasSpark:true},spk(bs.filter(r=>r.v>0),r=>r.v,med));
       const mk=(label,nv,f,sub)=>{ const ser=compl.map(m=>{ const e=ms.get(m); return e&&e.t?f(e)/e.t:0; }), mx=Math.max(.001,...ser), n=ser.length;
         const spark=ser.map((v,i)=>(2+i*(116/Math.max(1,n-1))).toFixed(1)+','+(25-21*v/mx).toFixed(1)).join(' ');
         const sa=sh(Am,f), sb=sh(Bm,f), d=(sa!=null&&sb!=null&&hasB)?(sa-sb)*100:null;
         const tr=d==null?'sem período de comparação':(Math.abs(d)<.05?'■ estável':(d>0?'▲ +':'▼ −')+Math.abs(d).toFixed(1).replace('.',',')+' p.p.')+' '+(d==null?'':pA+labA+' '+pB+labB);
-        return {label,value:NF(nv),sub:sub(nv),hasSpark:true,spark,trend:tr,tstyle:'font-size:14px;font-weight:700;margin-top:4px;color:'+(d==null||Math.abs(d)<.05?'#A7AC98':d>0?'#C3FF05':'#32E000')}; };
-      const nR=rkAll.filter(r=>r.g).length, nP=rkAll.filter(r=>r.g==='a'||r.g==='b').length, pr=x=>rkAll.length?(x/rkAll.length*100).toFixed(1).replace('.',',')+'%':'—';
-      kpis.push(mk('Processos em área de risco',nR,e=>e.a,x=>pr(x)+' da seleção · subsídios ou autor'));
-      kpis.push(mk('Alegação de risco na petição',nP,e=>e.p,x=>pr(x)+' da seleção · extraído da petição')); }
+        return Object.assign({label,value:NF(nv),sub:sub(nv),hasSpark:true},spk(rk0.filter(f),()=>1)); };
+      const nR=rkAll.filter(r=>r.g==='s'||r.g==='b').length, nP=rkAll.filter(r=>r.g==='a'||r.g==='b').length, pr=x=>rkAll.length?(x/rkAll.length*100).toFixed(1).replace('.',',')+'%':'—';
+      kpis.push(mk('Área de risco nos subsídios',nR,r=>r.g==='s'||r.g==='b',x=>pr(x)+' da seleção'));
+      kpis.push(mk('Alegação de risco na petição',nP,r=>r.g==='a'||r.g==='b',x=>pr(x)+' da seleção')); }
     const pcs=p=>p==null?'novo':(p>=0?'+':'−')+Math.abs(Math.round(p*100))+'%';
     const dlt=(rows,kf)=>{ const g=new Map(); rows.forEach(r=>{ const a=inA(r), b=inB(r); if(!a&&!b) return; kf(r).forEach(k=>{ let e=g.get(k); if(!e){ e={k,a:0,b:0}; g.set(k,e); } a?e.a++:e.b++; }); });
       g.forEach(e=>{ e.eb=hasB?e.b*dA/dB:0; e.d=hasB?e.a-e.eb:0; e.pct=hasB&&e.b>0?(e.a/dA)/(e.b/dB)-1:null; }); return g; };
@@ -465,7 +471,7 @@ class Component extends DCLogic {
         ['Causa real',EN,'Classificação Enter da causa real do processo',34],['Área de risco',EN,'Subsídios (Enter) e petição inicial',26],['Macro grupos de alegação',EN,'Extraído da petição inicial',44],['Período do fato gerador',EN,'Extraído da petição inicial',22],
         ['Petição extraída',EN,'Extraído da petição inicial',14],['Pedidos',EN,'Extraído da petição inicial',50],['Assuntos da petição',EN,'Extraído da petição inicial',40],
         ['UF do CEP do autor',EN,'Extraído da petição inicial (CEP do autor)',12],['Região do CEP',EN,'CEP do autor cruzado com município (IBGE)',24],['Situação do CEP',EN,'Extraído da petição inicial',22],
-        ['Faixa de valor',EC,'Calculada a partir de Valor da causa',16],['Elegível para análise',EC,'Regra do billing',16]];
+        ['Faixa de valor',EC,'Calculada a partir de Valor da causa',16],['Elegível para análise',EC,'Regra do faturamento',16]];
       const GL={s:'Subsídios alegam',a:'Autor alega',b:'Subsídios e autor alegam'}, CSL={ok:'CEP encontrado',sem_documento:'Sem documento extraído',sem_cep:'Extraído sem CEP'};
       const hdr1=cols.map(c=>({v:c[1],s:c[1]===EL?1:2})), hdr2=cols.map(c=>({v:c[0],s:3}));
       const data=all.map(r=>{ const i=R.indexOf(r); const cnj=String(1000000+(i*7919)%9000000)+'-'+String(10+(i*13)%90)+'.2026.8.19.'+String(1+(i*37)%999).padStart(4,'0');
@@ -568,7 +574,7 @@ class Component extends DCLogic {
       vpOpts,varNote,mode1Opts:mdOpts(S.mode1,'mode1'),mode2Opts:mdOpts(S.mode2,'mode2'),isVol1:S.mode1!=='var',isVar1:S.mode1==='var',isVol2:S.mode2!=='var',isVar2:S.mode2==='var',pctOpts,
       headline,headSub,hasStory,hasSub,cards,labA:labA||'',labB:labB||'',cmpNote:hasB?('Comparação por dia útil, só meses completos: '+labA+' ('+Am.map(mlab).join(', ')+'; '+dA+' dias úteis) contra '+labB+' ('+Bm.map(mlab).join(', ')+'; '+dB+' dias úteis). Alta/baixa em casos = diferença contra o período de comparação ajustado aos dias úteis do atual.'):('Sem período de comparação com dados para '+labA+'.'),hasCmp:hasB,noCmp:!hasB,
       bridge,bridgeAxis,pedByOpts,pedMOpts,pedGrid,pedHead,pedRows,pedNote,bdimOpts,bridgeStart:NF(bStart),bridgeEnd:NF(bEnd),matRows,matHead,
-      nfOpts:[nf('sem_documento',nd,'Não encontrado: sem documento extraído'),nf('sem_cep',nc,'Não encontrado: extraído sem CEP')],
+      nfTxt:NF(nd)+' sem documento extraído e '+NF(nc)+' extraídos sem CEP',
       c2base:NF(r2.length),periodOpts,playOpts,periodOptsD,playOptsD,cmpOpts,i1:cards[0],i2:cards[1],i3:cards[2],i4:cards[3],macroNote,periodHead,c22base:NF(r22.length),cepFound:NF(found.length)+' ('+(r22.length?Math.round(found.length/r22.length*100):0)+'%)',macros};
   }
 }
