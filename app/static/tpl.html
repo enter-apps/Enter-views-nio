@@ -1,0 +1,373 @@
+
+<div style="min-height:2640px;background:linear-gradient(180deg,#F8F7F0 0%,#F8F7F0 40%,#D6E3D8 100%)">
+
+<!-- NAV -->
+<header style="background:linear-gradient(180deg,#192B1C 0%,#192B1C 55%,#192B1C 100%);color:#fff;position:relative;overflow:hidden">
+ <img src="/static/nio-ondas.png" alt="" aria-hidden="true" style="position:absolute;right:0;top:120px;width:min(46%,660px);height:auto;pointer-events:none;opacity:.85;z-index:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 35%);mask-image:linear-gradient(90deg,transparent 0,#000 35%)">
+ <div style="max-width:1400px;margin:0 auto;padding:0 40px;display:flex;align-items:center;gap:32px;height:72px;flex-wrap:wrap;position:relative;z-index:2;border-bottom:1px solid rgba(214,227,216,.14)">
+  <div style="display:flex;align-items:center;gap:14px;flex:none;position:relative;z-index:2;padding-left:2px"><img src="/static/nio-logo.png" alt="Nio" width="89" height="30" style="flex:none;width:89px;height:30px;display:block;object-fit:contain;position:relative;z-index:3;margin:4px 6px 4px 4px"><span style="width:1px;height:22px;background:rgba(214,227,216,.3)"></span><span style="font-weight:600;font-size:13px;color:#D6E3D8;letter-spacing:.01em">Visões executivas · Jurídico</span></div>
+  <nav style="display:flex;gap:4px;flex:0 1 auto;flex-wrap:wrap;background:rgba(255,255,255,.06);border:1px solid rgba(214,227,216,.14);border-radius:999px;padding:4px;margin-left:12px">
+   <a href="#" style="background:#32E000;color:#192B1C;font-weight:800;font-size:14px;padding:9px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(50,224,0,.35)">Entradas</a>
+   <a href="#" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Subsídios</a>
+   <a href="#" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Acordos</a>
+   <a href="#" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Gestão operacional</a>
+   <a href="#" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Encerramentos</a>
+  </nav>
+  <div style="font-size:12px;color:#D6E3D8;display:flex;align-items:center;gap:10px;margin-left:auto">Atualizado em {{updatedAt}}</div>
+ </div>
+ <!-- HERO -->
+ <div style="max-width:1400px;margin:0 auto;padding:44px 40px 92px;position:relative">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
+   <div>
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#32E000;display:flex;align-items:center;gap:10px">Mapa de entradas<span style="height:3px;width:34px;border-radius:3px;background:#32E000"></span></div>
+    <h1 style="margin:6px 0 0;font-size:52px;line-height:1.02;font-weight:800;letter-spacing:-0.03em;text-shadow:0 2px 24px rgba(0,0,0,.25)">Entradas</h1>
+    <p style="margin:12px 0 0;max-width:640px;color:#D6E3D8;font-size:15px;line-height:1.5">Quanto entra, de onde vem e do que se trata.<span class="nio-i dk"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Eixo do tempo: data de cadastro no eLaw. Clique em qualquer elemento dos gráficos para filtrar os demais.</span></span></p>
+   </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:28px">
+   <template data-for="kpis" data-as="k">
+    <div style="background:linear-gradient(160deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.04) 100%);border:1px solid rgba(214,227,216,.2);border-top:3px solid #32E000;border-radius:20px;padding:18px 20px;box-shadow:0 12px 32px rgba(0,0,0,.28);backdrop-filter:blur(6px)">
+     <div style="font-size:12px;font-weight:600;color:#D6E3D8">{{k.label}}</div>
+     <div style="font-size:32px;font-weight:800;letter-spacing:-0.02em;margin-top:6px;color:#fff">{{k.value}}</div>
+     <div style="font-size:12px;color:#A7AC98;margin-top:2px">{{k.sub}}</div>
+     <template data-if="k.hasSpark"><svg viewBox="0 0 120 28" width="100%" height="28" preserveAspectRatio="none" style="display:block;margin-top:6px" aria-hidden="true"><polyline points="{{k.spark}}" fill="none" stroke="#32E000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline></svg><div style="{{k.tstyle}}">{{k.trend}}</div></template>
+    </div>
+   </template>
+  </div>
+ </div>
+</header>
+
+<main style="max-width:1400px;margin:-44px auto 0;padding:0 40px 64px;position:relative">
+
+<!-- FILTROS (fixos ao rolar) -->
+<div style="position:sticky;top:8px;z-index:30">
+<section style="background:#fff;border-radius:20px;box-shadow:0 18px 40px rgba(25,43,28,.18),0 2px 6px rgba(25,43,28,.08);border:1px solid rgba(25,43,28,.08);padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+ <div style="font-weight:800;font-size:15px;white-space:nowrap">{{countText}} <span style="font-weight:500;font-size:12px;color:rgba(25,43,28,.6)">de {{totalText}} processos</span></div>
+ <div style="width:1px;height:24px;background:rgba(25,43,28,.14)"></div>
+ <button onClick="{{riskPick}}" role="switch" title="Filtra todos os gráficos e cards: processos em que os subsídios ou o autor alegam área de risco" style="{{riskBtn}}"><span style="{{riskTrack}}"><span style="{{riskKnob}}"></span></span>{{riskLbl}}</button><template data-if="showRk"><span style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center"><template data-for="rkOpts" data-as="l"><button onClick="{{l.pick}}" style="{{l.style}}"><span style="{{l.dot}}"></span>{{l.label}}</button></template></span></template>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;align-items:center;min-width:240px">
+  <template data-for="chips" data-as="c">
+   <span style="background:#D6E3D8;border-radius:999px;padding:5px 6px 5px 14px;font-size:12px;font-weight:700;display:inline-flex;gap:8px;align-items:center">{{c.label}}<button aria-label="Remover filtro" onClick="{{c.remove}}" style="border:0;background:rgba(25,43,28,.15);width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:12px;line-height:1;padding:0">×</button></span>
+  </template>
+ </div>
+ <template data-if="hasChips"><button onClick="{{clearAll}}" style="border:1px solid rgba(25,43,28,.2);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:13px;cursor:pointer">Limpar filtros</button></template>
+ <button onClick="{{openDw}}" title="Abre um painel lateral que analisa só a seleção atual: o que está crescendo, quem está por trás e o que fazer" style="border:0;background:#32E000;color:#192B1C;border-radius:999px;padding:9px 18px;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(50,224,0,.35)">Aprofundar seleção<span aria-hidden="true">›</span></button>
+ <button onClick="{{exportPick}}" title="Baixa um xlsx com uma linha por CNJ, com os filtros atuais, indicando a origem de cada coluna (eLaw ou Enter)" style="border:0;background:#192B1C;color:#fff;border-radius:999px;padding:9px 18px;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px"><span aria-hidden="true" style="color:#32E000">↓</span>{{exportLbl}}</button>
+</section>
+
+<!-- FILTROS DE PERÍODO -->
+<section style="background:#fff;border-radius:18px;border:1px solid rgba(25,43,28,.08);box-shadow:0 1px 2px rgba(25,43,28,.05),0 6px 18px rgba(25,43,28,.06);padding:10px 16px;margin-top:8px">
+ <div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center">
+  <label style="display:inline-flex;align-items:center;gap:8px"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55)">Período</span><select aria-label="Período" onChange="{{setPer}}" style="{{selP}}"><template data-for="perSel" data-as="o"><option value="{{o.v}}" selected="{{o.sel}}" disabled="{{o.dis}}">{{o.label}}</option></template></select></label>
+  <div style="display:flex;gap:4px"><template data-for="playOpts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div>
+  <label style="display:inline-flex;align-items:center;gap:8px"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55)">Comparar</span><select aria-label="Comparar com" onChange="{{setCmp}}" style="{{selC}}"><template data-for="cmpSel" data-as="o"><option value="{{o.v}}" selected="{{o.sel}}" disabled="{{o.dis}}">{{o.label}}</option></template></select><span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">{{cmpNote}}</span></span></label>
+  <span style="width:1px;height:22px;background:rgba(25,43,28,.12)" aria-hidden="true"></span>
+  <button onClick="{{eligPick}}" role="switch" style="{{eligBtn}}"><span style="{{eligTrack}}"><span style="{{eligKnob}}"></span></span>{{eligLbl}}</button><span class="nio-i" style="margin-left:-10px"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Remove da análise os processos que o billing não considera (regra simulada). Desligue para ver a base eLaw inteira.</span></span>
+  <span role="group" aria-label="Célula" style="display:inline-flex;align-items:center;gap:4px"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:4px">Célula</span><template data-for="celPills" data-as="o"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="{{o.style}}">{{o.label}}</button></template></span>
+  <select aria-label="Status" onChange="{{setSt}}" style="{{selS}}"><template data-for="stOpts" data-as="o"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></template></select>
+  <button onClick="{{togMore}}" aria-expanded="{{moreOpen}}" style="{{moreBtn}}">{{moreLbl}}</button>
+ </div>
+ <template data-if="moreOpen"><div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(25,43,28,.08)">
+  <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:rgba(25,43,28,.7)">Cadastro <input type="date" aria-label="Cadastro inicial" min="{{dtMin}}" max="{{dtMax}}" value="{{dcF}}" onChange="{{setDcF}}" style="{{selSt}}"> a <input type="date" aria-label="Cadastro final" min="{{dtMin}}" max="{{dtMax}}" value="{{dcT}}" onChange="{{setDcT}}" style="{{selSt}}"></span>
+  <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:rgba(25,43,28,.7)">Distribuição <input type="date" aria-label="Distribuição inicial" min="{{dtMin}}" max="{{dtMax}}" value="{{ddF}}" onChange="{{setDdF}}" style="{{selSt}}"> a <input type="date" aria-label="Distribuição final" min="{{dtMin}}" max="{{dtMax}}" value="{{ddT}}" onChange="{{setDdT}}" style="{{selSt}}"></span>
+  <span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">{{refNote}}</span></span>
+ </div></template>
+</section>
+</div>
+
+<!-- HISTÓRIA -->
+<template data-if="hasStory"><section style="position:relative;overflow:hidden;background:linear-gradient(135deg,#192B1C 0%,#192B1C 60%,#192B1C 100%);color:#fff;border-radius:20px;box-shadow:0 12px 28px rgba(25,43,28,.24);border:1px solid rgba(50,224,0,.18);padding:9px 16px;margin-top:10px">
+ <img src="/static/nio-ondas.png" alt="" aria-hidden="true" style="position:absolute;right:-30px;bottom:-60px;width:360px;opacity:.25;pointer-events:none">
+ <div style="position:relative;z-index:1">
+  <div style="position:relative">
+   <div style="position:absolute;left:12px;top:18px;bottom:18px;width:2px;background:linear-gradient(180deg,rgba(50,224,0,.55),rgba(50,224,0,.12))"></div>
+   <div style="display:flex;align-items:flex-start;gap:10px;padding:0 0 3px">
+    <span style="display:flex;flex:none;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;border:1.5px solid #32E000;background:#192B1C;color:#32E000;position:relative;z-index:1"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></span>
+    <span style="flex:1;min-width:0"><span style="display:block;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#32E000">A história do período<span class="nio-i dk"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Coral = mais entradas, verde-neon = menos. Altas só com no mínimo 30 casos. Clique numa linha para filtrar.</span></span></span><span style="display:block;font-size:13.5px;line-height:1.3;font-weight:800;letter-spacing:-0.01em;max-width:1000px">{{headline}}</span><template data-if="hasSub"><span style="display:block;margin-top:1px;font-size:11px;line-height:1.4;color:rgba(255,255,255,.7);max-width:1000px">{{headSub}}</span></template></span>
+   </div>
+ <template data-if="i1.show"><button onClick="{{i1.pick}}" style="display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#fff;text-align:left;padding:2px 0;cursor:pointer">
+   <span style="display:flex;flex:none;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;border:1.5px solid #32E000;background:rgba(50,224,0,.14);color:#32E000;position:relative;z-index:1"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 8.5l7 7"></path><path d="M15.5 9v6.5H9"></path></svg></span>
+   <span style="flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px"><span style="font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);min-width:78px">{{i1.t}}</span><span style="font-size:12.5px;font-weight:800;letter-spacing:-0.01em">{{i1.big}}</span><span style="font-size:10.5px;color:rgba(255,255,255,.6)">{{i1.sub}}</span></span>
+   <span style="flex:none;font-size:10.5px;font-weight:800;color:#32E000;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:2px 9px;white-space:nowrap">{{i1.chip}}</span>
+  </button></template>
+ <template data-if="i2.show"><button onClick="{{i2.pick}}" style="display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#fff;text-align:left;padding:2px 0;cursor:pointer">
+   <span style="display:flex;flex:none;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;border:1.5px solid #FF7676;background:rgba(244,67,108,.16);color:#FF7676;position:relative;z-index:1"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 15.5l7-7"></path><path d="M9 8.5h6.5V15"></path></svg></span>
+   <span style="flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px"><span style="font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);min-width:78px">{{i2.t}}</span><span style="font-size:12.5px;font-weight:800;letter-spacing:-0.01em">{{i2.big}}</span><span style="font-size:10.5px;color:rgba(255,255,255,.6)">{{i2.sub}}</span></span>
+   <span style="flex:none;font-size:10.5px;font-weight:800;color:#FF7676;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:2px 9px;white-space:nowrap">{{i2.chip}}</span>
+  </button></template>
+ <template data-if="i3.show"><button onClick="{{i3.pick}}" style="display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#fff;text-align:left;padding:2px 0;cursor:pointer">
+   <span style="display:flex;flex:none;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;border:1.5px solid #FD8004;background:rgba(253,128,4,.16);color:#FD8004;position:relative;z-index:1"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.5"></circle></svg></span>
+   <span style="flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px"><span style="font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);min-width:78px">{{i3.t}}</span><span style="font-size:12.5px;font-weight:800;letter-spacing:-0.01em">{{i3.big}}</span><span style="font-size:10.5px;color:rgba(255,255,255,.6)">{{i3.sub}}</span></span>
+   <span style="flex:none;font-size:10.5px;font-weight:800;color:#FD8004;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:2px 9px;white-space:nowrap">{{i3.chip}}</span>
+  </button></template>
+ <template data-if="i4.show"><button onClick="{{i4.pick}}" style="display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#fff;text-align:left;padding:2px 0;cursor:pointer">
+   <span style="display:flex;flex:none;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;border:1.5px solid #D6E3D8;background:rgba(214,227,216,.12);color:#D6E3D8;position:relative;z-index:1"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"></path><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"></path></svg></span>
+   <span style="flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px"><span style="font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);min-width:78px">{{i4.t}}</span><span style="font-size:12.5px;font-weight:800;letter-spacing:-0.01em">{{i4.big}}</span><span style="font-size:10.5px;color:rgba(255,255,255,.6)">{{i4.sub}}</span></span>
+   <span style="flex:none;font-size:10.5px;font-weight:800;color:#D6E3D8;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:2px 9px;white-space:nowrap">{{i4.chip}}</span>
+  </button></template>
+  </div>
+ </div>
+</section></template>
+
+<!-- GRÁFICO 1 -->
+<section style="background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(25,43,28,.06),0 12px 32px rgba(25,43,28,.08);border:1px solid rgba(25,43,28,.07);padding:28px 32px;margin-top:20px">
+ <div style="display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start">
+  <div style="max-width:560px">
+   <h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:12px"><span style="width:6px;height:22px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200)"></span>Evolução do mix de entrada<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Processos por {{groupName}} de cadastro, empilhados por {{stackName}}. Pontos verdes: entradas por dia útil (eixo à direita). Em 100% as colunas mostram só o perfil, sem o volume. Base: {{c1base}} processos com data de cadastro. * período em andamento. Dias úteis: calendário nacional simples. Causa real: classificação do subsídio mais recente; sem subsídio, “SUBSÍDIOS PENDENTE”.</span></span></h2>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+   <button onClick="{{riskPick}}" role="switch" title="Filtra todos os gráficos e cards: processos em que os subsídios ou o autor alegam área de risco" style="{{riskBtn}}"><span style="{{riskTrack}}"><span style="{{riskKnob}}"></span></span>{{riskLbl}}</button><template data-if="showRk"><span style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center"><template data-for="rkOpts" data-as="l"><button onClick="{{l.pick}}" style="{{l.style}}"><span style="{{l.dot}}"></span>{{l.label}}</button></template></span></template>
+   <div style="display:inline-flex;flex-wrap:wrap;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px">
+    <template data-for="stackOpts" data-as="o"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="{{o.style}}">{{o.label}}</button></template>
+   </div>
+   <div style="display:inline-flex;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px">
+    <template data-for="pctOpts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template>
+   </div>
+   <div style="display:inline-flex;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px">
+    <template data-for="groupOpts" data-as="o"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="{{o.style}}">{{o.label}}</button></template>
+   </div>
+  </div>
+ </div>
+ <div style="position:relative;height:300px;margin:28px 52px 0 48px">
+  <template data-for="grid" data-as="g">
+   <div style="{{g.style}}"></div>
+   <div style="{{g.lstyle}}">{{g.left}}</div>
+   <div style="{{g.rstyle}}">{{g.right}}</div>
+  </template>
+  <div style="position:absolute;right:-52px;top:-22px;font-size:11px;font-weight:700;color:#1A7200">por dia útil</div>
+  <div style="position:absolute;inset:0;display:flex;align-items:flex-end;gap:8px">
+   <template data-for="cols" data-as="c">
+    <div class="nio-col" style="flex:1;min-width:0;height:100%;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">
+     <div style="{{c.stackStyle}}">
+      <template data-for="c.segs" data-as="s"><button onClick="{{s.pick}}" aria-label="{{s.title}}" style="{{s.style}}">{{s.txt}}</button></template>
+     </div>
+     <div style="{{c.totStyle}}">{{c.tot}}</div>
+     <div style="{{c.dotStyle}}"></div>
+     <div class="nio-tip" style="{{c.tipStyle}}"><div style="font-weight:800;font-size:13px">{{c.tipTitle}}</div><div style="opacity:.75;margin:2px 0 6px">{{c.tipSub}}</div><template data-for="c.tipRows" data-as="t"><div style="display:flex;align-items:center;gap:8px;padding:2px 0"><span style="{{t.dot}}"></span><span style="flex:1;min-width:0">{{t.label}}</span><b>{{t.val}}</b></div></template></div>
+    </div>
+   </template>
+  </div>
+ </div>
+ <div style="display:flex;gap:8px;margin:10px 52px 0 48px">
+  <template data-for="cols" data-as="c"><button onClick="{{c.pickBucket}}" style="{{c.labelStyle}}">{{c.label}}</button></template>
+ </div>
+ <div style="display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:20px">
+  <template data-for="legend" data-as="l"><button onClick="{{l.pick}}" style="{{l.style}}"><span style="{{l.dot}}"></span>{{l.label}}</button></template>
+ </div>
+</section>
+
+<!-- MAPAS -->
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px">
+ <section style="background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(25,43,28,.06),0 12px 32px rgba(25,43,28,.08);border:1px solid rgba(25,43,28,.07);padding:28px 32px">
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
+   <div><h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:12px"><span style="width:6px;height:22px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200)"></span>Onde estão os processos<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">UF do processo (base eLaw). Aproxime (botão + ou roda do mouse) para ver bolhas por {{bubHint1}}; o tamanho segue a métrica escolhida. Base: {{c2base}} processos. Soma e mediana consideram só casos com valor informado. Contornos: @svg-maps/brazil (CC BY 4.0).</span></span></h2></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <div style="display:inline-flex;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px"><template data-for="bubOpts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div>
+    <div style="display:inline-flex;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px"><template data-for="mode1Opts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div>
+    <template data-if="isVol1"><div style="display:inline-flex;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px"><template data-for="metricOpts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div></template><template data-if="isVar1"><div style="display:inline-flex;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px"><template data-for="vpOpts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div></template>
+   </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px">
+   <button title="Afastar" onClick="{{zOut1}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C">−</button><button title="Aproximar" onClick="{{zIn1}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C">+</button><button onClick="{{zReset1}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C;font-size:12.5px">Brasil</button>
+   <template data-if="hasUf"><button onClick="{{zFit1}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C;font-size:12.5px">Enquadrar UF</button></template>
+   <span style="width:8px"></span><button title="Esquerda" onClick="{{panL1}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C">◀</button><button title="Cima" onClick="{{panU1}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C">▲</button><button title="Baixo" onClick="{{panD1}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C">▼</button><button title="Direita" onClick="{{panR1}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C">▶</button>
+   <span style="font-size:12px;font-weight:700;color:#1A7200;margin-left:6px">Zoom {{zoomLabel1}}</span>
+  </div>
+  <div onWheel="{{wheel1}}" onMouseDown="{{down1}}" onMouseMove="{{move1}}" onMouseUp="{{up1}}" onMouseLeave="{{up1}}" style="position:relative;margin:10px auto 0;width:100%;max-width:620px;overflow:hidden;border-radius:16px;background:#F8F7F0;cursor:grab;user-select:none">
+  <svg viewBox="{{viewBox1}}" style="display:block;width:100%;height:auto" role="img" aria-label="Mapa do Brasil por UF">
+   <template data-for="tilesUF" data-as="p">
+    <g onClick="{{p.pick}}" style="cursor:pointer"><title>{{p.title}}</title><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" vector-effect="non-scaling-stroke" stroke-linejoin="round" opacity="{{p.op}}"></path></g>
+   </template>
+  </svg>
+   <template data-for="tilesUF" data-as="p"><div style="{{p.lbl}}"><div style="font-size:11px;font-weight:800">{{p.uf}}</div><div style="font-size:9.5px;font-weight:700">{{p.showVal}}</div></div></template>
+   <template data-for="bubbles1" data-as="b"><button title="{{b.title}}" onClick="{{b.pick}}" style="{{b.style}}">{{b.n}}<span style="position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;color:#192B1C;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff">{{b.name}}</span></button></template>
+  </div>
+  <template data-if="isVol1"><div style="display:flex;align-items:center;gap:10px;margin-top:18px;font-size:11px;color:rgba(25,43,28,.6)"><span>menor</span><span style="flex:0 0 140px;height:8px;border-radius:99px;background:linear-gradient(90deg,#D6E3D8,#1A7200,#192B1C)"></span><span>maior</span></div></template><template data-if="isVar1"><div style="display:flex;align-items:center;gap:10px;margin-top:18px;font-size:11px;color:rgba(25,43,28,.6)"><span>queda</span><span style="flex:0 0 180px;height:8px;border-radius:99px;background:linear-gradient(90deg,#93DACF,#F8F7F0,#1A7200)"></span><span>{{varNote}}</span></div></template>
+ </section>
+ <section style="background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(25,43,28,.06),0 12px 32px rgba(25,43,28,.08);border:1px solid rgba(25,43,28,.07);padding:28px 32px">
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
+   <div><h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:12px"><span style="width:6px;height:22px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200)"></span>De onde vêm os autores<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">UF do CEP do autor, lido da petição (extrator de partes e advogados). O CEP é do autor, não do escritório. Aproxime para ver bolhas por município. Base: {{c22base}} processos; CEP encontrado em {{cepFound}}. Na versão real, a posição por município depende de uma tabela CEP para município na base. Contornos: @svg-maps/brazil (CC BY 4.0).</span></span></h2></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <div style="display:inline-flex;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px"><template data-for="mode2Opts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div>
+    <template data-if="isVol2"><div style="display:inline-flex;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px"><template data-for="cmetricOpts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div></template><template data-if="isVar2"><div style="display:inline-flex;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px"><template data-for="vpOpts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div></template>
+   </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px">
+   <button title="Afastar" onClick="{{zOut}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C">−</button><button title="Aproximar" onClick="{{zIn}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C">+</button><button onClick="{{zReset}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C;font-size:12.5px">Brasil</button>
+   <template data-if="hasCuf"><button onClick="{{zFit}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C;font-size:12.5px">Enquadrar UF</button></template>
+   <span style="width:8px"></span><button title="Esquerda" onClick="{{panL}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C">◀</button><button title="Cima" onClick="{{panU}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C">▲</button><button title="Baixo" onClick="{{panD}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C">▼</button><button title="Direita" onClick="{{panR}}" style="border:1px solid rgba(25,43,28,.18);background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 10px;font-size:15px;font-weight:800;cursor:pointer;color:#192B1C">▶</button>
+   <span style="font-size:12px;font-weight:700;color:#1A7200;margin-left:6px">Zoom {{zoomLabel}}</span>
+  </div>
+  <div onWheel="{{wheel}}" onMouseDown="{{down}}" onMouseMove="{{move}}" onMouseUp="{{up}}" onMouseLeave="{{up}}" style="position:relative;margin:10px auto 0;width:100%;max-width:620px;overflow:hidden;border-radius:16px;background:#F8F7F0;cursor:grab;user-select:none">
+  <svg viewBox="{{viewBox}}" style="display:block;width:100%;height:auto" role="img" aria-label="Mapa do Brasil por UF">
+   <template data-for="tilesCEP" data-as="p">
+    <g onClick="{{p.pick}}" style="cursor:pointer"><title>{{p.title}}</title><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" vector-effect="non-scaling-stroke" stroke-linejoin="round" opacity="{{p.op}}"></path></g>
+   </template>
+  </svg>
+   <template data-for="tilesCEP" data-as="p"><div style="{{p.lbl}}"><div style="font-size:11px;font-weight:800">{{p.uf}}</div><div style="font-size:9.5px;font-weight:700">{{p.showVal}}</div></div></template>
+   <template data-for="bubbles" data-as="b"><button title="{{b.title}}" onClick="{{b.pick}}" style="{{b.style}}">{{b.n}}<span style="position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;color:#192B1C;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff">{{b.name}}</span></button></template>
+  </div>
+  <template data-if="isVar2"><div style="display:flex;align-items:center;gap:10px;margin-top:18px;font-size:11px;color:rgba(25,43,28,.6)"><span>queda</span><span style="flex:0 0 180px;height:8px;border-radius:99px;background:linear-gradient(90deg,#93DACF,#F8F7F0,#1A7200)"></span><span>{{varNote}}</span></div></template>
+<template data-if="showLeg2">  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px"><span style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(25,43,28,.55)">{{rkLegLbl}}</span><template data-for="rkLegMap2" data-as="l"><button onClick="{{l.pick}}" style="{{l.style}}"><span style="{{l.dot}}"></span>{{l.label}}</button></template></div></template>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+   <template data-for="nfOpts" data-as="n"><button onClick="{{n.pick}}" style="{{n.style}}"><span style="font-size:13px;font-weight:700;margin-right:8px">{{n.value}}</span>{{n.label}}</button></template>
+  </div>
+ </section>
+</div>
+
+<!-- MACRO GRUPOS -->
+<section style="background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(25,43,28,.06),0 12px 32px rgba(25,43,28,.08);border:1px solid rgba(25,43,28,.07);padding:28px 32px;margin-top:20px">
+ <h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:12px"><span style="width:6px;height:22px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200)"></span>Macro grupos de alegação<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Processos por macro grupo (extrator de alegações). Um processo pode ter mais de um grupo, então os percentuais somam mais de 100%. Escolha um período ou reproduza: as barras e as linhas se formam semestre a semestre e todo o painel acompanha. {{macroNote}}</span></span></h2>
+ <div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:0 0 18px">
+  <div style="display:inline-flex;flex-wrap:wrap;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px"><template data-for="periodOpts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div>
+  <div style="display:inline-flex;gap:8px"><template data-for="playOpts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div>
+  <div style="font-size:13px;font-weight:700;color:#1A7200">Exibindo: {{periodHead}}</div>
+ </div>
+ <div style="display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr) 130px 260px;gap:16px;padding:0 12px 8px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.5)"><div>Macro grupo</div><div>Processos</div><div style="text-align:right">Nº · % da base</div><div>Variação vs comparação</div></div>
+ <template data-for="macros" data-as="m">
+  <button onClick="{{m.pick}}" style="{{m.rowStyle}}">
+   <div style="font-weight:700;font-size:14px;text-align:left">{{m.name}}</div>
+   <div style="height:22px;background:#F8F7F0;border-radius:8px;overflow:hidden"><div style="{{m.barStyle}}"></div></div>
+   <div style="text-align:right;font-weight:800;font-size:16px">{{m.n}}<div style="font-weight:500;font-size:11px;color:rgba(25,43,28,.6)">{{m.pct}} da base</div></div>
+   <div style="display:flex;align-items:center;gap:14px">
+    <svg viewBox="0 0 120 34" width="120" height="34" aria-hidden="true"><rect x="{{m.shadeX}}" y="0" width="{{m.shadeW}}" height="34" fill="#D6E3D8" opacity=".7"></rect><polyline fill="none" stroke="#1A7200" stroke-width="2.2" stroke-linejoin="round" points="{{m.pts}}"></polyline><circle cx="{{m.lx}}" cy="{{m.ly}}" r="3.6" fill="#32E000" stroke="#192B1C" stroke-width="1.4"></circle></svg>
+    <div style="text-align:left;font-size:13px;font-weight:800;line-height:1.25"><span style="{{m.arrowStyle}}">{{m.arrow}}</span> {{m.rel}}<div style="font-weight:500;font-size:11.5px;color:rgba(25,43,28,.6)">{{m.abs}} casos/mês</div></div>
+   </div>
+  </button>
+ </template>
+</section>
+
+<!-- MATRIZ -->
+<section style="background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(25,43,28,.06),0 12px 32px rgba(25,43,28,.08);border:1px solid rgba(25,43,28,.07);padding:28px 32px;margin-top:20px">
+ <h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:12px"><span style="width:6px;height:22px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200)"></span>Onde cada tipo de alegação nasce<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">As 10 UFs com mais casos contra os 7 macro grupos. O número grande é o volume do período; o pequeno, a variação em casos contra o período de comparação. Cor: quanto mais escuro, mais casos no período. Clique numa célula para filtrar UF e macro grupo. Um processo pode estar em mais de um macro grupo.</span></span></h2>
+ <div style="display:inline-flex;flex-wrap:wrap;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px;margin-top:16px"><template data-for="matMOpts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div>
+ <div style="margin-top:14px;display:grid;grid-template-columns:70px repeat(7,minmax(0,1fr));gap:6px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:rgba(25,43,28,.55);padding-bottom:6px">
+  <div></div><template data-for="matHead" data-as="h"><div title="{{h.title}}" style="text-align:center">{{h.l}}</div></template>
+ </div>
+ <template data-for="matRows" data-as="r">
+  <div style="display:grid;grid-template-columns:70px repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px;align-items:stretch">
+   <button title="Filtrar todos os cards por esta UF" onClick="{{r.ufPick}}" style="{{r.ufStyle}}">{{r.uf}}<span style="font-weight:500;font-size:11px;color:rgba(25,43,28,.55)">{{r.total}} casos</span></button>
+   <template data-for="r.cells" data-as="c"><button title="{{c.title}}" onClick="{{c.pick}}" style="{{c.style}}">{{c.txt}}<div style="font-size:10.5px;font-weight:600;opacity:.85">{{c.sub}}</div></button></template>
+  </div>
+ </template>
+</section>
+
+<!-- PONTE -->
+<section style="background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(25,43,28,.06),0 12px 32px rgba(25,43,28,.08);border:1px solid rgba(25,43,28,.07);padding:28px 32px;margin-top:20px">
+ <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
+  <div><h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:12px"><span style="width:6px;height:22px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200)"></span>O que explica a variação<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Das entradas do período de comparação (ajustadas aos dias úteis do atual) até as do período atual. Cada barra mostra quanto uma categoria somou ou tirou; clique numa barra para filtrar. Antes: {{bridgeStart}} casos. Depois: {{bridgeEnd}} casos. Cor: quanto mais escuro, maior o efeito; barras listradas reduzem as entradas. {{bridgeAxis}} Em macro grupo um processo pode ter mais de um grupo, então sobra um ajuste de sobreposição.</span></span></h2></div>
+  <div style="display:inline-flex;flex-wrap:wrap;background:#F8F7F0;border-radius:999px;padding:4px;gap:2px"><template data-for="bdimOpts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div>
+ </div>
+ <template data-if="noCmp"><div style="margin-top:22px;padding:28px;border:1px dashed #A7AC98;border-radius:18px;background:#F8F7F0;font-size:14px;color:rgba(25,43,28,.7)">Sem período de comparação com dados. Escolha um período e uma base de comparação com meses completos na base.</div></template>
+ <template data-if="hasCmp">
+<div style="position:relative;height:330px;margin:18px 0 0">
+  <div style="position:absolute;left:0;right:0;top:284px;border-top:1px solid rgba(25,43,28,.25)"></div>
+  <template data-for="bridge" data-as="b">
+   <button title="{{b.title}}" onClick="{{b.pick}}" style="{{b.box}}"><div style="{{b.conStyle}}"></div><div style="{{b.barStyle}}"></div><div style="{{b.valStyle}}">{{b.val}}</div><div style="{{b.labStyle}}">{{b.lab}}<div style="font-weight:500;font-size:11px;color:rgba(25,43,28,.6)">{{b.sub}}</div></div></button>
+  </template>
+ </div>
+ </template>
+</section>
+
+<!-- PEDIDOS -->
+<section style="background:#fff;border-radius:24px;border:1px dashed rgba(25,43,28,.25);padding:24px 32px;margin-top:20px"><h2 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-0.02em">O que o autor pede</h2><p style="margin:8px 0 0;font-size:14px;color:rgba(25,43,28,.7)">Em breve: depende da leitura dos pedidos na petição inicial, que ainda não entra na carga de dados.</p></section>
+
+</main>
+<!-- PAINEL LATERAL: APROFUNDAR SELEÇÃO -->
+<template data-if="dwFab"><button onClick="{{openDw}}" style="position:fixed;right:24px;bottom:24px;z-index:70;border:0;background:#32E000;color:#192B1C;border-radius:999px;padding:13px 22px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 10px 30px rgba(25,43,28,.35);display:inline-flex;gap:8px;align-items:center">{{dwFabLbl}}<span aria-hidden="true">›</span></button></template>
+<template data-if="dwOpen">
+<div style="position:fixed;left:0;top:0;right:0;bottom:0;z-index:80">
+ <button aria-label="Fechar painel" onClick="{{closeDw}}" style="position:absolute;left:0;top:0;right:0;bottom:0;width:100%;border:0;padding:0;background:rgba(25,43,28,.38);cursor:pointer"></button>
+ <aside style="position:absolute;top:0;right:0;bottom:0;width:min(660px,100vw);background:#F8F7F0;box-shadow:-24px 0 60px rgba(25,43,28,.28);overflow:auto">
+  <div style="position:sticky;top:0;z-index:5;background:#192B1C;color:#fff;padding:20px 24px 18px">
+   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+    <div>
+     <div style="font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#32E000;display:flex;align-items:center;gap:10px">Aprofundar<span style="height:3px;width:28px;border-radius:3px;background:#32E000"></span></div>
+     <div style="font-size:26px;font-weight:800;letter-spacing:-0.02em;margin-top:4px">{{dwCount}} processos</div>
+    </div>
+    <button aria-label="Fechar painel" onClick="{{closeDw}}" style="border:1px solid rgba(214,227,216,.35);background:transparent;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;flex:none">×</button>
+   </div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+    <template data-if="dwHasScope"><template data-for="chips" data-as="c"><span style="background:rgba(214,227,216,.16);border-radius:999px;padding:4px 5px 4px 12px;font-size:11.5px;font-weight:700;display:inline-flex;gap:7px;align-items:center">{{c.label}}<button aria-label="Remover filtro" onClick="{{c.remove}}" style="border:0;background:rgba(255,255,255,.2);color:#fff;width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:11px;line-height:1;padding:0">×</button></span></template></template>
+    <template data-if="dwHasScope"><span style="font-size:12px;color:#D6E3D8">Toda a seleção atual</span></template>
+   </div>
+  </div>
+  <div style="padding:6px 24px 40px">
+   <section style="background:#fff;border-radius:18px;border:1px solid rgba(25,43,28,.08);box-shadow:0 1px 2px rgba(25,43,28,.05);padding:18px 20px;margin-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0;font-size:16px;font-weight:800;letter-spacing:-0.01em;display:flex;align-items:center"><span style="width:5px;height:16px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200);margin-right:10px"></span>O que está mudando aqui?<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">{{dwRankInfo}}</span></span></h3><div style="display:inline-flex;flex-wrap:wrap;background:#F8F7F0;border-radius:999px;padding:3px;gap:1px"><template data-for="dwDirs" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div></div>
+    <div style="display:inline-flex;flex-wrap:wrap;background:#F8F7F0;border-radius:999px;padding:3px;gap:1px;margin-top:12px"><template data-for="dwDims" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div>
+    <div style="margin-top:10px">
+     <template data-for="dwRank" data-as="x">
+      <button onClick="{{x.pick}}" style="{{x.rowStyle}}">
+       <div style="min-width:0"><div style="font-weight:700;font-size:13px;line-height:1.25">{{x.name}}</div><div style="font-size:11px;color:rgba(25,43,28,.6);margin-top:1px">{{x.sub}}</div></div>
+       <div style="background:#F8F7F0;border-radius:6px;height:12px;overflow:hidden"><div style="{{x.barStyle}}"></div></div>
+       <div style="text-align:right;font-size:12.5px;font-weight:800;white-space:nowrap"><span style="{{x.aStyle}}">{{x.arrow}}</span> {{x.delta}}<div style="font-weight:600;font-size:11px;color:rgba(25,43,28,.6)">{{x.rel}}</div></div>
+      </button>
+     </template>
+     <template data-if="dwRankNone"><div style="padding:18px 10px;font-size:13px;color:rgba(25,43,28,.6)">Nada relevante neste recorte.</div></template>
+    </div>
+   </section>
+   <section style="background:#fff;border-radius:18px;border:1px solid rgba(25,43,28,.08);box-shadow:0 1px 2px rgba(25,43,28,.05);padding:18px 20px;margin-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 style="margin:0;font-size:16px;font-weight:800;letter-spacing:-0.01em;display:flex;align-items:center"><span style="width:5px;height:16px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200);margin-right:10px"></span>Quem está por trás?<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Advogado ou escritório que assina a petição inicial, na seleção atual. Campo extraído da petição pelo extrator de partes e advogados. Clique numa linha para filtrar toda a aba.</span></span></h3><div style="font-size:12px;font-weight:800;color:#1A7200">{{dwWhoHead}}</div></div>
+    <div style="margin-top:10px">
+     <template data-for="dwWho" data-as="x">
+      <button onClick="{{x.pick}}" style="{{x.rowStyle}}">
+       <div style="min-width:0"><div style="font-weight:700;font-size:13px;line-height:1.25">{{x.name}}</div><div style="font-size:11px;color:rgba(25,43,28,.6);margin-top:1px">{{x.sub}}</div></div>
+       <div style="background:#F8F7F0;border-radius:6px;height:12px;overflow:hidden"><div style="{{x.barStyle}}"></div></div>
+       <div style="text-align:right;font-size:13px;font-weight:800">{{x.val}}<div style="font-weight:600;font-size:11px;color:rgba(25,43,28,.6)">{{x.val2}}</div></div>
+      </button>
+     </template>
+    </div>
+   </section>
+   <section style="background:#fff;border-radius:18px;border:1px solid rgba(25,43,28,.08);box-shadow:0 1px 2px rgba(25,43,28,.05);padding:18px 20px;margin-top:14px">
+    <h3 style="margin:0;font-size:16px;font-weight:800;letter-spacing:-0.01em;display:flex;align-items:center"><span style="width:5px;height:16px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200);margin-right:10px"></span>O que fazer com isso?<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Números de ação da seleção atual. A tendência compara o ritmo por dia útil do período atual com o de comparação.</span></span></h3>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px">
+     <template data-for="dwActs" data-as="a">
+      <div style="background:#F8F7F0;border-radius:14px;padding:13px 15px">
+       <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);display:flex;align-items:center">{{a.label}}<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">{{a.info}}</span></span></div>
+       <div style="font-size:26px;font-weight:800;letter-spacing:-0.02em;margin-top:4px">{{a.value}}</div>
+       <div style="font-size:11.5px;color:rgba(25,43,28,.6)">{{a.sub}}</div>
+       <div style="font-size:11px;font-weight:700;margin-top:4px;color:rgba(25,43,28,.75)">{{a.trend}}</div>
+      </div>
+     </template>
+    </div>
+   </section>
+   <section style="background:#fff;border-radius:18px;border:1px solid rgba(25,43,28,.08);box-shadow:0 1px 2px rgba(25,43,28,.05);padding:18px 20px;margin-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0;font-size:16px;font-weight:800;letter-spacing:-0.01em;display:flex;align-items:center"><span style="width:5px;height:16px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200);margin-right:10px"></span>Cadeias mais frequentes<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Combinações que aparecem juntas no mesmo processo (ao menos dois itens). Alegações são os assuntos da petição; pedidos são agrupados por família. Boas candidatas a bloco de defesa e a política de acordo.</span></span></h3><div style="display:inline-flex;flex-wrap:wrap;background:#F8F7F0;border-radius:999px;padding:3px;gap:1px"><template data-for="dwChOpts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div></div>
+    <div style="font-size:12px;font-weight:800;color:#1A7200;margin-top:10px">{{dwChCover}}</div>
+    <div style="margin-top:6px">
+     <template data-for="dwChains" data-as="c">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:14px;align-items:center;padding:9px 10px">
+       <div><div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center"><template data-for="c.parts" data-as="p"><span style="{{p.st}}">{{p.t}}</span></template></div><div style="margin-top:7px;background:#F8F7F0;border-radius:6px;height:8px;overflow:hidden"><div style="{{c.barStyle}}"></div></div></div>
+       <div style="text-align:right;font-weight:800;font-size:13px">{{c.n}}<div style="font-weight:600;font-size:11px;color:rgba(25,43,28,.6)">{{c.pct}}</div></div>
+      </div>
+     </template>
+     <template data-if="dwChNone"><div style="padding:18px 10px;font-size:13px;color:rgba(25,43,28,.6)">Sem cadeias neste recorte.</div></template>
+    </div>
+   </section>
+   <template data-if="dwExShow">
+   <section style="background:#fff;border-radius:18px;border:1px solid rgba(25,43,28,.08);box-shadow:0 1px 2px rgba(25,43,28,.05);padding:18px 20px;margin-top:14px">
+    <h3 style="margin:0;font-size:16px;font-weight:800;letter-spacing:-0.01em;display:flex;align-items:center"><span style="width:5px;height:16px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200);margin-right:10px"></span>Exemplo de petição<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Só aparece quando o mesmo texto se repete em muitos processos de um escritório em alta. O trecho é curto e anonimizado; em produção, passa por validação do jurídico antes de ser exibido.</span></span></h3>
+    <div style="background:#F8F7F0;border-radius:14px;padding:14px 16px;margin-top:12px">
+     <div style="font-size:13px;font-weight:800">{{dwExTitle}}</div>
+     <div style="font-size:11.5px;color:rgba(25,43,28,.6);margin-top:2px">{{dwExMeta}}</div>
+     <div style="margin-top:10px;padding:2px 0 2px 14px;border-left:4px solid #32E000;font-size:13px;line-height:1.6;font-style:italic">{{dwExText}}</div>
+     <button onClick="{{exportPick}}" style="margin-top:12px;border:0;background:#192B1C;color:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:8px"><span aria-hidden="true" style="color:#32E000">↓</span>Baixar os CNJs da seleção (xlsx)</button>
+    </div>
+   </section>
+   </template>
+   <section style="background:#fff;border-radius:18px;border:1px solid rgba(25,43,28,.08);box-shadow:0 1px 2px rgba(25,43,28,.05);padding:18px 20px;margin-top:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 style="margin:0;font-size:16px;font-weight:800;letter-spacing:-0.01em;display:flex;align-items:center"><span style="width:5px;height:16px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200);margin-right:10px"></span>{{dwTblT}}<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Os CNJs que entram na seleção atual, do cadastro mais recente para o mais antigo. O botão abaixo baixa a lista completa em xlsx.</span></span></h3>
+     <button onClick="{{exportPick}}" style="border:0;background:#192B1C;color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="color:#32E000">↓</span>Baixar xlsx</button></div>
+    <div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap">
+     <thead><tr style="text-align:left;color:rgba(25,43,28,.55);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase"><th style="padding:6px 8px 8px 0;font-weight:800">CNJ</th><th style="padding:6px 8px 8px;font-weight:800">Cadastro</th><th style="padding:6px 8px 8px;font-weight:800">UF</th><th style="padding:6px 8px 8px;font-weight:800">Comarca</th><th style="padding:6px 8px 8px;font-weight:800">Status</th><th style="padding:6px 8px 8px;font-weight:800;text-align:right">Valor</th><th style="padding:6px 0 8px 8px;font-weight:800">Risco alegado</th></tr></thead>
+     <tbody><template data-for="dwTblRows" data-as="r"><tr style="border-top:1px solid rgba(25,43,28,.08)"><td style="padding:7px 8px 7px 0;font-weight:700;font-variant-numeric:tabular-nums">{{r.cnj}}</td><td style="padding:7px 8px">{{r.dc}}</td><td style="padding:7px 8px">{{r.uf}}</td><td style="padding:7px 8px">{{r.cmn}}</td><td style="padding:7px 8px">{{r.st}}</td><td style="padding:7px 8px;text-align:right">{{r.v}}</td><td style="padding:7px 0 7px 8px">{{r.rk}}</td></tr></template></tbody>
+    </table></div>
+    <template data-if="dwMoreShow"><button onClick="{{dwMoreFn}}" style="margin-top:12px;border:1px solid rgba(25,43,28,.2);background:#fff;border-radius:999px;padding:7px 16px;font-weight:700;font-size:12px;cursor:pointer">{{dwMoreLbl}}</button></template>
+   </section>
+  </div>
+ </aside>
+</div>
+</template>
+<footer style="background:linear-gradient(180deg,#192B1C,#192B1C);position:relative;overflow:hidden;color:#D6E3D8"><img src="/static/nio-ondas.png" alt="" aria-hidden="true" style="position:absolute;right:-40px;bottom:-60px;width:520px;opacity:.55;transform:scaleY(-1)"><div style="max-width:1400px;margin:0 auto;padding:36px 40px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;position:relative"><img src="/static/nio-logo.png" alt="Nio" width="77" height="26" style="flex:none;width:77px;height:26px;display:block;object-fit:contain"><div style="font-size:12px;max-width:620px;line-height:1.5">Fonte: base eLaw, subsídios e extratores de documentos (alegações e cadastro de partes). Dados reais, atualizados a cada carga da base eLaw.</div></div></footer>
+</div>

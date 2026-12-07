@@ -5,7 +5,7 @@ import psycopg
 from . import config, sources, transform as T, cep as cepmod
 
 COLS = ["id_processo","cnj","data_entrada","data_distribuicao","data_citacao","celula","status","tipo_encerramento",
-        "orgao","uf","comarca","municipio_ibge","municipio","regiao","cep","produto","objeto","sub_objeto",
+        "orgao","uf","uf_cep","cep_status","data_fato_gerador","juiz","comarca","municipio_ibge","municipio","regiao","cep","produto","objeto","sub_objeto",
         "tipo_de_acao","rito","valor_causa","adverso_escritorio","elegivel","risco_subsidios","risco_autor",
         "risco","causa_real","row_hash"]
 
@@ -18,11 +18,12 @@ def build_rows(base, subs, enderecos, ceps):
         rs = T.subsidios_alegam_risco(s)
         cep = T.extrai_cep(enderecos.get(cnj))
         ibge, mun, uf_cep = ceps.get(cep, (None, None, None)) if cep else (None, None, None)
-        uf = uf_cep or b.get("estado")
+        uf = b.get("estado")
+        cep_status = "sem_documento" if cnj not in enderecos else ("ok" if cep else "sem_cep")
         r = dict(
             id_processo=pid, cnj=cnj, data_entrada=b["data_aceite_recusa"], data_distribuicao=b["data_distribuicao"],
             data_citacao=b["data_citacao"], celula=b["advogado_responsavel"], status=b["status"],
-            tipo_encerramento=b.get("tipo_encerramento"), orgao=b["orgao"], uf=uf, comarca=b["comarca"],
+            tipo_encerramento=b.get("tipo_encerramento"), orgao=b["orgao"], uf=uf, uf_cep=uf_cep, cep_status=cep_status, data_fato_gerador=b.get("data_fato_gerador"), juiz=b.get("juiz"), comarca=b["comarca"],
             municipio_ibge=ibge, municipio=mun, regiao=T.regiao_de(uf), cep=cep, produto=b["produto"],
             objeto=b["objeto"], sub_objeto=b["sub_objeto"], tipo_de_acao=b["tipo_de_acao"], rito=b["rito"],
             valor_causa=T.parse_valor(b["valor_causa"]), adverso_escritorio=b["advogado_adverso"],
@@ -43,8 +44,7 @@ def main(force=False):
     try:
         with sources.connect() as src, src.cursor() as cur:
             optional = sources.validate_schema(cur)
-            # a versão inclui as colunas opcionais presentes: subir uma coluna nova (ex.: tipo_encerramento) também dispara a carga
-            version = f"{sources.source_version(cur)}|{','.join(sorted(optional))}"
+            version = f"{sources.source_version(cur)}|{config.CODE_VERSION}|{','.join(sorted(optional))}"
             with app.cursor() as c:
                 c.execute("select source_data_input from etl_runs where status='ok' order by id desc limit 1")
                 last = c.fetchone()

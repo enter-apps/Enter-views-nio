@@ -25,7 +25,9 @@ REQUIRED_BASE_COLS = {
     "id_processo", "numero_processo", "status", "advogado_responsavel", "orgao",
     "estado", "comarca", "data_aceite_recusa", "data_distribuicao", "data_citacao",
     "produto", "objeto", "sub_objeto", "tipo_de_acao", "rito", "valor_causa",
-    "advogado_adverso", "data_input",
+    "advogado_adverso", "data_input", "data_do_fato_gerador", "juiz",
 }
 OPTIONAL_BASE_COLS = {"tipo_encerramento"}   # entra quando a coluna for carregada
 REQUIRED_SUBS_COLS = {"id_processo", "causa_real", "data_de_disponibilizacao_do_subsidio"}
+
+CODE_VERSION = "v2"   # muda quando a transformação muda: força recarga mesmo sem carga nova na origem

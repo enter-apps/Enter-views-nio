@@ -5,6 +5,9 @@ import psycopg
 from psycopg_pool import ConnectionPool
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+import pathlib
 
 pool = ConnectionPool(os.environ.get("DATABASE_URL", ""), min_size=1, max_size=4, open=False)
 app = FastAPI(title="views-nio")
@@ -12,7 +15,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1024)
 _cache = {"run": None, "body": None, "etag": None}
 
 COLS = ["id_processo","cnj","data_entrada","data_distribuicao","data_citacao","celula","status","tipo_encerramento",
-        "orgao","uf","comarca","municipio_ibge","municipio","regiao","produto","objeto","sub_objeto","tipo_de_acao",
+        "orgao","uf","uf_cep","cep_status","data_fato_gerador","juiz","comarca","municipio_ibge","municipio","regiao","produto","objeto","sub_objeto","tipo_de_acao",
         "rito","valor_causa","adverso_escritorio","elegivel","risco","causa_real"]
 
 
@@ -89,3 +92,12 @@ def entradas(request: Request, user=Depends(require_user)):
         return Response(status_code=304, headers={"ETag": _cache["etag"]})
     return Response(_cache["body"], media_type="application/json",
                     headers={"ETag": _cache["etag"], "Cache-Control": "private, max-age=60"})
+
+
+_STATIC = pathlib.Path(__file__).parent / "static"
+app.mount("/static", StaticFiles(directory=_STATIC), name="static")
+
+
+@app.get("/")
+def home(user=Depends(require_user)):
+    return FileResponse(_STATIC / "index.html", headers={"Cache-Control": "no-cache"})

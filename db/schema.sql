@@ -46,3 +46,9 @@ CREATE TABLE IF NOT EXISTS etl_runs (
   rows_total int, rows_changed int, rows_deleted int,
   error text
 );
+
+-- v2: UF do CEP separada da UF do processo, status do CEP e fato gerador
+ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS uf_cep text;
+ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS cep_status text;          -- ok | sem_cep | sem_documento
+ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS data_fato_gerador date;
+ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS juiz text;

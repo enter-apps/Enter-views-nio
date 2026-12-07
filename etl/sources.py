@@ -31,7 +31,7 @@ def fetch_base(cur, optional_cols):
     cur.execute(f"""
         select id_processo::bigint, numero_processo, status, advogado_responsavel, orgao, estado, comarca,
                data_aceite_recusa::date, data_distribuicao::date, data_citacao::date,
-               produto, objeto, sub_objeto, tipo_de_acao, rito, valor_causa, advogado_adverso{extra}
+               produto, objeto, sub_objeto, tipo_de_acao, rito, valor_causa, advogado_adverso, data_do_fato_gerador::date as data_fato_gerador, juiz{extra}
         from ai_deployment.base_elaw_nio
         where advogado_responsavel = any(%s)
     """, (sorted(config.CELULAS),))
@@ -65,6 +65,7 @@ def fetch_enderecos(cur, cnjs):
                    where unique_identifier_value = any(%s) and deleted_at is null""", (list(cnjs),))
     out = {}
     for uid, cnj in cur.fetchall():
-        if por_grupo.get(uid):
-            out[cnj] = por_grupo[uid]
+        if uid in por_grupo:           # documento existe (texto pode estar vazio)
+            out[cnj] = por_grupo[uid] or ""
+
     return out
