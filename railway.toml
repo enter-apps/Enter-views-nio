@@ -1,0 +1,8 @@
+# Serviço "web": API de leitura + front. O ETL roda em um 2º serviço (mesmo repo) com cron — ver README.
+[build]
+builder = "RAILPACK"
+
+[deploy]
+startCommand = "python -m db.migrate && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
+healthcheckPath = "/healthz"
+restartPolicyType = "ON_FAILURE"
