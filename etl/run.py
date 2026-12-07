@@ -43,7 +43,8 @@ def main(force=False):
     try:
         with sources.connect() as src, src.cursor() as cur:
             optional = sources.validate_schema(cur)
-            version = sources.source_version(cur)
+            # a versão inclui as colunas opcionais presentes: subir uma coluna nova (ex.: tipo_encerramento) também dispara a carga
+            version = f"{sources.source_version(cur)}|{','.join(sorted(optional))}"
             with app.cursor() as c:
                 c.execute("select source_data_input from etl_runs where status='ok' order by id desc limit 1")
                 last = c.fetchone()
