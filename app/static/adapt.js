@@ -14,8 +14,10 @@ window.NioAdapt = function (D, M) {
   // fato gerador: <01/12/2024 | 01/12/24 a 28/02/25 | trimestres a partir de 01/03/2025 | sem data válida
   const FG0 = U(2024, 11, 1), FG1 = U(2025, 2, 1), TODAY = Date.now();
   const fgOf = t => { if (t == null || t < U(2000, 0, 1) || t > TODAY) return 'Sem data válida'; if (t < FG0) return '< 01/12/2024'; if (t < FG1) return '01/12/24 a 28/02/25';
-    const d = new Date(t), mi = (d.getUTCFullYear() - 2025) * 12 + d.getUTCMonth() - 2, q = Math.floor(mi / 3), end = new Date(U(2025, 2 + q * 3 + 2, 1));
-    return (q % 4 + 1) + 'T' + String(end.getUTCFullYear()).slice(2); };
+    const d = new Date(t), mi = (d.getUTCFullYear() - 2025) * 12 + d.getUTCMonth() - 2, q = Math.floor(mi / 3), st = new Date(U(2025, 2 + q * 3, 1)), end = new Date(U(2025, 2 + q * 3 + 2, 1));
+    const MN = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], yy = x => String(x.getUTCFullYear()).slice(2);
+    // trimestres começam em março: rótulo pelo intervalo de meses (ex.: dez/25–fev/26), sem confundir com trimestre do calendário
+    return st.getUTCFullYear() === end.getUTCFullYear() ? MN[st.getUTCMonth()] + '–' + MN[end.getUTCMonth()] + '/' + yy(end) : MN[st.getUTCMonth()] + '/' + yy(st) + '–' + MN[end.getUTCMonth()] + '/' + yy(end); };
   // regiões do RJ (mesma lógica do desenho)
   const RJS = t => new Set(t.split('|')), BX = RJS('Nova Iguaçu|Duque de Caxias|São João de Meriti|Belford Roxo|Magé|Itaguaí|Nilópolis|Queimados|Mesquita|Japeri|Seropédica|Guapimirim|Paracambi');
   const RJG = {'Grande Niterói':RJS('Niterói|São Gonçalo|Itaboraí|Maricá|Tanguá'),'Região dos Lagos':RJS('Araruama|Armação dos Búzios|Arraial do Cabo|Cabo Frio|Iguaba Grande|Saquarema|São Pedro da Aldeia|Rio das Ostras|Casimiro de Abreu'),
