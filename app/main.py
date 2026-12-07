@@ -17,16 +17,37 @@ COLS = ["id_processo","cnj","data_entrada","data_distribuicao","data_citacao","c
 
 
 def require_user(request: Request):
-    """Login = o mesmo da plataforma Enter (e-mail). Plugar aqui o mecanismo usado nos demais enter-apps.
-    Enquanto não plugado, só AUTH_MODE=off (dev) libera."""
+    """Login = ingress do Enter Apps (Control Room). Ele autentica e entrega o e-mail em um cabeçalho, cujo nome vem
+    de SSO_EMAIL_HEADER (descubra-o com IDENTITY_DIAGNOSTIC=on). Quem é liberado é definido no Control Room.
+    Sem e-mail na requisição, nega. AUTH_MODE=off só para desenvolvimento local."""
     if os.environ.get("AUTH_MODE") == "off":
         return "dev"
-    raise HTTPException(401, "autenticação Enter ainda não configurada")
+    header = os.environ.get("SSO_EMAIL_HEADER")
+    if not header:
+        raise HTTPException(503, "SSO_EMAIL_HEADER não configurado")
+    email = (request.headers.get(header) or "").strip().lower()
+    if not email or "@" not in email:
+        raise HTTPException(401, "não autenticado")
+    return email
+
+
+@app.get("/api/diagnostico-identidade")
+def diagnostico_identidade(request: Request):
+    """Só com IDENTITY_DIAGNOSTIC=on: lista nomes de cabeçalho para descobrir qual traz o e-mail (valores mascarados)."""
+    if os.environ.get("IDENTITY_DIAGNOSTIC") != "on":
+        raise HTTPException(404)
+    skip = {"cookie", "authorization", "x-forwarded-for"}
+    return {k: ("<e-mail>" if "@" in v else f"<{len(v)} caracteres>") for k, v in request.headers.items() if k.lower() not in skip}
 
 
 @app.on_event("startup")
 def _open():
     pool.open()
+
+
+@app.on_event("shutdown")
+def _close():
+    pool.close()
 
 
 def _last_run(cur):
