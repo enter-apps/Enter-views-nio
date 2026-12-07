@@ -1,0 +1,88 @@
+"""ETL incremental: lê a origem (somente leitura) e atualiza entradas_snapshot só no que mudou.
+Uso: python -m etl.run [--force]   (agendar via cron logo após cada carga da base_elaw_nio)"""
+import sys, traceback
+import psycopg
+from . import config, sources, transform as T, cep as cepmod
+
+COLS = ["id_processo","cnj","data_entrada","data_distribuicao","data_citacao","celula","status","tipo_encerramento",
+        "orgao","uf","comarca","municipio_ibge","municipio","regiao","cep","produto","objeto","sub_objeto",
+        "tipo_de_acao","rito","valor_causa","adverso_escritorio","elegivel","risco_subsidios","risco_autor",
+        "risco","causa_real","row_hash"]
+
+
+def build_rows(base, subs, enderecos, ceps):
+    rows = []
+    for b in base:
+        pid, cnj = b["id_processo"], b["numero_processo"]
+        s = subs.get(pid, [])
+        rs = T.subsidios_alegam_risco(s)
+        cep = T.extrai_cep(enderecos.get(cnj))
+        ibge, mun, uf_cep = ceps.get(cep, (None, None, None)) if cep else (None, None, None)
+        uf = uf_cep or b.get("estado")
+        r = dict(
+            id_processo=pid, cnj=cnj, data_entrada=b["data_aceite_recusa"], data_distribuicao=b["data_distribuicao"],
+            data_citacao=b["data_citacao"], celula=b["advogado_responsavel"], status=b["status"],
+            tipo_encerramento=b.get("tipo_encerramento"), orgao=b["orgao"], uf=uf, comarca=b["comarca"],
+            municipio_ibge=ibge, municipio=mun, regiao=T.regiao_de(uf), cep=cep, produto=b["produto"],
+            objeto=b["objeto"], sub_objeto=b["sub_objeto"], tipo_de_acao=b["tipo_de_acao"], rito=b["rito"],
+            valor_causa=T.parse_valor(b["valor_causa"]), adverso_escritorio=b["advogado_adverso"],
+            elegivel=T.eh_elegivel(b.get("tipo_encerramento"), b["orgao"]),
+            risco_subsidios=rs, risco_autor=None,  # fonte "autor alega" ainda não definida
+            risco=T.risco_codigo(rs, False), causa_real=T.causa_atual(s),
+        )
+        r["row_hash"] = T.row_hash(r)
+        rows.append(r)
+    return rows
+
+
+def main(force=False):
+    app = psycopg.connect(config.DATABASE_URL)
+    with app.cursor() as c:
+        c.execute("insert into etl_runs default values returning id"); run_id = c.fetchone()[0]
+    app.commit()
+    try:
+        with sources.connect() as src, src.cursor() as cur:
+            optional = sources.validate_schema(cur)
+            version = sources.source_version(cur)
+            with app.cursor() as c:
+                c.execute("select source_data_input from etl_runs where status='ok' order by id desc limit 1")
+                last = c.fetchone()
+            if not force and last and last[0] == version:
+                with app.cursor() as c:
+                    c.execute("update etl_runs set status='skipped', finished_at=now(), source_data_input=%s where id=%s", (version, run_id))
+                app.commit(); print("sem carga nova, nada a fazer"); return
+            base = sources.fetch_base(cur, optional)
+            ids = [b["id_processo"] for b in base]
+            subs = sources.fetch_subsidios(cur, ids)
+            ender = sources.fetch_enderecos(cur, [b["numero_processo"] for b in base])
+        ceps = cepmod.resolve(app, {T.extrai_cep(e) for e in ender.values()})
+        rows = build_rows(base, subs, ender, ceps)
+        if not rows:
+            raise RuntimeError("Origem devolveu 0 processos: carga abortada para não apagar o snapshot")
+        with app.cursor() as c:
+            c.execute("select id_processo, row_hash from entradas_snapshot")
+            atual = dict(c.fetchall())
+            novos = {r["id_processo"] for r in rows}
+            mudou = [r for r in rows if atual.get(r["id_processo"]) != r["row_hash"]]
+            apagar = [i for i in atual if i not in novos]
+            ph = ",".join(["%s"] * len(COLS))
+            upd = ",".join(f"{k}=excluded.{k}" for k in COLS if k != "id_processo")
+            c.executemany(f"insert into entradas_snapshot ({','.join(COLS)}) values ({ph}) "
+                          f"on conflict (id_processo) do update set {upd}, carga_em=now()",
+                          [[r[k] for k in COLS] for r in mudou])
+            if apagar:
+                c.execute("delete from entradas_snapshot where id_processo = any(%s)", (apagar,))
+            c.execute("""update etl_runs set status='ok', finished_at=now(), source_data_input=%s,
+                         rows_total=%s, rows_changed=%s, rows_deleted=%s where id=%s""",
+                      (version, len(rows), len(mudou), len(apagar), run_id))
+        app.commit()
+        print(f"ok: {len(rows)} processos, {len(mudou)} alterados, {len(apagar)} removidos")
+    except Exception:
+        app.rollback()
+        with app.cursor() as c:
+            c.execute("update etl_runs set status='failed', finished_at=now(), error=%s where id=%s", (traceback.format_exc()[-2000:], run_id))
+        app.commit(); raise
+
+
+if __name__ == "__main__":
+    main(force="--force" in sys.argv)
