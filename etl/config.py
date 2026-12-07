@@ -1,6 +1,9 @@
 import os
 
-SOURCE_DATABASE_URL = os.environ.get("SOURCE_DATABASE_URL", "")   # usuário somente leitura (ai_deployment, documents_service)
+# Origem somente leitura. No Enter Apps o connector injeta ENTER_POSTGRES_MAIN_URL (ou _REPORTING_URL) no serviço web;
+# no ETL referenciamos essa variável. SOURCE_DATABASE_URL permite sobrescrever (desenvolvimento).
+SOURCE_DATABASE_URL = (os.environ.get("SOURCE_DATABASE_URL") or os.environ.get("ENTER_POSTGRES_MAIN_URL")
+                       or os.environ.get("ENTER_POSTGRES_REPORTING_URL") or "")
 DATABASE_URL = os.environ.get("DATABASE_URL", "")                # Postgres do app
 NIO_REALM_ID = "0bffd228-6a33-4452-aae1-333b9c18caa9"
 
