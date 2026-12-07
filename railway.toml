@@ -1,8 +1,4 @@
-# Serviço "web": API de leitura + front. O ETL roda em um 2º serviço (mesmo repo) com cron — ver README.
+# Comandos de start, healthcheck e cron ficam nas configurações de cada serviço no Railway
+# (web: uvicorn; etl: python -m etl.run), pois os dois serviços usam este mesmo repositório.
 [build]
 builder = "RAILPACK"
-
-[deploy]
-startCommand = "python -m db.migrate && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
-healthcheckPath = "/healthz"
-restartPolicyType = "ON_FAILURE"
