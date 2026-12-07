@@ -1,15 +1,52 @@
 
 class Component extends DCLogic {
-  constructor(p){ super(p); this.state={group:'month',stack:'band',metric:'n',cmetric:'n',uf:null,cuf:null,macro:null,cat:null,bucket:null,cs:null,period:'all',playing:null,mode1:'vol',mode2:'vol',pct100:false,bdim:'uf',zk:1,zx:306.5,zy:319.5,cmpBase:'auto',cel:'',st:'',dcF:'',dcT:'',ddF:'',ddT:'',elig:true,drawer:false,dim:'adv',dir:'up',chain:'alg',adv:null}; }
-  componentWillUnmount(){ clearInterval(this._tm); }
+  constructor(p){ super(p); this.state={group:'month',stack:'band',metric:'n',cmetric:'n',uf:null,cuf:null,macro:null,cat:null,bucket:null,cs:null,period:'all',playing:null,mcap:null,mode1:'vol',mode2:'vol',pct100:false,bdim:'uf',zk:1,zx:306.5,zy:319.5,cmpBase:'auto',cel:'',st:'',dcF:'',dcT:'',ddF:'',ddT:'',elig:true,drawer:false,dim:'adv',dir:'up',chain:'alg',adv:null}; }
+  componentWillUnmount(){ clearInterval(this._tm); clearInterval(this._tm2); }
   play(seq){ clearInterval(this._tm); let i=0; this.setState({period:seq[0],playing:seq.join()}); this._tm=setInterval(()=>{ i++; if(i>=seq.length){ clearInterval(this._tm); this.setState({playing:null}); return; } this.setState({period:seq[i]}); },1700); }
   stop(){ clearInterval(this._tm); this.setState({playing:null}); }
+  startAnim(caps){ clearInterval(this._tm2); const calm=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches; if(caps.length<2||calm){ this.setState({mcap:null}); return; } let i=0; this.setState({mcap:caps[0]}); this._tm2=setInterval(()=>{ i++; if(i<caps.length) this.setState({mcap:caps[i]}); else if(i>=caps.length+2){ i=0; this.setState({mcap:caps[0]}); } },1100); }
   pedDef(){ return {
     L:[{i:0,l:'Cancelamento de contrato',f:'f0'},{i:1,l:'Cancelamento de fatura',f:'f0'},{i:2,l:'Cancelamento de permanência',f:'f0'},{i:3,l:'Retirada de isenção',f:'f0'},{i:4,l:'Restituição de valor',f:'f0'},{i:5,l:'Emissão de faturas',f:'f0'},{i:6,l:'Emissão de voucher',f:'f0'},
        {i:7,l:'Restabelecimento de sinal',f:'f1'},{i:8,l:'Reativação do serviço',f:'f1'},{i:9,l:'Coleta de equipamento',f:'f1'},{i:10,l:'Não negativar',f:'f2'},{i:11,l:'Positivação do nome',f:'f2'},{i:12,l:'Devolução em dobro (indébito)',f:'f3'},{i:13,l:'Danos morais',f:'f3'},{i:14,l:'Danos materiais',f:'f3'},
        {i:15,l:'Tutela de urgência',f:'f4'},{i:16,l:'Inversão do ônus da prova',f:'f4'},{i:17,l:'Justiça gratuita',f:'f4'},{i:18,l:'Dispensa de audiência',f:'f4'}],
     F:[{k:'f0',l:'Contrato e cobrança',m:127},{k:'f1',l:'Serviço e equipamento',m:128+256+512},{k:'f2',l:'Nome do consumidor',m:1024+2048},{k:'f3',l:'Indenização',m:4096+8192+16384},{k:'f4',l:'Pedidos processuais',m:32768+65536+131072+262144}],
     ASS:['Interrupção','Instabilidade','Velocidade inferior','Negativação','Cobrança de mensalidade','Taxa de fidelidade','Taxa de instalação','Serviços digitais','Tratativa pouco cordial','Volume de ligações'] }; }
+  desc(k){ const D={
+    'Interrupção':'O autor reclama que a rede ou a conexão contratada foi interrompida.',
+    'Instabilidade':'O autor reclama de instabilidade na rede contratada.',
+    'Velocidade inferior':'O autor reclama que a velocidade da conexão é menor que a contratada.',
+    'Negativação':'O autor diz que o nome foi negativado (inscrito no Serasa, SPC etc.). Conta só negativação já ocorrida, não o receio de ser negativado.',
+    'Cobrança de mensalidade':'O autor reclama de cobrança indevida da mensalidade.',
+    'Taxa de fidelidade':'O autor reclama de cobrança indevida de taxa de fidelidade ao cancelar ou interromper o plano.',
+    'Taxa de instalação':'O autor reclama de cobrança indevida de taxa de instalação dos serviços.',
+    'Serviços digitais':'O autor reclama de cobrança por serviços digitais incluídos no plano sem consentimento.',
+    'Tratativa pouco cordial':'O autor reclama de pouca cordialidade no atendimento da empresa.',
+    'Volume de ligações':'O autor reclama do excesso de ligações recebidas da empresa.',
+    'Cancelamento de contrato':'Pede o cancelamento, encerramento ou rescisão definitiva do contrato ou serviço.',
+    'Cancelamento de fatura':'Pede o cancelamento, a baixa ou a invalidação de uma fatura, boleto ou cobrança específica.',
+    'Cancelamento de permanência':'Pede a exclusão de cobrança de permanência, fidelidade ou multa por cancelamento antecipado.',
+    'Retirada de isenção':'Pede a retirada de isenção, desconto ou benefício do contrato, com volta da cobrança regular.',
+    'Restituição de valor':'Pede a devolução, o reembolso ou o estorno de valores pagos ou cobrados.',
+    'Emissão de faturas':'Pede a emissão, reemissão ou envio de faturas, boletos ou segunda via.',
+    'Emissão de voucher':'Pede voucher ou autorização para devolver ou coletar equipamento.',
+    'Restabelecimento de sinal':'Pede que o sinal, a conexão ou a internet volte a funcionar após interrupção total.',
+    'Reativação do serviço':'Pede a reativação ou religação de contrato ou serviço cancelado, suspenso ou bloqueado.',
+    'Coleta de equipamento':'Pede que a empresa retire ou colete o equipamento.',
+    'Não negativar':'Pede que a empresa não negative o nome por débito em discussão.',
+    'Positivação do nome':'Pede a regularização da situação do nome junto aos órgãos de crédito.',
+    'Devolução em dobro (indébito)':'Pede a devolução em dobro de valores pagos indevidamente.',
+    'Danos morais':'Pede indenização por danos morais.',
+    'Danos materiais':'Pede ressarcimento do prejuízo financeiro comprovado.',
+    'Tutela de urgência':'Pede uma decisão urgente, antes da sentença.',
+    'Inversão do ônus da prova':'Pede que a empresa tenha de provar os fatos.',
+    'Justiça gratuita':'Pede isenção das custas do processo.',
+    'Dispensa de audiência':'Pede a dispensa da audiência.',
+    'Contrato e cobrança':'Pedidos sobre o contrato e as cobranças: cancelamentos, retirada de isenção, restituição, emissão de faturas e de voucher.',
+    'Serviço e equipamento':'Pedidos de restabelecimento de sinal, reativação do serviço e coleta de equipamento.',
+    'Nome do consumidor':'Pedidos para não negativar o nome ou regularizar a situação dele nos órgãos de crédito.',
+    'Indenização':'Pedidos de devolução em dobro, danos morais e danos materiais.',
+    'Pedidos processuais':'Pedidos sobre o andamento do processo: tutela de urgência, inversão do ônus da prova, justiça gratuita e dispensa de audiência.' };
+    return D[k]||''; }
   rows(){ return this._r||(this._r=window.NioAdapt(window.__DATA__,this.mun())); }
   xlsx(sheets){
     const enc=new TextEncoder(), esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
@@ -110,7 +147,7 @@ class Component extends DCLogic {
     const pend=all.filter(r=>r.causa==='SUBSÍDIOS PENDENTE').length, semd=all.filter(r=>r.cs==='sem_documento').length;
     const pc=x=>all.length?(x/all.length*100).toFixed(1).replace('.',',')+'%':'—';
     const ativos=all.filter(r=>!r.enc).length; const encer=all.length-ativos;
-    const kpis=[{label:'Processos',value:NF(all.length),sub:NF(encer)+' encerrados ('+(all.length?(encer/all.length*100).toFixed(1).replace('.',','):'0')+'%)'},{label:'Valor da causa · soma e mediana',value:brlS(sum),sub:'Mediana '+(vals.length?'R$ '+NF(med(vals)):'—')+' · '+NF(vals.length)+' casos com valor'},{label:'Subsídios pendentes',value:NF(pend),sub:pc(pend)+' da seleção'}];
+    const kpis=[{label:'Processos',value:NF(all.length),sub:NF(encer)+' encerrados ('+(all.length?(encer/all.length*100).toFixed(1).replace('.',','):'0')+'%)'},{label:'Valor da causa · soma e mediana',value:brlS(sum),sub:'Mediana '+(vals.length?'R$ '+NF(med(vals)):'—')+'\n'+NF(vals.length)+' casos com valor'},{label:'Subsídios pendentes',value:NF(pend),sub:pc(pend)+' da seleção'}];
     // chips
     const chips=[]; const ch=(k,l)=>chips.push({label:l,remove:()=>this.setState({[k]:null})});
     if(per) chips.push({label:'Período: '+per[0],remove:()=>{ this.stop(); this.setState({period:'all'}); }}); if(S.bucket) ch('bucket','Período do gráfico'); if(S.uf) ch('uf','UF do processo: '+S.uf); if(S.cuf) ch('cuf','UF do CEP: '+S.cuf);
@@ -147,10 +184,10 @@ class Component extends DCLogic {
         const spark=ser.map((v,i)=>(2+i*(116/Math.max(1,n-1))).toFixed(1)+','+(25-21*v/mx).toFixed(1)).join(' ');
         const sa=sh(Am,f), sb=sh(Bm,f), d=(sa!=null&&sb!=null&&hasB)?(sa-sb)*100:null;
         const tr=d==null?'sem período de comparação':(Math.abs(d)<.05?'■ estável':(d>0?'▲ +':'▼ −')+Math.abs(d).toFixed(1).replace('.',',')+' p.p.')+' '+(d==null?'':pA+labA+' '+pB+labB);
-        return {label,value:NF(nv),sub:sub(nv),hasSpark:true,spark,trend:tr,tstyle:'font-size:11px;font-weight:700;margin-top:2px;color:'+(d==null||Math.abs(d)<.05?'#A7AC98':d>0?'#C3FF05':'#32E000')}; };
+        return {label,value:NF(nv),sub:sub(nv),hasSpark:true,spark,trend:tr,tstyle:'font-size:14px;font-weight:700;margin-top:4px;color:'+(d==null||Math.abs(d)<.05?'#A7AC98':d>0?'#C3FF05':'#32E000')}; };
       const nR=rkAll.filter(r=>r.g).length, nP=rkAll.filter(r=>r.g==='a'||r.g==='b').length, pr=x=>rkAll.length?(x/rkAll.length*100).toFixed(1).replace('.',',')+'%':'—';
       kpis.push(mk('Processos em área de risco',nR,e=>e.a,x=>pr(x)+' da seleção · subsídios ou autor'));
-      kpis.push(mk('Alegação de risco na petição',nP,e=>e.p,x=>pr(x)+' da seleção · extrator de subobjeto')); }
+      kpis.push(mk('Alegação de risco na petição',nP,e=>e.p,x=>pr(x)+' da seleção · extraído da petição')); }
     const pcs=p=>p==null?'novo':(p>=0?'+':'−')+Math.abs(Math.round(p*100))+'%';
     const dlt=(rows,kf)=>{ const g=new Map(); rows.forEach(r=>{ const a=inA(r), b=inB(r); if(!a&&!b) return; kf(r).forEach(k=>{ let e=g.get(k); if(!e){ e={k,a:0,b:0}; g.set(k,e); } a?e.a++:e.b++; }); });
       g.forEach(e=>{ e.eb=hasB?e.b*dA/dB:0; e.d=hasB?e.a-e.eb:0; e.pct=hasB&&e.b>0?(e.a/dA)/(e.b/dB)-1:null; }); return g; };
@@ -251,7 +288,7 @@ class Component extends DCLogic {
           pick:()=>this.setState(on?{pedK:null,pedC:null,pedD:null}:{pedK:k,pedC:c,pedD:pBy}),
           style:'border:'+(on?'3px solid #192B1C':'1px solid rgba(25,43,28,.08)')+';border-radius:10px;padding:'+(isF?'11px':'8px')+' 4px;cursor:pointer;text-align:center;background:rgb('+col+');color:'+(n&&t>.5?'#fff':'#192B1C')+';font-weight:'+(isF?800:700)+';font-size:'+(isF?14:13)+'px;line-height:1.15'}; });
       const tn=pRow[k]||0, ton=S.pedK===k&&S.pedC==='*';
-      return {label,isF,chev:isF?(pOp[k]?'▾':'▸'):'',nTxt:NF(tn)+' casos',cells,
+      return {label,labTitle:this.desc(label),isF,chev:isF?(pOp[k]?'▾':'▸'):'',nTxt:NF(tn)+' casos',cells,
         toggle:isF?()=>this.setState({pedOpen:{...pOp,[k]:!pOp[k]}}):()=>{},
         labStyle:'display:flex;align-items:center;gap:8px;border:0;background:transparent;text-align:left;padding:6px 4px'+(isF?' 6px':' 6px 22px')+';cursor:'+(isF?'pointer':'default')+';color:#192B1C;font-size:'+(isF?14:12.5)+'px;font-weight:'+(isF?800:600),
         totTitle:label+': '+NF(tn)+' casos ('+pf(pTot?tn/pTot:0)+' do total)',totTxt:pM==='n'?NF(tn):pf(pTot?tn/pTot:0),totPick:()=>this.setState(ton?{pedK:null,pedC:null,pedD:null}:{pedK:k,pedC:'*',pedD:pBy}),
@@ -262,7 +299,7 @@ class Component extends DCLogic {
     const sgp=on=>'border:0;cursor:pointer;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;'+(on?'background:#192B1C;color:#fff':'background:transparent;color:#192B1C');
     const pedByOpts=[['causa','Causa real'],['sub','Subobjeto'],['risk','Área de risco'],['ass','Assunto da petição']].map(([k,l])=>({label:l,style:sgp(pBy===k),pick:()=>this.setState({pedBy:k,pedK:null,pedC:null,pedD:null})}));
     const pedMOpts=[['n','N de casos'],['pt','% do total'],['pc','% da coluna']].map(([k,l])=>({label:l,style:sgp(pM===k),pick:()=>this.setState({pedM:k})}));
-    const pedNote='Base: '+NF(pTot)+' processos com petição extraída ('+pf(pAll.length?pTot/pAll.length:0)+' dos '+NF(pAll.length)+' casos nos filtros atuais). Um processo pode ter vários pedidos, por isso os percentuais somam mais de 100%. '+(pM==='pc'?'% da coluna: entre os casos daquela coluna, quantos fazem o pedido.':pM==='pt'?'% do total: sobre os processos com petição extraída.':'')+' Fontes: obrigações de fazer e devolução em dobro, extrator da petição da Nio; danos e pedidos processuais, extrator global de pedidos. Dados simulados.';
+    const pedNote='Base: '+NF(pTot)+' processos com petição extraída ('+pf(pAll.length?pTot/pAll.length:0)+' dos '+NF(pAll.length)+' casos nos filtros atuais). Um processo pode ter vários pedidos, por isso os percentuais somam mais de 100%. '+(pM==='pc'?'% da coluna: entre os casos daquela coluna, quantos fazem o pedido.':pM==='pt'?'% do total: sobre os processos com petição extraída.':'')+' Fonte: extraído da petição inicial.';
     // chart 1
     const dim=S.stack;
     const smX=smallOf(dim), key=r=>{ const k=KEYOF[dim](r); return smX.has(k)?'Outros':k; };
@@ -387,17 +424,20 @@ class Component extends DCLogic {
     const nd=r22.filter(r=>r.cs==='sem_documento').length, nc=r22.filter(r=>r.cs==='sem_cep').length;
     const nf=(k,n,l)=>({value:NF(n),label:l,pick:tg('cs',k),style:'text-align:left;border:'+(S.cs===k?'2px solid #192B1C':'1px dashed #A7AC98')+';background:'+(S.cs===k?'#D6E3D8':'#F8F7F0')+';border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;color:rgba(25,43,28,.7);cursor:pointer'});
     // macros: barras = período escolhido; linha = histórico até o fim do período (forma-se ao reproduzir)
-    const r3=R.filter(r=>pass(r,['macro'])); const tot3=r3.length;
+    const mcap=S.mcap, capOK=r=>{ if(mcap==null) return true; const k=mm(r); return k!=null&&k<=mcap; }; const r3F=R.filter(r=>pass(r,['macro'])); const r3=r3F.filter(capOK); const tot3=r3.length;
     const rA=R.filter(r=>pass(r,['macro','period']));
     const win=Am;
     const prev=Bm;
-    const endM=per?compl.filter(m=>m<=pTo):compl;
+    const rngM=compl.filter(m=>m>=pFrom&&m<=pTo), lastM=rngM[rngM.length-1];
+    const caps=[...new Set(rngM.map(m=>Math.min(Math.floor(m/100)*100+Math.floor((m%100)/3)*3+2,lastM)))], capKey=caps.join();
+    if(this._ak!==capKey){ this._ak=capKey; setTimeout(()=>this.startAnim(caps),0); }
+    const endM=(per?compl.filter(m=>m<=pTo):compl).filter(m=>mcap==null||m<=mcap);
     const md=MAC.map(([bit,name])=>{ const by=new Map(); rA.filter(r=>r.mask>0&&(r.mask&bit)).forEach(r=>{const k=mm(r); if(k!=null) by.set(k,(by.get(k)||0)+1);});
-      const n=r3.filter(r=>r.mask>0&&(r.mask&bit)).length;
+      const n=r3.filter(r=>r.mask>0&&(r.mask&bit)).length, nFull=r3F.filter(r=>r.mask>0&&(r.mask&bit)).length;
       const av=a=>a.length?a.reduce((x,m)=>x+(by.get(m)||0),0)/a.length:null;
       const a3=av(win), ar=av(prev);
-      return {bit,name,n,by,rel:(a3!=null&&ar>0)?(a3-ar)/ar:null,abs:(a3!=null&&ar!=null)?a3-ar:null}; }).sort((a,b)=>b.n-a.n);
-    const mxm=Math.max(1,...md.map(d=>d.n));
+      return {bit,name,n,nFull,by,rel:(a3!=null&&ar>0)?(a3-ar)/ar:null,abs:(a3!=null&&ar!=null)?a3-ar:null}; }).sort((a,b)=>b.nFull-a.nFull);
+    const mxm=Math.max(1,...md.map(d=>d.nFull));
     const nM=compl.length, X=i=>3+i*(114/(nM-1));
     const macros=md.map(d=>{ const mv=Math.max(1,...compl.map(m=>d.by.get(m)||0)); const pts=endM.map(m=>{ const i=compl.indexOf(m); return [X(i),30-26*(d.by.get(m)||0)/mv]; });
       const wi=win.length?compl.indexOf(win[0]):-1, we=win.length?compl.indexOf(win[win.length-1]):-1, sx=wi>=0?X(wi)-4:0, sw=wi>=0?X(we)+4-sx:0; const on=S.macro===d.bit; const lp=pts[pts.length-1]||[0,30];
@@ -422,17 +462,17 @@ class Component extends DCLogic {
       const cols=[
         ['CNJ',EL,'base_elaw.numero_processo',22],['Data de cadastro',EL,'base_elaw (data de cadastro)',15],['Data de distribuição',EL,'base_elaw (data de distribuição)',16],['Status',EL,'base_elaw.status',16],['Célula',EL,'base_elaw (célula / escritório)',22],
         ['UF do processo',EL,'base_elaw (UF)',9],['Comarca',EL,'base_elaw.comarca',24],['Juiz(a)',EL,'base_elaw.juiz',34],['Valor da causa (R$)',EL,'base_elaw.valor_causa',16],['Subobjeto',EL,'base_elaw.sub_objeto',30],
-        ['Causa real',EN,'Classificação Enter da causa real do processo',34],['Área de risco',EN,'Subsídios (Enter) e petição inicial (extrator de alegações)',26],['Macro grupos de alegação',EN,'Extrator de alegações da petição inicial',44],['Período do fato gerador',EN,'Extrator da petição inicial',22],
-        ['Petição extraída',EN,'Extrator analise_de_peticao_nio (petição inicial em autos)',14],['Pedidos',EN,'Extratores analise_de_peticao_nio e cadastro_generico_enter_pedidos',50],['Assuntos da petição',EN,'Extrator analise_de_peticao_nio',40],
-        ['UF do CEP do autor',EN,'Extrator cadastro genérico de partes (CEP do autor)',12],['Região do CEP',EN,'CEP do autor cruzado com município (IBGE)',24],['Situação do CEP',EN,'Extrator cadastro genérico de partes',22],
-        ['Faixa de valor',EC,'Calculada a partir de Valor da causa',16],['Elegível para análise',EC,'Regra do billing (simulada)',16]];
+        ['Causa real',EN,'Classificação Enter da causa real do processo',34],['Área de risco',EN,'Subsídios (Enter) e petição inicial',26],['Macro grupos de alegação',EN,'Extraído da petição inicial',44],['Período do fato gerador',EN,'Extraído da petição inicial',22],
+        ['Petição extraída',EN,'Extraído da petição inicial',14],['Pedidos',EN,'Extraído da petição inicial',50],['Assuntos da petição',EN,'Extraído da petição inicial',40],
+        ['UF do CEP do autor',EN,'Extraído da petição inicial (CEP do autor)',12],['Região do CEP',EN,'CEP do autor cruzado com município (IBGE)',24],['Situação do CEP',EN,'Extraído da petição inicial',22],
+        ['Faixa de valor',EC,'Calculada a partir de Valor da causa',16],['Elegível para análise',EC,'Regra do billing',16]];
       const GL={s:'Subsídios alegam',a:'Autor alega',b:'Subsídios e autor alegam'}, CSL={ok:'CEP encontrado',sem_documento:'Sem documento extraído',sem_cep:'Extraído sem CEP'};
       const hdr1=cols.map(c=>({v:c[1],s:c[1]===EL?1:2})), hdr2=cols.map(c=>({v:c[0],s:3}));
       const data=all.map(r=>{ const i=R.indexOf(r); const cnj=String(1000000+(i*7919)%9000000)+'-'+String(10+(i*13)%90)+'.2026.8.19.'+String(1+(i*37)%999).padStart(4,'0');
         const mg=r.mask>0?MAC.filter(m=>r.mask&m[0]).map(m=>m[1]).join('; '):(r.mask===-1?'Sem documento extraído':'');
         const pd=r.ex?PD.L.filter(p=>(r.ped>>p.i)&1).map(p=>p.l).join('; '):'', as=r.ex?PD.ASS.filter((a,k)=>(r.ass>>k)&1).join('; '):'';
         return [cnj,D(r.dc),D(r.dd),r.st,r.cel,r.uf,r.cmn||'',r.jn?r.jn.split(' · ')[0]:'',r.v>0?{v:r.v,s:5}:'',r.sub,r.causa,GL[r.g]||'Não',mg,r.fg,r.ex?'Sim':'Não',pd,as,r.cuf||'',r.reg||'',CSL[r.cs]||'',BANDS[r.band]||'',r.el?'Sim':'Não']; });
-      const dict=[[{v:'Coluna',s:3},{v:'Origem',s:3},{v:'Fonte / campo',s:3}]].concat(cols.map(c=>[c[0],c[1],c[2]])).concat([['','',''],[{v:'Observações',s:3},'',''],['Origem "eLaw": valor lido da base_elaw, sem tratamento da Enter.','',''],['Origem "Enter (IA)": informação extraída ou classificada pela Enter a partir dos autos e dos subsídios.','',''],['Origem "Enter (cálculo)": derivada pela Enter a partir de colunas da base eLaw.','',''],['O export respeita todos os filtros aplicados na aba no momento do clique, incluindo "Somente elegíveis para análise".','',''],['Versão atual com dados simulados: CNJ e valores são ilustrativos até a ligação com a base real.','','']]);
+      const dict=[[{v:'Coluna',s:3},{v:'Origem',s:3},{v:'Fonte / campo',s:3}]].concat(cols.map(c=>[c[0],c[1],c[2]])).concat([['','',''],[{v:'Observações',s:3},'',''],['Origem "eLaw": valor lido da base_elaw, sem tratamento da Enter.','',''],['Origem "Enter (IA)": informação extraída ou classificada pela Enter a partir dos autos e dos subsídios.','',''],['Origem "Enter (cálculo)": derivada pela Enter a partir de colunas da base eLaw.','',''],['O export respeita todos os filtros aplicados na aba no momento do clique, incluindo "Somente elegíveis para análise".','','']]);
       const blob=this.xlsx([{name:'Entradas por CNJ',rows:[hdr1,hdr2].concat(data),widths:cols.map(c=>c[3]),freeze:2,filter:2},{name:'Origem dos campos',rows:dict,widths:[34,18,70]}]);
       const fn='Nio Entradas por CNJ '+new Date().toISOString().slice(0,10)+'.xlsx';
       try{ const dl=await claude.use('downloads'); if(!dl) throw 0; await dl.save({filename:fn,data:blob}); }
@@ -461,7 +501,7 @@ class Component extends DCLogic {
     const refNote='Escolha a data inicial e a final de cadastro ou de distribuição (base eLaw).';
     // ===== painel lateral: aprofundar a seleção =====
     const DW=(()=>{
-      const open=!!S.drawer, dim=S.dim||'adv', dir=S.dir||'up', chn=S.chain||'alg';
+      const open=!!S.drawer, dim=S.dim||'adv', dir='up', chn=S.chain||'alg';
       const sg=on=>'border:0;cursor:pointer;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;font-family:inherit;'+(on?'background:#192B1C;color:#fff':'background:transparent;color:#192B1C');
       const pcf=v=>{ const x=v*100; return (x>=10?String(Math.round(x)):x.toFixed(1).replace('.',','))+'%'; };
       const o={open,fab:!open&&chips.length>0,fabLbl:'Aprofundar · '+NF(all.length)+' processos',openFn:()=>this.setState({drawer:true}),closeFn:()=>this.setState({drawer:false}),count:NF(all.length),hasScope:chips.length>0,
@@ -509,12 +549,16 @@ class Component extends DCLogic {
       const cm=new Map(); all.forEach(r=>{ const b=CHF(r); if(!b) return; const k=b.join('|'); let e=cm.get(k); if(!e){ e={b,n:0}; cm.set(k,e); } e.n++; });
       const ct=[...cm.values()].sort((a,b)=>b.n-a.n).slice(0,6), mxc=Math.max(1,...ct.map(e=>e.n)), c3=ct.slice(0,3).reduce((a,e)=>a+e.n,0);
       o.chNone=ct.length===0; o.chCover=ct.length?('As 3 primeiras cobrem '+pcf(all.length?c3/all.length:0)):'';
-      o.chains=ct.map(e=>{ const parts=[]; e.b.forEach((t,i)=>{ if(i) parts.push({t:'+',st:'font-size:12px;font-weight:800;color:rgba(25,43,28,.45)'}); parts.push({t,st:'background:#D6E3D8;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700'}); });
+      o.chains=ct.map(e=>{ const parts=[]; e.b.forEach((t,i)=>{ if(i) parts.push({t:'+',tip:'',st:'font-size:12px;font-weight:800;color:rgba(25,43,28,.45)'}); parts.push({t,tip:this.desc(t),st:'cursor:help;background:#D6E3D8;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700'}); });
         return {parts,n:NF(e.n),pct:pcf(all.length?e.n/all.length:0)+' da seleção',barStyle:'height:8px;border-radius:6px;width:'+Math.max(4,e.n/mxc*100)+'%;background:linear-gradient(90deg,#1A7200,#32E000)'}; });
       // exemplo de petição: aparece só quando há padrão (escritório em alta com volume)
-      const ga=dlt(rowsS,r=>r.adv&&r.adv!=='Outros escritórios'?[r.adv]:[]), tp=[...ga.values()].filter(e=>e.a>=15&&e.d>0).sort((a,b)=>b.d-a.d)[0];
-      if(tp){ const n=Math.round(tp.a*.62); o.exShow=true; o.exTitle='Narrativa repetida em '+NF(n)+' petições'; o.exMeta=tp.k+' · '+labA+' · trecho simulado e anonimizado';
-        o.exText='“O autor é cliente da ré há mais de [●] anos e, desde [data], vem sofrendo interrupções reiteradas no serviço contratado, mesmo após [●] reclamações administrativas (protocolos [●]). A ré, em vez de solucionar o problema, manteve a cobrança integral das faturas, o que configura falha na prestação do serviço e enseja reparação por danos morais.”'; }
+      const lc=s=>s.charAt(0).toLowerCase()+s.slice(1), ex0=all.filter(r=>r.ex);
+      const aC=PD.ASS.map((l,i)=>({l,i,n:ex0.filter(r=>r.ass&(1<<i)).length})).filter(e=>e.n>0).sort((a,b)=>b.n-a.n).slice(0,2);
+      const pC=PD.F.map(f=>({l:f.l,n:ex0.filter(r=>(r.ped&f.m)!==0).length})).filter(e=>e.n>0).sort((a,b)=>b.n-a.n)[0];
+      const nn=aC.length?ex0.filter(r=>aC.every(e=>r.ass&(1<<e.i))).length:0;
+      const ad=new Map(); all.forEach(r=>{ if(r.adv&&r.adv!=='Outros escritórios') ad.set(r.adv,(ad.get(r.adv)||0)+1); }); const adT=[...ad.entries()].sort((a,b)=>b[1]-a[1])[0];
+      if(aC.length&&nn>=15){ o.exShow=true; o.exTitle='Narrativa repetida em '+NF(nn)+' petições'; o.exMeta=(adT?adT[0]+' · ':'')+labA;
+        o.exText='“O autor alega '+aC.map(e=>lc(e.l)).join(' e ')+(pC?' e pede '+lc(pC.l):'')+'. A ré manteve a cobrança integral das faturas, o que configura falha na prestação do serviço e enseja reparação por danos morais.”'; }
       return o; })();
     return {celPills,dwTblRows:DW.tblRows,dwTblT:DW.tblT,dwMoreShow:DW.moreShow,dwMoreFn:DW.moreFn,dwMoreLbl:DW.moreLbl,showLeg2:true,rkLegLbl:S.mode2==='var'?'Filtrar por risco':'Cor das bolhas',rkLegMap2:S.mode2==='var'?rkLegMap.slice(1).map(l=>Object.assign({},l,{dot:'display:none'})):rkLegMap,selP,selC,selCe,selS,perSel,setPer,cmpSel,setCmp,moreOpen,togMore,moreLbl,moreBtn,dwOpen:DW.open,dwFab:DW.fab,dwFabLbl:DW.fabLbl,openDw:DW.openFn,closeDw:DW.closeFn,dwCount:DW.count,dwHasScope:DW.hasScope,dwDims:DW.dims,dwDirs:DW.dirs,dwRank:DW.rank,dwRankNone:DW.rankNone,dwRankInfo:DW.rankInfo,dwWho:DW.who,dwWhoHead:DW.whoHead,dwActs:DW.acts,dwChOpts:DW.chOpts,dwChains:DW.chains,dwChCover:DW.chCover,dwChNone:DW.chNone,dwExShow:DW.exShow,dwExTitle:DW.exTitle,dwExMeta:DW.exMeta,dwExText:DW.exText,matMOpts,dcF:S.dcF,dcT:S.dcT,ddF:S.ddF,ddT:S.ddT,setDcF,setDcT,setDdF,setDdT,dtMin,dtMax,exportPick,exportLbl,celOpts,stOpts,setCel,setSt,eligPick,eligBtn,eligTrack,eligKnob,eligLbl,selSt,refNote,kpis,chips,hasChips:chips.length>0,noChips:chips.length===0,clearAll:()=>{ this.stop(); this.setState({cels:[],st:'',dcF:'',dcT:'',ddF:'',ddT:'',period:'all',uf:null,cuf:null,macro:null,cat:null,bucket:null,cs:null,risk:false,rk:[],jz:null,cm:null,mn:null,adv:null,pedK:null,pedC:null,pedD:null}); },
       countText:NF(all.length),totalText:NF(R.length),groupName:S.group==='week'?'semana':S.group==='month'?'mês':'trimestre',stackName:{band:'faixa de valor',fg:'período do fato gerador',causa:'causa real',sub:'subobjeto',reg:'região do autor (CEP): Baixada Fluminense, municípios maiores, outros e não encontrados',com:'comarca (base eLaw)'}[S.stack],

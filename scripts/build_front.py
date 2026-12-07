@@ -1,4 +1,5 @@
 """Gera app/static a partir do export do Claude Design (Main.dc.html): template, componente e motor de renderização.
+# ATENCAO: o app tem ajustes proprios em component.js (filtro de Subobjeto: SOB, S.sob). Depois de rodar este script, reaplicar esses trechos ou comparar com o git diff.
 Uso: python scripts/build_front.py /caminho/Main.dc.html
 O motor (dc-shim.js) roda o mesmo template e a mesma lógica do artefato; só os dados mudam (API real no lugar da simulação)."""
 import re, sys, pathlib
@@ -26,13 +27,6 @@ tpl = tpl.replace("Atualizado em 07/12/2026", "Atualizado em {{updatedAt}}")
 tpl = tpl.replace("Esta tela usa dados simulados; os números reais entram na etapa de dados.", "Dados reais, atualizados a cada carga da base eLaw.")
 tpl = tpl.replace("Em dados simulados os números são fictícios. ", "")
 tpl = tpl.replace("CNJ (simulado)", "CNJ")
-
-# bloco "O que o autor pede": depende do extrator de petição (ainda fora do ETL) -> aviso no lugar do bloco vazio
-i = tpl.find("O que o autor pede"); a = tpl.rfind("<section", 0, i); depth = 0
-for m in re.finditer(r"<section\b|</section>", tpl[a:]):
-    depth += 1 if m.group(0).startswith("<section") else -1
-    if depth == 0: b = a + m.end(); break
-tpl = tpl[:a] + '<section style="background:#fff;border-radius:24px;border:1px dashed rgba(25,43,28,.25);padding:24px 32px;margin-top:20px"><h2 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-0.02em">O que o autor pede</h2><p style="margin:8px 0 0;font-size:14px;color:rgba(25,43,28,.7)">Em breve: depende da leitura dos pedidos na petição inicial, que ainda não entra na carga de dados.</p></section>' + tpl[b:]
 
 # dados reais no lugar da simulação
 a = script.find("  rows(){"); b = script.find("  xlsx(sheets){")
