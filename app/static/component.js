@@ -43,6 +43,7 @@ class Component extends DCLogic {
     const BANDS=['Sem valor','Até R$ 5 mil','R$ 5–10 mil','R$ 10–20 mil','R$ 20–40 mil','Acima de R$ 40 mil'];
     const BC=['#A7AC98','#D6E3D8','#93DACF','#32E000','#1A7200','#192B1C'];
     const PAL=['#192B1C','#1A7200','#32E000','#93DACF','#A7AC98','#C3FF05','#D6E3D8','#FDE737'];
+    const SOB=['Alteração unilateral de plano','Área de risco','Ausência de notificação prévia','Ausência de sinal','Baixa não processada','Barreira ao cancelamento','Bloqueio administrativo','Cancelamento não processado','Cancelamento unilateral','Cobrança após cancelamento','Cobrança de SVA','Cobrança em duplicidade','Contratação não reconhecida','Descumprimento de oferta','Falha técnica','Falha técnica de rede','Fraude','Fraude na contratação','Instabilidade técnica','Interrupção de internet','Interrupção de serviço','Interrupção de sinal','Multa de fidelidade','Negativação','Negativação efetiva','Negativação indevida','Pagamento em duplicidade','Venda casada','Vínculo não reconhecido','Visita técnica'];
     const MAC=[[1,'Interrupção / instabilidade'],[2,'Impossibilidade de cancelamento'],[4,'Negativação / restrição de crédito'],[8,'Valores ou serviços diferentes do contratado'],[16,'Bloqueio / cancelamento indevido'],[32,'Não reconhecimento / fraude'],[64,'Mensagem publicitária excessiva']];
     const GR={RR:[3,1],AP:[5,1],AM:[2,2],PA:[4,2],MA:[5,2],CE:[6,2],RN:[7,2],AC:[1,3],RO:[2,3],MT:[3,3],TO:[4,3],PI:[5,3],PE:[6,3],PB:[7,3],MS:[2,4],GO:[3,4],DF:[4,4],BA:[5,4],AL:[6,4],SE:[7,4],PR:[2,5],SP:[3,5],MG:[4,5],ES:[5,5],SC:[2,6],RJ:[4,6],RS:[2,7]};
     const mn=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -98,6 +99,7 @@ class Component extends DCLogic {
       if(!sk('cm')&&S.cm!=null&&r.cmi!==S.cm) return false;
       if(!sk('mn')&&S.mn!=null&&r.mun!==S.mn) return false;
       if(!sk('adv')&&S.adv&&r.adv!==S.adv) return false;
+      if(!sk('sob')&&S.sob!=null&&!(r.sob&(1<<S.sob))) return false;
       if(!sk('bucket')&&S.bucket){ if(r.d==null||bk(r.d).k!==S.bucket) return false; }
       return true; };
     const all=R.filter(r=>pass(r));
@@ -115,7 +117,7 @@ class Component extends DCLogic {
     if(S.cs) ch('cs',S.cs==='ok'?'':S.cs==='sem_documento'?'Sem documento extraído':'Extraído sem CEP');
     if(S.macro) ch('macro','Macro grupo: '+MAC.find(m=>m[0]===S.macro)[1]);
     if(S.risk) ch('risk','Somente área de risco'); (S.rk||[]).forEach(k=>chips.push({label:{s:'Somente subsídios alegam área de risco',a:'Somente autor alega área de risco',b:'Subsídios e autor alegam área de risco'}[k],remove:()=>this.setState({rk:(S.rk||[]).filter(x=>x!==k)})})); if(S.jz!=null){ const j=R.find(r=>r.jid===S.jz); ch('jz','Juiz: '+(j?j.jn:'')); } if(S.cm!=null){ const j=R.find(r=>r.cmi===S.cm); ch('cm','Comarca: '+(j?j.cmn:'')); } if(S.mn!=null){ ch('mn','Município: '+(this.mun().names[S.mn]||'')); }
-    if(S.adv) ch('adv','Advogado: '+S.adv); if(S.cels&&S.cels.length) chips.push({label:'Célula: '+S.cels.map(c=>c.replace('ENTER ','').toLowerCase().replace(/(^|\s)\S/g,x=>x.toUpperCase())).join(' + '),remove:()=>this.setState({cels:[]})}); if(S.st) ch('st','Status: '+S.st); const iso=v=>v?v.split('-').reverse().join('/'):'…'; if(S.dcF||S.dcT) chips.push({label:'Cadastro: '+iso(S.dcF)+' a '+iso(S.dcT),remove:()=>this.setState({dcF:'',dcT:''})}); if(S.ddF||S.ddT) chips.push({label:'Distribuição: '+iso(S.ddF)+' a '+iso(S.ddT),remove:()=>this.setState({ddF:'',ddT:''})});
+    if(S.sob!=null) ch('sob','Subobjeto: '+SOB[S.sob]); if(S.adv) ch('adv','Advogado: '+S.adv); if(S.cels&&S.cels.length) chips.push({label:'Célula: '+S.cels.map(c=>c.replace('ENTER ','').toLowerCase().replace(/(^|\s)\S/g,x=>x.toUpperCase())).join(' + '),remove:()=>this.setState({cels:[]})}); if(S.st) ch('st','Status: '+S.st); const iso=v=>v?v.split('-').reverse().join('/'):'…'; if(S.dcF||S.dcT) chips.push({label:'Cadastro: '+iso(S.dcF)+' a '+iso(S.dcT),remove:()=>this.setState({dcF:'',dcT:''})}); if(S.ddF||S.ddT) chips.push({label:'Distribuição: '+iso(S.ddF)+' a '+iso(S.ddT),remove:()=>this.setState({ddF:'',ddT:''})});
     if(S.pedK){ const pf0=PD.F.find(f=>f.k===S.pedK)||PD.L.find(p=>'p'+p.i===S.pedK); chips.push({label:'Pedido: '+(pf0?pf0.l:'')+(S.pedC&&S.pedC!=='*'?' · '+sc(S.pedC):''),remove:()=>this.setState({pedK:null,pedC:null,pedD:null})}); }
     if(S.cat!=null) ch('cat',(S.stack==='band'?'Faixa: '+(S.cat==='Outros'?'Outros':BANDS[S.cat]):String(S.cat)));
     const ramp=t=>{ const a=[214,227,216],b=[26,114,0],c=[25,43,28]; const [p,q,u]=t<.5?[a,b,t*2]:[b,c,(t-.5)*2]; return p.map((x,i)=>Math.round(x+(q[i]-x)*u)); };
@@ -470,6 +472,7 @@ class Component extends DCLogic {
       const DIMS=[
         {id:'adv',l:'Advogado',keys:r=>r.adv?[r.adv]:[],lab:k=>k,pick:k=>()=>this.setState({adv:S.adv===k?null:k}),on:k=>S.adv===k},
         {id:'alg',l:'Alegação',keys:r=>macBits(r),lab:k=>MAC.find(m=>m[0]===k)[1],pick:k=>()=>this.setState({macro:S.macro===k?null:k}),on:k=>S.macro===k},
+        {id:'sob',l:'Subobjeto',keys:r=>r.sob?SOB.map((_,i)=>i).filter(i=>(r.sob>>i)&1):[],lab:k=>SOB[k],pick:k=>()=>this.setState({sob:S.sob===k?null:k}),on:k=>S.sob===k},
         {id:'ped',l:'Pedido',keys:r=>r.ex?PD.L.filter(x=>(r.ped>>x.i)&1).map(x=>x.i):[],lab:k=>PD.L[k].l,pick:k=>()=>this.setState(S.pedK==='p'+k?{pedK:null,pedC:null,pedD:null}:{pedK:'p'+k,pedC:'*',pedD:'sub'}),on:k=>S.pedK==='p'+k},
         {id:'com',l:'Comarca',keys:r=>r.cmi!=null?[r.cmi]:[],lab:k=>lbl[k]||'—',pick:k=>()=>this.setState({cm:S.cm===k?null:k}),on:k=>S.cm===k},
         {id:'val',l:'Faixa de valor',keys:r=>[r.band],lab:k=>BANDS[k],pick:k=>()=>this.setState(S.cat===k&&S.stack==='band'?{cat:null}:{stack:'band',cat:k}),on:k=>S.cat===k&&S.stack==='band'}];

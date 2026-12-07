@@ -23,7 +23,16 @@ def validate_schema(cur):
 def source_version(cur):
     """data_input da base (carregada inteira a cada carga): barato e decide se há o que processar."""
     cur.execute("select max(data_input) from ai_deployment.base_elaw_nio")
-    return cur.fetchone()[0]
+    base = cur.fetchone()[0]
+    # extrações novas da petição também mudam o snapshot, mesmo sem carga nova da base
+    cur.execute("""select max(de.created_at) from documents_service.document_extraction de
+                   join documents_service.document_extraction_schema s on s.id = de.schema_id
+                   where s.slug = %s and s.realm_id = %s and de.deleted_at is null""", (config.PETICAO_SLUG, config.NIO_REALM_ID))
+    pet = cur.fetchone()[0]
+    cur.execute("""select max(de.created_at) from documents_service.document_extraction de
+                   join documents_service.document_extraction_schema s on s.id = de.schema_id
+                   where s.slug = %s and s.realm_id = %s and de.deleted_at is null""", (config.SUBOBJETOS_SLUG, config.NIO_REALM_ID))
+    return f"{base}|{pet}|{cur.fetchone()[0]}"
 
 
 def fetch_base(cur, optional_cols):
@@ -69,3 +78,43 @@ def fetch_enderecos(cur, cnjs):
             out[cnj] = por_grupo[uid] or ""
 
     return out
+
+
+def fetch_peticoes(cur, cnjs):
+    """Última extração da petição por CNJ (só os campos usados), em dois lotes por domínio unidos em Python."""
+    campos = sorted({c for c in [*config.PEDIDOS_BIT.values(), *config.ASSUNTOS_BIT.values()] if c})
+    obj = ", ".join(f"'{c}', de.extraction_content->'{c}'->'value'" for c in campos)
+    cur.execute(f"""
+        select distinct on (d.document_group_id) d.document_group_id::text, jsonb_build_object({obj})
+        from documents_service.document_extraction de
+        join documents_service.document_extraction_schema s on s.id = de.schema_id and s.slug = %s and s.realm_id = %s
+        join documents_service.documents d on d.id = de.document_id and d.deleted_at is null
+        where de.deleted_at is null
+        order by d.document_group_id, de.created_at desc
+    """, (config.PETICAO_SLUG, config.NIO_REALM_ID))
+    por_grupo = dict(cur.fetchall())
+    cur.execute("""select uid::text, unique_identifier_value from black_pearl.document_group
+                   where unique_identifier_value = any(%s) and deleted_at is null""", (list(cnjs),))
+    return {cnj: por_grupo[uid] for uid, cnj in cur.fetchall() if uid in por_grupo}
+
+
+def fetch_subobjetos(cur, cnjs):
+    """Última extração do nio_subobjetos por CNJ (só alegacao, subobjetos e a flag da petição), em dois lotes por domínio."""
+    cur.execute("""
+        select distinct on (d.document_group_id) d.document_group_id::text,
+               jsonb_build_object(
+                 'estritamente_peticao_inicial', de.extraction_content->'estritamente_peticao_inicial'->'value',
+                 'alegacao', (select coalesce(jsonb_agg(a->'value'), '[]'::jsonb)
+                              from jsonb_array_elements(coalesce(de.extraction_content->'alegacao','[]'::jsonb)) a),
+                 'subobjetos', (select coalesce(jsonb_agg(s->'valor'->'value'), '[]'::jsonb)
+                                from jsonb_array_elements(coalesce(de.extraction_content->'subobjetos','[]'::jsonb)) s))
+        from documents_service.document_extraction de
+        join documents_service.document_extraction_schema s on s.id = de.schema_id and s.slug = %s and s.realm_id = %s
+        join documents_service.documents d on d.id = de.document_id and d.deleted_at is null
+        where de.deleted_at is null
+        order by d.document_group_id, de.created_at desc
+    """, (config.SUBOBJETOS_SLUG, config.NIO_REALM_ID))
+    por_grupo = dict(cur.fetchall())
+    cur.execute("""select uid::text, unique_identifier_value from black_pearl.document_group
+                   where unique_identifier_value = any(%s) and deleted_at is null""", (list(cnjs),))
+    return {cnj: por_grupo[uid] for uid, cnj in cur.fetchall() if uid in por_grupo}

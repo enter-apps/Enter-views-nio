@@ -16,7 +16,7 @@ _cache = {"run": None, "body": None, "etag": None}
 
 COLS = ["id_processo","cnj","data_entrada","data_distribuicao","data_citacao","celula","status","tipo_encerramento",
         "orgao","uf","uf_cep","cep_status","data_fato_gerador","juiz","comarca","municipio_ibge","municipio","regiao","produto","objeto","sub_objeto","tipo_de_acao",
-        "rito","valor_causa","adverso_escritorio","elegivel","risco","causa_real"]
+        "rito","valor_causa","adverso_escritorio","elegivel","risco","causa_real","tem_extracao","ped_mask","ass_mask","tem_alegacao","alegacao_mask","sob_mask"]
 
 
 def require_user(request: Request):

@@ -1,20 +1,25 @@
 """ETL incremental: lê a origem (somente leitura) e atualiza entradas_snapshot só no que mudou.
 Uso: python -m etl.run [--force]   (agendar via cron logo após cada carga da base_elaw_nio)"""
-import sys, traceback
+import pathlib, sys, traceback
 import psycopg
 from . import config, sources, transform as T, cep as cepmod
 
 COLS = ["id_processo","cnj","data_entrada","data_distribuicao","data_citacao","celula","status","tipo_encerramento",
         "orgao","uf","uf_cep","cep_status","data_fato_gerador","juiz","comarca","municipio_ibge","municipio","regiao","cep","produto","objeto","sub_objeto",
         "tipo_de_acao","rito","valor_causa","adverso_escritorio","elegivel","risco_subsidios","risco_autor",
-        "risco","causa_real","row_hash"]
+        "risco","causa_real","tem_extracao","ped_mask","ass_mask","tem_alegacao","alegacao_mask","sob_mask","row_hash"]
 
 
-def build_rows(base, subs, enderecos, ceps):
+def build_rows(base, subs, enderecos, ceps, peticoes=None, subobjetos=None):
+    peticoes = peticoes or {}
+    subobjetos = subobjetos or {}
+    juiz_canon = T.canon_juizes(b.get("juiz") for b in base)
     rows = []
     for b in base:
         pid, cnj = b["id_processo"], b["numero_processo"]
         s = subs.get(pid, [])
+        al = T.alegacoes_subobjetos(subobjetos.get(cnj))   # None = sem extração utilizável
+        autor = al[2] if al else None
         rs = T.subsidios_alegam_risco(s)
         cep = T.extrai_cep(enderecos.get(cnj))
         ibge, mun, uf_cep = ceps.get(cep, (None, None, None)) if cep else (None, None, None)
@@ -23,13 +28,16 @@ def build_rows(base, subs, enderecos, ceps):
         r = dict(
             id_processo=pid, cnj=cnj, data_entrada=b["data_aceite_recusa"], data_distribuicao=b["data_distribuicao"],
             data_citacao=b["data_citacao"], celula=b["advogado_responsavel"], status=b["status"],
-            tipo_encerramento=b.get("tipo_encerramento"), orgao=b["orgao"], uf=uf, uf_cep=uf_cep, cep_status=cep_status, data_fato_gerador=b.get("data_fato_gerador"), juiz=b.get("juiz"), comarca=b["comarca"],
+            tipo_encerramento=b.get("tipo_encerramento"), orgao=b["orgao"], uf=uf, uf_cep=uf_cep, cep_status=cep_status, data_fato_gerador=b.get("data_fato_gerador"), juiz=juiz_canon.get(b.get("juiz")), comarca=b["comarca"],
             municipio_ibge=ibge, municipio=mun, regiao=T.regiao_de(uf), cep=cep, produto=b["produto"],
             objeto=b["objeto"], sub_objeto=b["sub_objeto"], tipo_de_acao=b["tipo_de_acao"], rito=b["rito"],
             valor_causa=T.parse_valor(b["valor_causa"]), adverso_escritorio=b["advogado_adverso"],
             elegivel=T.eh_elegivel(b.get("tipo_encerramento"), b["orgao"]),
-            risco_subsidios=rs, risco_autor=None,  # fonte "autor alega" ainda não definida
-            risco=T.risco_codigo(rs, False), causa_real=T.causa_atual(s),
+            risco_subsidios=rs, risco_autor=autor,   # autor alega = subobjeto area-de-risco (nio_subobjetos)
+            risco=T.risco_codigo(rs, bool(autor)), causa_real=T.causa_atual(s),
+            tem_extracao=cnj in peticoes, ped_mask=T.mascara(peticoes.get(cnj), config.PEDIDOS_BIT),
+            ass_mask=T.mascara(peticoes.get(cnj), config.ASSUNTOS_BIT),
+            tem_alegacao=al is not None, alegacao_mask=al[0] if al else 0, sob_mask=al[1] if al else 0,
         )
         r["row_hash"] = T.row_hash(r)
         rows.append(r)
@@ -38,6 +46,9 @@ def build_rows(base, subs, enderecos, ceps):
 
 def main(force=False):
     app = psycopg.connect(config.DATABASE_URL)
+    with app.cursor() as c:   # migração idempotente: o ETL nunca depende de o web ter subido antes
+        c.execute(pathlib.Path(__file__).parent.parent.joinpath("db", "schema.sql").read_text())
+    app.commit()
     with app.cursor() as c:
         c.execute("insert into etl_runs default values returning id"); run_id = c.fetchone()[0]
     app.commit()
@@ -55,9 +66,12 @@ def main(force=False):
             base = sources.fetch_base(cur, optional)
             ids = [b["id_processo"] for b in base]
             subs = sources.fetch_subsidios(cur, ids)
-            ender = sources.fetch_enderecos(cur, [b["numero_processo"] for b in base])
+            cnjs = [b["numero_processo"] for b in base]
+            ender = sources.fetch_enderecos(cur, cnjs)
+            peticoes = sources.fetch_peticoes(cur, cnjs)
+            subobj = sources.fetch_subobjetos(cur, cnjs)
         ceps = cepmod.resolve(app, {T.extrai_cep(e) for e in ender.values()})
-        rows = build_rows(base, subs, ender, ceps)
+        rows = build_rows(base, subs, ender, ceps, peticoes, subobj)
         if not rows:
             raise RuntimeError("Origem devolveu 0 processos: carga abortada para não apagar o snapshot")
         with app.cursor() as c:

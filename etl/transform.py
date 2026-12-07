@@ -22,6 +22,68 @@ def norm(s):
     return re.sub(r"\s+", " ", s).strip().upper()
 
 
+_PART = {"de", "da", "do", "das", "dos", "e"}
+
+
+def titulo_nome(nome):
+    """Capitaliza nome de pessoa: 'LUIZ ALFREDO DE CARVALHO' -> 'Luiz Alfredo de Carvalho'."""
+    palavras = re.sub(r"\s+", " ", str(nome)).strip().lower().split(" ")
+    return " ".join(w if (i and w in _PART) else "-".join(x.capitalize() for x in w.split("-")) for i, w in enumerate(palavras))
+
+
+def canon_juizes(nomes):
+    """Mapa nome original -> nome canônico. Agrupa por forma sem acento/caixa/espaço; entre as variantes escolhe a que
+    tem mais acentos (e, no empate, a mais frequente) e a escreve em Title Case. Assim 'PATRICIA ...' e 'Patrícia ...' viram um só."""
+    from collections import Counter
+    cont = Counter(n for n in nomes if n and str(n).strip())
+    grupos = {}
+    for n, c in cont.items():
+        grupos.setdefault(norm(n), []).append((n, c))
+    out = {}
+    for variantes in grupos.values():
+        acentos = lambda n: sum(1 for ch in unicodedata.normalize("NFD", n) if unicodedata.category(ch) == "Mn")
+        melhor = max(variantes, key=lambda v: (acentos(v[0]), v[1]))[0]
+        canon = titulo_nome(melhor)
+        for n, _ in variantes:
+            out[n] = canon
+    return out
+
+
+def _verdadeiro(v):
+    if isinstance(v, dict):          # formato do extrator: {"value": ..., "source": {...}}
+        v = v.get("value")
+    return v is True or (isinstance(v, str) and v.strip().lower() in ("true", "sim", "1"))
+
+
+def mascara(conteudo, campos):
+    """campos: {bit: nome do campo}. Liga o bit quando o campo do extrator é verdadeiro."""
+    m = 0
+    for bit, campo in campos.items():
+        if campo and _verdadeiro((conteudo or {}).get(campo)):
+            m |= 1 << bit
+    return m
+
+
+def _valor(v):
+    return v.get("value") if isinstance(v, dict) else v
+
+
+def alegacoes_subobjetos(conteudo):
+    """Do extrator nio_subobjetos: (alegacao_mask, sob_mask, area_risco). None se o documento não é só a petição inicial
+    (autos misturados: capa, andamentos) ou se não há extração: aí a coluna fica sem informação, nunca com 0 falso."""
+    if not conteudo or conteudo.get("estritamente_peticao_inicial") is not True:
+        return None
+    alg = 0
+    for a in conteudo.get("alegacao") or []:
+        alg |= config.ALEGACAO_BIT.get(_valor(a) if not isinstance(a, str) else a, 0)
+    sob, ix = 0, {v: i for i, v in enumerate(config.SUBOBJETOS)}
+    for s in conteudo.get("subobjetos") or []:
+        k = _valor(s.get("valor")) if isinstance(s, dict) else s
+        if k in ix:
+            sob |= 1 << ix[k]
+    return alg, sob, bool(sob >> ix[config.SUBOBJETO_RISCO] & 1)
+
+
 def eh_elegivel(tipo_encerramento, orgao):
     """Remove só: tipo FALHA/RECURSO ou órgão contendo PROCON. Status atual vale."""
     if norm(tipo_encerramento) in config.TIPOS_NAO_ELEGIVEIS:

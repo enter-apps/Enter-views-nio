@@ -5,7 +5,7 @@ window.NioAdapt = function (D, M) {
   const idx = new Map(); for (let i = 0; i < M.names.length; i++) idx.set(norm(M.names[i]) + '|' + M.ufOf(i), i);
   const ms = s => { if (!s) return null; const [y, m, d] = s.slice(0, 10).split('-').map(Number); return U(y, m - 1, d); };
   const nm = i => M.names[i] + ' (' + M.ufOf(i) + ')';
-  // macro grupo a partir do subobjeto (enquanto o extrator de alegações não entra): 1 interrupção, 2 impossib. cancelamento, 4 negativação, 8 valores/serviços, 16 bloqueio indevido, 32 não reconhecimento/fraude, 64 ligações
+  // macro grupo: vem da alegação do extrator nio_subobjetos; sem extração utilizável, cai no sub_objeto da base (mapa abaixo): 1 interrupção, 2 impossib. cancelamento, 4 negativação, 8 valores/serviços, 16 bloqueio indevido, 32 não reconhecimento/fraude, 64 ligações
   const SM = {'INTERRUPCAO':1,'INSTABILIDADE':1,'VELOCIDADE INFERIOR':1,'CANCELAMENTO NAO REALIZADO':2,'COBRANCA APOS CANCELAMENTO':2,'DEBITO NAO RECONHECIDO':32,'PAGAMENTO NAO RECONHECIDO':8,'CONTRATACAO NAO RECONHECIDA':32,
     'VALOR DIVERGENTE':8,'NEGATIVACAO APOS PAGAMENTO':4,'NEGATIVACAO APOS CANCELAMENTO':4,'AUSENCIA DE POSITIVACAO':4,'ALEGACAO DE NEGATIVACAO':4,'CONTESTACAO DE PERMANENCIA':16,'CANCELAMENTO NAO SOLICITADO':16,
     'MUDANCA NAO REALIZADA':8,'INCONSISTENCIA NA PORTABILIDADE':8,'ALTERACAO DE DATA DE VENCIMENTO':8,'INSTALACAO NAO REALIZADA':8,'INCONSISTENCIA DE INFORMACAO':8,'SEM VIABILIDADE TECNICA':8,'SERVICO DIGITAL':8,'FATURA NAO RECEBIDA':8,
@@ -33,9 +33,9 @@ window.NioAdapt = function (D, M) {
     const g = C.risco[i] && C.risco[i] !== 'n' ? C.risco[i] : null;
     const bx = mun != null && cuf === 'RJ' && BX.has(M.names[mun]);
     const reg = (cs !== 'ok' || mun == null) ? 'Não encontrado' : bx ? 'Baixada Fluminense' : cuf === 'RJ' ? rjReg(M.names[mun]) : cuf;
-    const r = { d, uf, v, band, fg: fgOf(ms(C.data_fato_gerador[i])), causa: C.causa_real[i] || 'SUBSÍDIOS PENDENTE', sub, mask: cs === 'sem_documento' && false ? -1 : (SM[norm(sub).toUpperCase()] || 0),
+    const r = { d, uf, v, band, fg: fgOf(ms(C.data_fato_gerador[i])), causa: C.causa_real[i] || 'SUBSÍDIOS PENDENTE', sub, mask: (C.tem_alegacao && C.tem_alegacao[i]) ? (C.alegacao_mask[i] || 0) : (SM[norm(sub).toUpperCase()] || 0), sob: (C.sob_mask && C.sob_mask[i]) || 0, ta: !!(C.tem_alegacao && C.tem_alegacao[i]),
       cuf, cs, mun: mun == null ? undefined : mun, cmi, g, enc: C.status[i] === 'Encerrado', reg, cel: C.celula[i], st: STL[C.status[i]] || C.status[i],
-      dc: d, dd: ms(C.data_distribuicao[i]), el: C.elegivel[i], adv: C.adverso_escritorio[i] || 'Não identificado', ex: false, ped: 0, ass: 0, cnj: C.cnj[i] };
+      dc: d, dd: ms(C.data_distribuicao[i]), el: C.elegivel[i], adv: C.adverso_escritorio[i] || 'Não identificado', ex: !!(C.tem_extracao && C.tem_extracao[i]), ped: (C.ped_mask && C.ped_mask[i]) || 0, ass: (C.ass_mask && C.ass_mask[i]) || 0, cnj: C.cnj[i] };
     if (cmi != null) { r.cmn = nm(cmi); const j = C.juiz[i];
       if (j) { const key = cmi + '|' + j; let k = jk.get(key); if (k == null) { k = jc.get(cmi) || 0; jc.set(cmi, k + 1); jk.set(key, k); }
         r.jid = cmi * 16 + Math.min(15, k); r.jn = j + ' · ' + r.cmn; } }

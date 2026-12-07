@@ -30,4 +30,41 @@ REQUIRED_BASE_COLS = {
 OPTIONAL_BASE_COLS = {"tipo_encerramento"}   # entra quando a coluna for carregada
 REQUIRED_SUBS_COLS = {"id_processo", "causa_real", "data_de_disponibilizacao_do_subsidio"}
 
-CODE_VERSION = "v2"   # muda quando a transformação muda: força recarga mesmo sem carga nova na origem
+CODE_VERSION = "v4"   # muda quando a transformação muda: força recarga mesmo sem carga nova na origem
+
+# Extrator da petição inicial (documents_service). Cada campo vira um bit no mesmo índice que o front usa (pedDef.L / pedDef.ASS).
+PETICAO_SLUG = "analise_de_peticao_nio"
+PEDIDOS_BIT = {   # índice do bit -> campo do extrator (None = o extrator não tem esse pedido)
+    0: "obf_cancelamento_de_contrato", 1: "obf_cancelamento_de_fatura", 2: "obf_cancelamento_de_permanencia",
+    3: "obf_retirada_de_isencao", 4: "obf_restituicao_de_valor", 5: "obf_emissao_de_faturas", 6: "obf_emissao_de_voucher",
+    7: "obf_restabelecimento_de_sinal", 8: "obf_reativacao_do_servico", 9: "obf_coleta_de_equipamento",
+    10: "obf_nao_negativar", 11: "obf_positivacao_do_nome", 12: "IndebitoemDobro", 13: None, 14: "dano_material_simples",
+    15: None, 16: None, 17: None, 18: None,   # danos morais, tutela, inversão do ônus, justiça gratuita, dispensa de audiência
+}
+ASSUNTOS_BIT = {
+    0: "assunto_interrupcao", 1: "assunto_instabilidade", 2: "assunto_velocidade_inferior", 3: "assunto_negativacao",
+    4: "assunto_cobranca_indevida_mensalidade", 5: "assunto_taxa_fidelidade", 6: "assunto_taxa_instalacao", 7: "assunto_sd",
+    8: "assunto_tratativa_pouco_cordial", 9: "assunto_volume_excessivo_ligacoes",
+}
+
+# Extrator de alegações e subobjetos da petição (documents_service).
+SUBOBJETOS_SLUG = "nio_subobjetos"
+# alegacao (macro) -> bit do front (MAC em component.js): 1 interrupção, 2 impossib. cancelamento, 4 negativação,
+# 8 valores/serviços, 16 bloqueio indevido, 32 fraude/não reconhecimento, 64 mensagem publicitária
+ALEGACAO_BIT = {
+    "interrupcao-instabilidade": 1, "impossibilidade-de-cancelamento-do-servico-contratado": 2,
+    "restricao-de-credito-negativacao-telecom": 4, "valores-ou-servicos-diferentes-do-contratado": 8,
+    "bloqueio-cancelamento-unilateral-indevido": 16, "nao-reconhecimento-fraude-telecom": 32,
+    "mensagem-publicitaria-excessiva": 64,
+}
+# subobjetos (detalhe da alegação): posição na lista = bit; a ordem é a do enum do extrator e não pode mudar sem mudar o front
+SUBOBJETOS = [
+    "alteracao-unilateral-de-plano", "area-de-risco", "ausencia-de-notificacao-previa", "ausencia-de-sinal",
+    "baixa-nao-processada", "barreira-ao-cancelamento", "bloqueio-administrativo", "cancelamento-nao-processado",
+    "cancelamento-unilateral", "cobranca-apos-cancelamento", "cobranca-de-sva", "cobranca-em-duplicidade",
+    "contratacao-nao-reconhecida", "descumprimento-de-oferta", "falha-tecnica", "falha-tecnica-de-rede", "fraude",
+    "fraude-na-contratacao", "instabilidade-tecnica", "interrupcao-de-internet", "interrupcao-de-servico",
+    "interrupcao-de-sinal", "multa-de-fidelidade", "negativacao", "negativacao-efetiva", "negativacao-indevida",
+    "pagamento-em-duplicidade", "venda-casada", "vinculo-nao-reconhecido", "visita-tecnica",
+]
+SUBOBJETO_RISCO = "area-de-risco"

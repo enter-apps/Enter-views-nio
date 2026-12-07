@@ -52,3 +52,13 @@ ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS uf_cep text;
 ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS cep_status text;          -- ok | sem_cep | sem_documento
 ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS data_fato_gerador date;
 ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS juiz text;
+
+-- v3: extrações da petição (pedidos e assuntos como máscaras de bits, índices iguais aos do front)
+ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS tem_extracao boolean NOT NULL DEFAULT false;
+ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS ped_mask integer NOT NULL DEFAULT 0;
+ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS ass_mask integer NOT NULL DEFAULT 0;
+
+-- v4: alegações (macro) e subobjetos (detalhe) do extrator nio_subobjetos; risco_autor passa a vir de area-de-risco
+ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS tem_alegacao boolean NOT NULL DEFAULT false;
+ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS alegacao_mask integer NOT NULL DEFAULT 0;
+ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS sob_mask integer NOT NULL DEFAULT 0;
