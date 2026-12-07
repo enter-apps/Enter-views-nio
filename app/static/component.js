@@ -206,20 +206,22 @@ class Component extends DCLogic {
     const gC=dlt(R.filter(r=>pass(r,['uf','macro','period','bucket'])),r=>macBits(r).map(b=>r.uf+'|'+b));
     const macName=b=>MAC.find(m=>m[0]===b)[1];
     const cand=[]; gU.forEach(e=>cand.push({label:'UF '+e.k,e,pick:()=>this.setState({uf:e.k})})); gM.forEach(e=>cand.push({label:macName(e.k),e,pick:()=>this.setState({macro:e.k})}));
-    const fall=hasB?cand.filter(c=>c.e.d<0).sort((x,y)=>x.e.d-y.e.d)[0]:null;
-    const rise=hasB?cand.filter(c=>c.e.d>0&&c.e.a>=MINV).sort((x,y)=>y.e.d-x.e.d)[0]:null;
-    let hot=null; if(hasB){ gC.forEach(e=>{ if(e.a>=25&&e.d>0&&(e.pct==null||e.pct>=.3)&&(!hot||e.d>hot.d)) hot=e; }); }
+    const REL=e=>Math.abs(e.d)>=50&&e.pct!=null&&Math.abs(e.pct)>=.2;
+    const fall=hasB?cand.filter(c=>c.e.d<0&&REL(c.e)).sort((x,y)=>x.e.d-y.e.d)[0]:null;
+    const rise=hasB?cand.filter(c=>c.e.d>0&&REL(c.e)).sort((x,y)=>y.e.d-x.e.d)[0]:null;
+    let hot=null; if(hasB){ gC.forEach(e=>{ if(e.d>0&&REL(e)&&(!hot||e.d>hot.d)) hot=e; }); }
     const top5=m=>{ const t=[...gU.values()].sort((x,y)=>y[m]-x[m]).slice(0,5).reduce((a,e)=>a+e[m],0), tt=[...gU.values()].reduce((a,e)=>a+e[m],0); return tt?t/tt:0; };
     const cA=top5('a'), cB=top5('b');
-    const lead=(dim,sign)=>{ const c=cand.filter(x=>(dim==='uf'?x.label.startsWith('UF '):!x.label.startsWith('UF '))&&Math.sign(x.e.d)===sign).sort((x,y)=>Math.abs(y.e.d)-Math.abs(x.e.d))[0]; return c; };
+    const lead=(dim,sign)=>{ const c=cand.filter(x=>(dim==='uf'?x.label.startsWith('UF '):!x.label.startsWith('UF '))&&Math.sign(x.e.d)===sign&&REL(x.e)).sort((x,y)=>Math.abs(y.e.d)-Math.abs(x.e.d))[0]; return c; };
     let headline, headSub='';
     const hasStory=hasB&&!!tA&&!!tB;
     if(!hasStory){ headline=''; }
     else { const sg=Math.sign(totD)||1, lu=lead('uf',sg), lm=lead('mac',sg);
-      headline='As entradas por dia útil '+(pctTot<0?'caíram ':'subiram ')+Math.abs(Math.round(pctTot*100))+'% '+pA+labA+' '+pB+labB+' ('+rtB.toFixed(1).replace('.',',')+' para '+rtA.toFixed(1).replace('.',',')+' por dia útil).';
+      const relTot=Math.abs(totD)>=50&&Math.abs(pctTot)>=.2;
+      headline='As entradas por dia útil '+(relTot?(pctTot<0?'caíram ':'subiram ')+Math.abs(Math.round(pctTot*100))+'% ':'ficaram estáveis ('+(pctTot>0?'+':pctTot<0?'−':'')+Math.abs(Math.round(pctTot*100))+'%) ')+pA+labA+' '+pB+labB+' ('+rtB.toFixed(1).replace('.',',')+' para '+rtA.toFixed(1).replace('.',',')+' por dia útil).';
       const parts=[]; if(lu&&totD) parts.push(lu.label+' ('+Math.round(Math.abs(lu.e.d/totD)*100)+'% da variação)'); if(lm&&totD) parts.push(lm.label+' ('+Math.round(Math.abs(lm.e.d/totD)*100)+'%)');
-      if(parts.length) headSub='Quem mais puxou '+(pctTot<0?'a queda: ':'a alta: ')+parts.join(' e ')+'. ';
-      const opp=[...gU.values()].filter(e=>e.a>=MINV&&Math.sign(e.d)===-sg).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,3);
+      if(parts.length&&relTot) headSub='Quem mais puxou '+(pctTot<0?'a queda: ':'a alta: ')+parts.join(' e ')+'. ';
+      const opp=[...gU.values()].filter(e=>REL(e)&&Math.sign(e.d)===-sg).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,3);
       headSub+=opp.length?((pctTot<0?'Em alta mesmo assim: ':'Em queda mesmo assim: ')+opp.map(e=>e.k+' ('+pcs(e.pct)+')').join(', ')+'.'):''; }
     const card=(t,big,sub,col,pick,chip)=>({show:true,t,big,sub,chip:chip||'—',pick:pick||(()=>{})}), none=()=>({show:false,t:'',big:'',sub:'',chip:'',pick:()=>{}});
     const hasSub=!!headSub;
