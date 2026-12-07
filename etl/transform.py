@@ -52,6 +52,8 @@ def canon_juizes(nomes):
 def _verdadeiro(v):
     if isinstance(v, dict):          # formato do extrator: {"value": ..., "source": {...}}
         v = v.get("value")
+    if isinstance(v, (int, float)) and not isinstance(v, bool):   # campos de valor (dano_material_simples, em R$): > 0 = há pedido
+        return v > 0
     return v is True or (isinstance(v, str) and v.strip().lower() in ("true", "sim", "1"))
 
 

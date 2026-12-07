@@ -95,3 +95,11 @@ def test_build_rows_com_subobjetos_e_risco_autor():
     assert sem["tem_alegacao"] is False and sem["risco_autor"] is None and sem["risco"] == "n"
     subs = {1: [("COBRANÇA DE PERMANÊNCIA EM ÁREA DE RISCO", "01/01/2026")]}
     assert build_rows(base, subs, {}, {}, None, so)[0]["risco"] == "b"
+
+
+def test_dano_material_e_valor_em_reais():
+    from etl.transform import mascara
+    campos = {14: "dano_material_simples"}
+    assert mascara({"dano_material_simples": 0}, campos) == 0
+    assert mascara({"dano_material_simples": 89.9}, campos) == 1 << 14
+    assert mascara({"dano_material_simples": None}, campos) == 0
