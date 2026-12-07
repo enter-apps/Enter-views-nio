@@ -1,0 +1,70 @@
+"""Leitura da origem, em lotes por domínio (FDW: nada de join entre domínios nem sondagem por linha)."""
+import psycopg
+from . import config
+
+
+def connect():
+    return psycopg.connect(config.SOURCE_DATABASE_URL, options="-c default_transaction_read_only=on -c statement_timeout=300000")
+
+
+def validate_schema(cur):
+    cur.execute("""select table_name, column_name from information_schema.columns
+                   where table_schema='ai_deployment' and table_name in ('base_elaw_nio','nio_subsidios')""")
+    cols = {}
+    for t, c in cur.fetchall():
+        cols.setdefault(t, set()).add(c)
+    faltam_base = config.REQUIRED_BASE_COLS - cols.get("base_elaw_nio", set())
+    faltam_subs = config.REQUIRED_SUBS_COLS - cols.get("nio_subsidios", set())
+    if faltam_base or faltam_subs:
+        raise RuntimeError(f"Schema de origem mudou. Faltam base_elaw_nio={sorted(faltam_base)} nio_subsidios={sorted(faltam_subs)}")
+    return config.OPTIONAL_BASE_COLS & cols["base_elaw_nio"]
+
+
+def source_version(cur):
+    """data_input da base (carregada inteira a cada carga): barato e decide se há o que processar."""
+    cur.execute("select max(data_input) from ai_deployment.base_elaw_nio")
+    return cur.fetchone()[0]
+
+
+def fetch_base(cur, optional_cols):
+    extra = "".join(f", {c}" for c in sorted(optional_cols))
+    cur.execute(f"""
+        select id_processo::bigint, numero_processo, status, advogado_responsavel, orgao, estado, comarca,
+               data_aceite_recusa::date, data_distribuicao::date, data_citacao::date,
+               produto, objeto, sub_objeto, tipo_de_acao, rito, valor_causa, advogado_adverso{extra}
+        from ai_deployment.base_elaw_nio
+        where advogado_responsavel = any(%s)
+    """, (sorted(config.CELULAS),))
+    names = [d.name for d in cur.description]
+    return [dict(zip(names, r)) for r in cur.fetchall()]
+
+
+def fetch_subsidios(cur, ids):
+    """Uma consulta só, restrita aos processos da carteira (id_processo da base é text, o do subsídio é bigint)."""
+    cur.execute("""select id_processo::bigint, causa_real, data_de_disponibilizacao_do_subsidio
+                   from ai_deployment.nio_subsidios where id_processo = any(%s)""", (list(ids),))
+    out = {}
+    for pid, causa, dt in cur.fetchall():
+        out.setdefault(pid, []).append((causa, dt))
+    return out
+
+
+def fetch_enderecos(cur, cnjs):
+    """Último endereco_completo por CNJ, em dois lotes por domínio (documents_service e black_pearl),
+    unidos em Python: evita join entre servidores FDW (o join único passou de 230s; este leva ~35s)."""
+    cur.execute("""
+        select distinct on (d.document_group_id) d.document_group_id::text, de.extraction_content->>'endereco_completo'
+        from documents_service.document_extraction de
+        join documents_service.document_extraction_schema s on s.id = de.schema_id and s.slug = 'endereco_nio' and s.realm_id = %s
+        join documents_service.documents d on d.id = de.document_id and d.deleted_at is null
+        where de.deleted_at is null
+        order by d.document_group_id, de.created_at desc
+    """, (config.NIO_REALM_ID,))
+    por_grupo = dict(cur.fetchall())
+    cur.execute("""select uid::text, unique_identifier_value from black_pearl.document_group
+                   where unique_identifier_value = any(%s) and deleted_at is null""", (list(cnjs),))
+    out = {}
+    for uid, cnj in cur.fetchall():
+        if por_grupo.get(uid):
+            out[cnj] = por_grupo[uid]
+    return out
