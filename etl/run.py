@@ -10,8 +10,9 @@ COLS = ["id_processo","cnj","data_entrada","data_distribuicao","data_citacao","c
         "risco","causa_real","tem_extracao","ped_mask","ass_mask","tem_alegacao","alegacao_mask","sob_mask","row_hash"]
 
 
-def build_rows(base, subs, enderecos, ceps, peticoes=None, subobjetos=None):
+def build_rows(base, subs, enderecos, ceps, peticoes=None, subobjetos=None, globais=None):
     peticoes = peticoes or {}
+    globais = globais or {}
     subobjetos = subobjetos or {}
     juiz_canon = T.canon_juizes(b.get("juiz") for b in base)
     rows = []
@@ -35,7 +36,8 @@ def build_rows(base, subs, enderecos, ceps, peticoes=None, subobjetos=None):
             elegivel=T.eh_elegivel(b.get("tipo_encerramento"), b["orgao"]),
             risco_subsidios=rs, risco_autor=autor,   # autor alega = subobjeto area-de-risco (nio_subobjetos)
             risco=T.risco_codigo(rs, bool(autor)), causa_real=T.causa_atual(s),
-            tem_extracao=cnj in peticoes, ped_mask=T.mascara(peticoes.get(cnj), config.PEDIDOS_BIT),
+            tem_extracao=cnj in peticoes or cnj in globais,
+            ped_mask=T.mascara(peticoes.get(cnj), config.PEDIDOS_BIT) | T.mascara(globais.get(cnj), config.PEDIDOS_GLOBAL_BIT),
             ass_mask=T.mascara(peticoes.get(cnj), config.ASSUNTOS_BIT),
             tem_alegacao=al is not None, alegacao_mask=al[0] if al else 0, sob_mask=al[1] if al else 0,
         )
@@ -70,13 +72,18 @@ def main(force=False):
             ender = sources.fetch_enderecos(cur, cnjs)
             peticoes = sources.fetch_peticoes(cur, cnjs)
             subobj = sources.fetch_subobjetos(cur, cnjs)
+            globais = sources.fetch_pedidos_globais(cur, cnjs)
         ceps = cepmod.resolve(app, {T.extrai_cep(e) for e in ender.values()})
-        rows = build_rows(base, subs, ender, ceps, peticoes, subobj)
+        rows = build_rows(base, subs, ender, ceps, peticoes, subobj, globais)
         if not rows:
             raise RuntimeError("Origem devolveu 0 processos: carga abortada para não apagar o snapshot")
         with app.cursor() as c:
             c.execute("select id_processo, row_hash from entradas_snapshot")
             atual = dict(c.fetchall())
+            # trava: a origem pode estar no meio de uma recarga; uma queda grande não é carga, é leitura parcial
+            if not force and atual and len(rows) < 0.8 * len(atual):
+                raise RuntimeError(f"Origem devolveu {len(rows)} processos contra {len(atual)} no snapshot (queda > 20%): "
+                                   "provável recarga em andamento. Nada foi alterado; rode com --force se a queda for real.")
             novos = {r["id_processo"] for r in rows}
             mudou = [r for r in rows if atual.get(r["id_processo"]) != r["row_hash"]]
             apagar = [i for i in atual if i not in novos]

@@ -30,7 +30,7 @@ REQUIRED_BASE_COLS = {
 OPTIONAL_BASE_COLS = {"tipo_encerramento"}   # entra quando a coluna for carregada
 REQUIRED_SUBS_COLS = {"id_processo", "causa_real", "data_de_disponibilizacao_do_subsidio"}
 
-CODE_VERSION = "v5"   # muda quando a transformação muda: força recarga mesmo sem carga nova na origem
+CODE_VERSION = "v6"   # muda quando a transformação muda: força recarga mesmo sem carga nova na origem
 
 # Extrator da petição inicial (documents_service). Cada campo vira um bit no mesmo índice que o front usa (pedDef.L / pedDef.ASS).
 PETICAO_SLUG = "analise_de_peticao_nio"
@@ -68,3 +68,14 @@ SUBOBJETOS = [
     "pagamento-em-duplicidade", "venda-casada", "vinculo-nao-reconhecido", "visita-tecnica",
 ]
 SUBOBJETO_RISCO = "area-de-risco"
+
+# Extrator GLOBAL de pedidos (realm 0000...; os pedidos que não são obrigações vêm dele, só as obf_* vêm do da Nio).
+PEDIDOS_GLOBAL_SLUG = "cadastro_generico_enter_pedidos"
+PEDIDOS_GLOBAL_REALM_ID = "00000000-0000-0000-0000-000000000000"
+# campo lido (nome curto) -> caminho dentro de extraction_content->'pedidos'
+PEDIDOS_GLOBAL_CAMINHO = {
+    "danos_morais": ("danos_morais", "ha_pedido"), "tutela_urgencia": ("tutela_urgencia",),
+    "inversao_onus_prova": ("inversao_onus_prova",), "justica_gratuita": ("justica_gratuita",),
+    "dispensa_audiencia": ("dispensa_audiencia",),
+}
+PEDIDOS_GLOBAL_BIT = {13: "danos_morais", 15: "tutela_urgencia", 16: "inversao_onus_prova", 17: "justica_gratuita", 18: "dispensa_audiencia"}

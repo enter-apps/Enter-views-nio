@@ -118,3 +118,38 @@ def fetch_subobjetos(cur, cnjs):
     cur.execute("""select uid::text, unique_identifier_value from black_pearl.document_group
                    where unique_identifier_value = any(%s) and deleted_at is null""", (list(cnjs),))
     return {cnj: por_grupo[uid] for uid, cnj in cur.fetchall() if uid in por_grupo}
+
+
+def fetch_pedidos_globais(cur, cnjs, lote=1000):
+    """Pedidos do extrator global, só dos CNJs da Nio. O schema global tem milhões de extrações de todos os clientes
+    (nunca varrer por schema, nem buscar documentos por grupo: ambos estouram o tempo). Parte-se dos documentos que os
+    extratores da Nio já leram (mesmo documento da petição), uniões em Python:
+    documentos Nio -> uid do caso -> CNJ; depois extrações globais por document_id (indexado), em lotes."""
+    cur.execute("""select distinct de.document_id::text, d.document_group_id::text
+                   from documents_service.document_extraction de
+                   join documents_service.document_extraction_schema s on s.id = de.schema_id and s.slug = any(%s) and s.realm_id = %s
+                   join documents_service.documents d on d.id = de.document_id and d.deleted_at is null
+                   where de.deleted_at is null""", ([config.PETICAO_SLUG, config.SUBOBJETOS_SLUG], config.NIO_REALM_ID))
+    doc_uid = dict(cur.fetchall())
+    cur.execute("""select uid::text, unique_identifier_value from black_pearl.document_group
+                   where unique_identifier_value = any(%s) and deleted_at is null""", (list(cnjs),))
+    uid_cnj = dict(cur.fetchall())
+    doc_uid = {d: u for d, u in doc_uid.items() if u in uid_cnj}
+    cur.execute("select id::text from documents_service.document_extraction_schema where slug = %s and realm_id = %s and deleted_at is null",
+                (config.PEDIDOS_GLOBAL_SLUG, config.PEDIDOS_GLOBAL_REALM_ID))
+    schema_ids = [r[0] for r in cur.fetchall()]
+    if not schema_ids:
+        return {}
+    obj = ", ".join(f"'{k}', de.extraction_content->'pedidos'" + "".join(f"->'{c}'" for c in cam) + "->'value'"
+                    for k, cam in config.PEDIDOS_GLOBAL_CAMINHO.items())
+    docs, achado = list(doc_uid), {}   # uid -> (created_at, conteúdo enxuto): vale a extração global mais recente do caso
+    for i in range(0, len(docs), lote):
+        cur.execute(f"""select de.document_id::text, de.created_at, jsonb_build_object({obj})
+                        from documents_service.document_extraction de
+                        where de.document_id = any(%s::uuid[]) and de.schema_id = any(%s::uuid[]) and de.deleted_at is null""",
+                    (docs[i:i + lote], schema_ids))
+        for did, criado, conteudo in cur.fetchall():
+            u = doc_uid[did]
+            if u not in achado or criado > achado[u][0]:
+                achado[u] = (criado, conteudo)
+    return {uid_cnj[u]: v[1] for u, v in achado.items()}

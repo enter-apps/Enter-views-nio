@@ -103,3 +103,20 @@ def test_dano_material_e_valor_em_reais():
     assert mascara({"dano_material_simples": 0}, campos) == 0
     assert mascara({"dano_material_simples": 89.9}, campos) == 1 << 14
     assert mascara({"dano_material_simples": None}, campos) == 0
+
+
+def test_pedidos_do_extrator_global():
+    base = [dict(id_processo=1, numero_processo="0001", status="Ativo", advogado_responsavel="ENTER MALTA", orgao="JEC",
+                 estado="CE", comarca="Fortaleza", data_aceite_recusa=None, data_distribuicao=None, data_citacao=None,
+                 produto="p", objeto="o", sub_objeto="s", tipo_de_acao="t", rito="r", valor_causa="1000", advogado_adverso="X")]
+    glob = {"0001": {"danos_morais": True, "tutela_urgencia": False, "inversao_onus_prova": True, "justica_gratuita": True, "dispensa_audiencia": None}}
+    r = build_rows(base, {}, {}, {}, {"0001": {"obf_cancelamento_de_fatura": True}}, None, glob)[0]
+    assert r["ped_mask"] == (1 << 1) | (1 << 13) | (1 << 16) | (1 << 17) and r["tem_extracao"]
+    so_global = build_rows(base, {}, {}, {}, None, None, glob)[0]
+    assert so_global["tem_extracao"] and so_global["ped_mask"] == (1 << 13) | (1 << 16) | (1 << 17)
+
+
+def test_trava_de_queda_existe_no_etl():
+    import inspect, etl.run as r
+    src = inspect.getsource(r.main)
+    assert "0.8 * len(atual)" in src and "not force" in src
