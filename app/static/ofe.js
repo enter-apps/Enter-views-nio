@@ -1,6 +1,6 @@
 
 window.NioOfe = class extends DCLogic {
-  constructor(p){ super(p); this.state={sel:'',grp:'',q:'',pdf:''}; }
+  constructor(p){ super(p); this.state={sel:'',grp:'',q:'',pdf:'',upKey:'',upNome:'',upOab:'',upUf:'',upTipo:'nova',upNota:'',upFile:null,upMsg:'',upBusy:false,delId:''}; }
   renderVals(){
     const st=this.state;
     const D=(typeof window!=='undefined'&&window.__OFE__)||{advogados:[],serie:[],contagem:{},concentracao:null,rede:null};
@@ -107,12 +107,53 @@ window.NioOfe = class extends DCLogic {
     // ---------- repositório de dossiês (carga manual) ----------
     const kb=n=>n==null?'':n>=1048576?(n/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(n/1024))+' KB';
     const dt=v=>v?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):'–';
+    
+    // ---------- envio de dossiê (só Enter) ----------
+    const PODE=!!D.pode_subir,NOVO='__novo';
+    const _ups=A.filter(a=>a.estagio!=='retirado').sort((x,y)=>(x.nome||'').localeCompare(y.nome||'','pt-BR'));
+    const upOpts=[{v:'',label:'Escolha o advogado',sel:st.upKey===''},...(_ups.map(a=>({v:a.lawyer_key,label:(a.nome||a.lawyer_key)+' · OAB '+oabT((a.oabs||[])[0])+(a.estagio==='documentado'?'':' · ainda não documentado'),sel:a.lawyer_key===st.upKey}))),{v:NOVO,label:'Outro advogado (novo)',sel:st.upKey===NOVO}];
+    const upNovo=st.upKey===NOVO;
+    const _inp="border:1px solid #D6E3D8;border-radius:10px;padding:9px 12px;font:600 13px 'Plus Jakarta Sans',Arial,sans-serif;color:#192B1C;background:#fff;outline:0;min-width:0";
+    const upInpStyle=_inp,upSelStyle=_inp+';width:100%';
+    const setUp=k=>e=>this.setState({[k]:e.target.value,upMsg:''});
+    const upSetKey=setUp('upKey'),upSetTipo=setUp('upTipo'),upSetNota=setUp('upNota'),upSetNome=setUp('upNome'),upSetOab=setUp('upOab'),upSetUf=setUp('upUf');
+    const upSetFile=e=>{const f=(e.target.files||[])[0]||null;this.setState({upFile:f,upMsg:''});};
+    const upFileName=st.upFile?st.upFile.name+' · '+kb(st.upFile.size):'Nenhum arquivo escolhido';
+    const upDisabled=st.upBusy;
+    const upLabel=st.upBusy?'Enviando…':'Enviar dossiê';
+    const upMsg=st.upMsg,upMsgOn=!!st.upMsg;
+    const upSend=async()=>{
+      if(st.upBusy)return;
+      let oab,uf,nome='';
+      if(st.upKey===NOVO){oab=st.upOab.trim();uf=st.upUf.trim();nome=st.upNome.trim();if(!nome||!oab)return this.setState({upMsg:'Informe nome e OAB do advogado.'});}
+      else if(st.upKey){const a=byKey[st.upKey]||{},o=(a.oabs||[])[0]||{};oab=o.number||'';uf=o.uf||'';if(!oab)return this.setState({upMsg:'Esse advogado não tem OAB cadastrada; use "Outro advogado (novo)".'});}
+      else return this.setState({upMsg:'Escolha o advogado.'});
+      if(!st.upFile)return this.setState({upMsg:'Escolha o arquivo PDF.'});
+      this.setState({upBusy:true,upMsg:''});
+      try{
+        const q=new URLSearchParams({oab,uf,arquivo:st.upFile.name,tipo:st.upTipo,nota:st.upNota,nome});
+        const r=await fetch('/api/ofensores/dossies?'+q.toString(),{method:'PUT',body:st.upFile,credentials:'same-origin',headers:{'Content-Type':'application/pdf'}});
+        if(!r.ok){let t='';try{t=(await r.json()).detail||'';}catch(e){}throw new Error(t||('erro '+r.status));}
+        const novo=await r.json();
+        const d=await fetch('/api/ofensores',{credentials:'same-origin'});
+        if(d.ok)window.__OFE__=await d.json();
+        this.setState({upBusy:false,upFile:null,upNota:'',upNome:'',upOab:'',upUf:'',upKey:'',pdf:String(novo.id),upMsg:'Dossiê enviado. O advogado já consta como documentado.'});
+      }catch(e){this.setState({upBusy:false,upMsg:'Não foi possível enviar: '+e.message});}
+    };
+    const delAsk=id=>()=>this.setState({delId:String(id)});
+    const delCancel=()=>this.setState({delId:''});
+    const delDo=id=>async()=>{
+      try{const r=await fetch('/api/ofensores/dossies/'+id,{method:'DELETE',credentials:'same-origin'});if(!r.ok)throw new Error('erro '+r.status);
+        const d=await fetch('/api/ofensores',{credentials:'same-origin'});if(d.ok)window.__OFE__=await d.json();
+        this.setState({delId:'',pdf:st.pdf===String(id)?'':st.pdf,upMsg:'Dossiê removido.'});}
+      catch(e){this.setState({delId:'',upMsg:'Não foi possível remover: '+e.message});}
+    };
     const _pdf=st.pdf;
-    const dos=(D.dossies||[]).map(d=>{const a=byKey[d.lawyer_key]||{};const on=String(d.id)===_pdf;return{nome:a.nome||d.lawyer_key,oab:'OAB '+oabT((a.oabs||[])[0]),v:'v'+d.versao,arq:d.arquivo,tam:kb(d.tamanho),nota:d.nota||'',href:'/api/ofensores/dossies/'+d.id,ver:()=>this.setState({pdf:on?'':String(d.id)}),verLabel:on?'Fechar':'Visualizar',verStyle:'border-radius:999px;padding:6px 14px;font:700 12.5px \'Plus Jakarta Sans\',Arial,sans-serif;cursor:pointer;border:1px solid '+(on?'#192B1C':'#1A7200')+';background:'+(on?'#192B1C':'#fff')+';color:'+(on?'#C3FF05':'#1A7200')};});
+    const dos=(D.dossies||[]).map(d=>{const a=byKey[d.lawyer_key]||{};const on=String(d.id)===_pdf;return{nome:a.nome||d.lawyer_key,oab:'OAB '+oabT((a.oabs||[])[0]),v:'v'+d.versao,arq:d.arquivo,tam:kb(d.tamanho),nota:d.nota||'',href:'/api/ofensores/dossies/'+d.id,ver:()=>this.setState({pdf:on?'':String(d.id)}),pode:PODE,askDel:delAsk(d.id),confDel:String(d.id)===st.delId,noConfDel:PODE&&String(d.id)!==st.delId,doDel:delDo(d.id),cancelDel:delCancel,verLabel:on?'Fechar':'Visualizar',verStyle:'border-radius:999px;padding:6px 14px;font:700 12.5px \'Plus Jakarta Sans\',Arial,sans-serif;cursor:pointer;border:1px solid '+(on?'#192B1C':'#1A7200')+';background:'+(on?'#192B1C':'#fff')+';color:'+(on?'#C3FF05':'#1A7200')};});
     const _sd=(D.dossies||[]).find(d=>String(d.id)===_pdf),_sa=_sd?(byKey[_sd.lawyer_key]||{}):{};
     const pdfOn=!!_sd,pdfSrc=_sd?'/api/ofensores/dossies/'+_sd.id+'?inline=1':'',pdfTitle=_sd?((_sa.nome||_sd.lawyer_key)+' · versão '+_sd.versao):'',pdfDown=_sd?'/api/ofensores/dossies/'+_sd.id:'#',fechaPdf=()=>this.setState({pdf:''});
     const upd=D.atualizado_em?new Date(D.atualizado_em):null;
-    return{q:st.q,setQ,clearQ,qHas,qNone,qRes,conc,concAtivos,concPct,cols,mgrid,legend,kp,funil,netEdges,netNodes,netBtns,selPill,selStage:PILL[sEst]||'Advogado sem indícios',selName:SN.name||SA.nome||'(sem nome)',selOab:'OAB '+oabT(sOab),selC90,selKpis,selIrr,selIrrNone,selLinkN,selLinks,cand,dos,pdfOn,pdfSrc,pdfTitle,pdfDown,fechaPdf,dosVazio:dos.length===0,vazio:N.length===0&&A.length===0,
+    return{q:st.q,setQ,clearQ,qHas,qNone,qRes,conc,concAtivos,concPct,cols,mgrid,legend,kp,funil,netEdges,netNodes,netBtns,selPill,selStage:PILL[sEst]||'Advogado sem indícios',selName:SN.name||SA.nome||'(sem nome)',selOab:'OAB '+oabT(sOab),selC90,selKpis,selIrr,selIrrNone,selLinkN,selLinks,cand,dos,PODE,upOpts,upNovo,upInpStyle,upSelStyle,upSetKey,upSetTipo,upSetNota,upSetNome,upSetOab,upSetUf,upSetFile,upFileName,upDisabled,upLabel,upMsg,upMsgOn,upSend,upNota:st.upNota,upNome:st.upNome,upOab:st.upOab,upUf:st.upUf,upTipoNova:st.upTipo==='nova',upTipoAntiga:st.upTipo!=='nova',pdfOn,pdfSrc,pdfTitle,pdfDown,fechaPdf,dosVazio:dos.length===0,vazio:N.length===0&&A.length===0,
       atualizado:upd?'Posição de '+upd.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):'Sem carga ainda'};
   }
 };

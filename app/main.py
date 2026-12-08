@@ -1,6 +1,6 @@
 """API de leitura: devolve o snapshot compacto (colunar, gzip, ETag) e o indicador de atualização.
 Filtros rodam no navegador; o servidor só serve dados já prontos (consulta barata, cache por carga)."""
-import hashlib, json, os
+import hashlib, json, os, re
 import psycopg
 from psycopg_pool import ConnectionPool
 from fastapi import Body, Depends, FastAPI, HTTPException, Request, Response
@@ -304,8 +304,77 @@ def ofensores(request: Request, user=Depends(require_user)):
         run = _last_run(cur, "ofensores")
         corpo = _montar_ofensores(cur)
     corpo["atualizado_em"] = run[1].isoformat() if run else None
+    corpo["pode_subir"] = _eh_enter(user)
     return Response(json.dumps(corpo, separators=(",", ":")).encode(), media_type="application/json",
                     headers={"Cache-Control": "private, no-cache"})
+
+
+def _eh_enter(user):
+    """Quem pode subir/remover dossiês: e-mails dos domínios em ENTER_EMAIL_DOMAINS (vírgula). Vazio = ninguém."""
+    if user == "dev":
+        return True
+    doms = [d.strip().lower().lstrip("@") for d in os.environ.get("ENTER_EMAIL_DOMAINS", "").split(",") if d.strip()]
+    return any(user.endswith("@" + d) for d in doms)
+
+
+def _exigir_enter(user):
+    if not _eh_enter(user):
+        raise HTTPException(403, "só usuários da Enter podem alterar dossiês")
+
+
+MAX_PDF = 80 * 1024 * 1024
+
+
+@app.put("/api/ofensores/dossies")
+async def subir_dossie(request: Request, oab: str, uf: str = "", arquivo: str = "dossie.pdf", tipo: str = "nova", nota: str = "",
+                       nome: str = "", user=Depends(require_user)):
+    """Corpo = bytes do PDF. Para um advogado ainda fora da lista, informe nome (ele entra como documentado)."""
+    _exigir_enter(user)
+    num = re.sub(r"\D", "", oab).lstrip("0")
+    uf = re.sub(r"[^A-Za-z]", "", uf).upper()[:2]
+    if not num:
+        raise HTTPException(400, "OAB inválida")
+    data = await request.body()
+    if not data[:5] == b"%PDF-":
+        raise HTTPException(400, "o arquivo precisa ser um PDF")
+    if len(data) > MAX_PDF:
+        raise HTTPException(413, "arquivo acima de 80 MB")
+    chave = f"oab:{num}-{uf}" if uf else f"oab:{num}"
+    rotulo = "Versão nova" if tipo == "nova" else "Versão antiga"
+    nota_final = (rotulo + (" · " + nota.strip() if nota.strip() else ""))[:300]
+    nome_arq = re.sub(r"[^A-Za-z0-9._ -]", "_", os.path.basename(arquivo))[:150] or "dossie.pdf"
+    if not nome_arq.lower().endswith(".pdf"):
+        nome_arq += ".pdf"
+    with pool.connection() as c, c.cursor() as cur:
+        cur.execute("select 1 from ofensores_oficializados where lawyer_key=%s", (chave,))
+        if cur.fetchone():
+            cur.execute("update ofensores_oficializados set documentado=true where lawyer_key=%s", (chave,))
+        else:
+            # dossiê disponível = oficializado: o advogado (candidato da carteira ou novo) passa a documentado
+            cur.execute("select nome, oabs from ofensores_advogados where lawyer_key=%s", (chave,))
+            cand = cur.fetchone()
+            nome_adv = (nome.strip() or (cand[0] if cand else "")).strip()
+            if not nome_adv:
+                raise HTTPException(400, "advogado fora da carteira: informe o nome")
+            oabs = cand[1] if cand and cand[1] else [{"number": oab.strip(), "uf": uf or None}]
+            cur.execute("insert into ofensores_oficializados (lawyer_key,nome,oabs,documentado) values (%s,%s,%s,true)",
+                        (chave, nome_adv[:200], json.dumps(oabs)))
+        cur.execute("select coalesce(max(versao),0)+1 from ofensores_dossies where lawyer_key=%s", (chave,))
+        versao = cur.fetchone()[0]
+        cur.execute("""insert into ofensores_dossies (lawyer_key,versao,nota,arquivo_nome,arquivo_tamanho,arquivo,criado_por)
+                       values (%s,%s,%s,%s,%s,%s,%s) returning id""", (chave, versao, nota_final, nome_arq, len(data), data, user))
+        novo = cur.fetchone()[0]
+    return {"id": novo, "versao": versao, "lawyer_key": chave}
+
+
+@app.delete("/api/ofensores/dossies/{dossie_id}")
+def remover_dossie(dossie_id: int, user=Depends(require_user)):
+    _exigir_enter(user)
+    with pool.connection() as c, c.cursor() as cur:
+        cur.execute("delete from ofensores_dossies where id=%s", (dossie_id,))
+        if not cur.rowcount:
+            raise HTTPException(404, "dossiê não encontrado")
+    return {"ok": True}
 
 
 @app.get("/api/ofensores/dossies/{dossie_id}")

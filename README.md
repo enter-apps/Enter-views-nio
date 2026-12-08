@@ -50,3 +50,6 @@ Variáveis: `DATABASE_URL` (app), `SOURCE_DATABASE_URL` (usuário **somente leit
 
 ## Dev
 `pip install -r requirements.txt && pytest`
+
+## Dossiês de advogados ofensores
+Usuários cujo e-mail termina em um dos domínios de `ENTER_EMAIL_DOMAINS` (lista separada por vírgula, ex.: `enter.ai`) veem, na aba Ofensores, o formulário para enviar o PDF do dossiê e o botão de remover. Sem a variável, ninguém envia (o cliente só visualiza). Enviar o dossiê já marca o advogado como documentado.

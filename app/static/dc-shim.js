@@ -65,7 +65,7 @@ window.DCLogic = DCLogic;
     const t = live.tagName;
     if (t === 'INPUT' || t === 'SELECT' || t === 'OPTION' || t === 'TEXTAREA') {
       if (t === 'OPTION') live.selected = neu.hasAttribute('selected');
-      if (t === 'INPUT' && live.value !== (neu.getAttribute('value') || '') && document.activeElement !== live) live.value = neu.getAttribute('value') || '';
+      if (t === 'INPUT' && live.type !== 'file' && live.value !== (neu.getAttribute('value') || '') && document.activeElement !== live) live.value = neu.getAttribute('value') || '';
       else if (t === 'INPUT' && document.activeElement === live) { /* não atrapalha digitação */ }
     }
     patchKids(live, neu);
