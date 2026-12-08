@@ -1,0 +1,293 @@
+<div style="min-height:2400px;background:linear-gradient(180deg,#F8F7F0 0%,#F8F7F0 40%,#D6E3D8 100%)">
+
+<header style="background:linear-gradient(180deg,#192B1C 0%,#192B1C 55%,#192B1C 100%);color:#fff;position:relative;overflow:hidden">
+ <img src="/static/nio-ondas.png" alt="" aria-hidden="true" style="position:absolute;right:0;top:120px;width:min(46%,660px);height:auto;pointer-events:none;opacity:.85;z-index:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 35%);mask-image:linear-gradient(90deg,transparent 0,#000 35%)">
+ <div style="max-width:1400px;margin:0 auto;padding:0 40px;display:flex;align-items:center;gap:32px;height:72px;flex-wrap:wrap;position:relative;z-index:2;border-bottom:1px solid rgba(214,227,216,.14)">
+  <div style="display:flex;align-items:center;gap:14px;flex:none"><img src="/static/nio-logo.png" alt="Nio" width="89" height="30" style="width:89px;height:30px;display:block;object-fit:contain;margin:4px 6px 4px 4px"><span style="width:1px;height:22px;background:rgba(214,227,216,.3)"></span><span style="font-weight:600;font-size:13px;color:#D6E3D8">Visões executivas · Jurídico</span></div>
+  <nav style="display:flex;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,.06);border:1px solid rgba(214,227,216,.14);border-radius:999px;padding:4px;margin-left:12px">
+   <a href="#entradas" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Entradas</a>
+   <a href="#subsidios" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Subsídios</a>
+   <a href="#" style="background:#32E000;color:#192B1C;font-weight:800;font-size:14px;padding:9px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(50,224,0,.35)">Acordos</a>
+   <a href="#" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Gestão operacional</a>
+   <a href="#" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Encerramentos</a>
+  </nav>
+  <div style="font-size:12px;color:#D6E3D8;display:flex;align-items:center;gap:10px;margin-left:auto"><span style="border:1px solid rgba(50,224,0,.55);color:#32E000;border-radius:999px;padding:5px 12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:10.5px">Central de Acordos</span>Posição de 07/12/2026</div>
+ </div>
+ <div style="max-width:1400px;margin:0 auto;padding:44px 40px 92px;position:relative">
+  <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#32E000;display:flex;align-items:center;gap:10px">Mapa de acordos<span style="height:3px;width:34px;border-radius:3px;background:#32E000"></span></div>
+  <h1 style="margin:6px 0 0;font-size:52px;line-height:1.02;font-weight:800;letter-spacing:-0.03em;text-shadow:0 2px 24px rgba(0,0,0,.25)">Acordos</h1>
+  <p style="margin:12px 0 0;max-width:700px;color:#D6E3D8;font-size:15px;line-height:1.5">Para onde foi cada processo, se os prazos estão sendo cumpridos, onde o acordo funciona e quanto ele economiza.<span class="nio-i dk"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Fonte: Central de Acordos, casos da Nio que entraram entre 01/10 e 07/12/2026. Blocos com a etiqueta "ilustrativo" mostram o layout proposto, com números de exemplo, até o cruzamento de dados correspondente estar pronto.</span></span></p>
+  <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:26px">
+   <template data-for="kpA" data-as="k">
+    <div style="background:linear-gradient(160deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.04) 100%);border:1px solid rgba(214,227,216,.2);border-top:3px solid #32E000;border-radius:18px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.28);display:flex;flex-direction:column">
+     <div style="font-size:13px;font-weight:700;color:#D6E3D8;line-height:1.25;min-height:33px">{{k.label}}</div>
+     <div style="font-size:32px;font-weight:800;letter-spacing:-0.02em;margin-top:4px;line-height:1.05;color:#fff;white-space:nowrap">{{k.value}}</div>
+     <div style="font-size:12.5px;font-weight:600;color:#D6E3D8;margin-top:4px;line-height:1.35;min-height:34px">{{k.sub}}</div>
+     <svg viewBox="0 0 120 30" width="100%" height="36" preserveAspectRatio="none" style="display:block;margin-top:8px" aria-hidden="true"><path d="{{k.area}}" fill="rgba(50,224,0,.18)"></path><path d="{{k.line}}" fill="none" stroke="#C3FF05" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
+     <div style="display:flex;justify-content:space-between;font-size:10.5px;color:rgba(214,227,216,.7);margin-top:2px"><span>01/10</span><span>07/12</span></div>
+    </div>
+   </template>
+  </div>
+ </div>
+</header>
+
+<main style="max-width:1400px;margin:-44px auto 0;padding:0 40px 64px;position:relative">
+
+<div style="position:sticky;top:8px;z-index:30">
+<section style="background:#fff;border-radius:20px;box-shadow:0 18px 40px rgba(25,43,28,.18),0 2px 6px rgba(25,43,28,.08);border:1px solid rgba(25,43,28,.08);padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+ <div style="font-weight:800;font-size:15px;white-space:nowrap">{{fcount}} <span style="font-weight:500;font-size:12px;color:rgba(25,43,28,.6)">processos</span></div>
+ <div style="width:1px;height:24px;background:rgba(25,43,28,.14)"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;align-items:center;min-width:240px">
+  <template data-for="fls" data-as="f"><div style="position:relative"><button onClick="{{f.toggle}}" style="{{f.btnS}}"><span style="font-weight:500;opacity:.65">{{f.label}}</span> {{f.value}} ▾</button><div style="{{f.menuS}}"><template data-for="f.opts" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></template></div></div></template>
+  <template data-for="chips" data-as="c"><button onClick="{{c.pick}}" style="{{c.chipS}}">{{c.label}}</button></template>
+ </div>
+</section>
+</div>
+
+<nav aria-label="Sub-abas de Acordos" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+ <template data-for="tabs" data-as="t">
+  <button onClick="{{t.pick}}" style="{{t.style}}"><span style="{{t.nstyle}}">{{t.n}}</span>{{t.label}}</button>
+ </template>
+</nav>
+
+
+<!-- ===== 1 VISÃO GERAL ===== -->
+<template data-if="t1">
+<section class="card" style="margin-top:16px">
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><template data-for="vwBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+ <div style="{{entDisp}}">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap">
+   <div style="max-width:640px">
+    <h3 style="margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em">{{evoTitle}}<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Cada caso conta uma vez, no período escolhido: a data de entrada na Central, ou a data do último subsídio disponibilizado na base de subsídios do eLaw. As cores são as das quatro faixas da barra abaixo. Semana começa na segunda-feira; trimestre mostra o 4º tri de 2026, o único da safra. Clique numa coluna ou faixa para filtrar a página. Cada entrada cai em uma só faixa, então a soma fecha as 676. Elegíveis submetidos: casos com oferta ou negociação. Elegíveis não submetidos: sem oferta por outros motivos (112) e sem oferta em andamento (37). Não elegíveis: os inelegíveis do funil (185). Não analisados: sem atuação registrada (5).</span></span></h3>
+   </div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><template data-for="baseBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template><span style="width:1px;height:20px;background:rgba(25,43,28,.15)"></span><template data-for="granBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template><span style="width:1px;height:20px;background:rgba(25,43,28,.15)"></span><template data-for="scaleBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template>
+   </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:flex-end;height:256px;margin-top:18px;border-bottom:1px solid rgba(25,43,28,.15)">
+   <template data-for="evoCols" data-as="c">
+    <div class="nio-col" style="{{c.colS}}">
+     <div onClick="{{c.pick}}" style="text-align:center;font-weight:800;font-size:12px;margin-bottom:4px;cursor:pointer">{{c.total}}</div>
+     <div style="{{c.barS}}"><template data-for="c.segs" data-as="s"><div onClick="{{s.pick}}" style="{{s.style}}">{{s.n}}</div></template></div>
+     <div style="{{c.tipPos}}" class="nio-tip">
+      <div style="font-weight:800;font-size:13px">{{c.title}}</div>
+      <div style="color:#A7AC98;font-weight:600;margin:2px 0 6px">{{c.tipTotal}}</div>
+      <template data-for="c.rows" data-as="r"><div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-top:1px solid rgba(248,247,240,.14)"><span class="lg"><i style="{{r.dot}}"></i>{{r.label}}</span><span style="font-weight:700;white-space:nowrap">{{r.v}}</span></div></template>
+     </div>
+    </div>
+   </template>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:6px"><template data-for="evoCols" data-as="c"><div onClick="{{c.pick}}" style="flex:1 1 0;max-width:92px;min-width:0;text-align:center;font-size:11.5px;font-weight:600;color:rgba(25,43,28,.7);cursor:pointer">{{c.label}}</div></template></div>
+ </div>
+ <div style="{{encDisp}}">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap">
+   <div style="max-width:640px">
+    <h3 style="margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em">{{encTitle}}<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Cada caso conta uma vez, na data de encerramento. A quebra escolhida define as cores; a faixa de valor considera só os acordos pagos.</span></span></h3>
+   </div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><template data-for="qbBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template><span style="width:1px;height:20px;background:rgba(25,43,28,.15)"></span><template data-for="granBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template><span style="width:1px;height:20px;background:rgba(25,43,28,.15)"></span><template data-for="scaleBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template>
+   </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:flex-end;height:256px;margin-top:18px;border-bottom:1px solid rgba(25,43,28,.15)"><template data-for="encCols" data-as="c"><div style="{{c.colS}}"><div style="text-align:center;font-weight:800;font-size:12px;margin-bottom:4px">{{c.total}}</div><div style="{{c.barS}}"><template data-for="c.segs" data-as="s"><div title="{{s.tt}}" style="{{s.style}}">{{s.n}}</div></template></div></div></template></div>
+  <div style="display:flex;gap:10px;margin-top:6px"><template data-for="encCols" data-as="c"><div style="flex:1 1 0;max-width:92px;min-width:0;text-align:center;font-size:11.5px;font-weight:600;color:rgba(25,43,28,.7)">{{c.label}}</div></template></div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;font-weight:600"><template data-for="encLeg" data-as="b"><span class="lg"><i style="{{b.bg}}"></i>{{b.label}}</span></template></div>
+ </div>
+ <div style="{{entDisp2}}">
+  <div style="display:flex;height:44px;border-radius:12px;overflow:hidden;font-size:13px;font-weight:800"><template data-for="entSegs" data-as="s"><div style="{{s.style}}" title="{{s.title}}">{{s.n}}</div></template></div>
+  <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;font-weight:600"><template data-for="entSegs" data-as="s"><span class="lg"><i style="{{s.dot}}"></i>{{s.label}} · {{s.n}} <span style="color:rgba(25,43,28,.55)">({{s.p}})</span></span></template></div>
+ </div>
+</section>
+<section class="card" style="margin-top:16px;padding-bottom:18px">
+ <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
+  <h2 style="font-size:22px">Para onde foi cada processo<span class="ilus">divisão da recusa ilustrativa</span><span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Cada caso aparece em um único caminho, até onde está hoje. A largura é o número de casos. Recusa se divide em dois destinos: casos que seguem para audiência e casos encerrados sem acordo. A divisão entre os dois (60 e 77) é ilustrativa até o cruzamento do histórico estar pronto; o total de 137 vem da Central.</span></span></h2>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:600;align-items:center">
+   <span class="lg"><i style="background:#1A7200"></i>Acordo</span><span class="lg"><i style="background:#93DACF"></i>Acordo em andamento</span><span class="lg"><i style="background:#A7AC98"></i>Em andamento</span><span class="lg"><i style="background:#FDE737"></i>Recusado, vai para audiência</span><span class="lg"><i style="background:#6B8F71"></i>Encerrado sem acordo</span>
+  </div>
+ </div>
+ <div style="margin-top:12px;background:#F8F7F0;border-radius:12px;padding:9px 14px;font-size:13px;font-weight:600;min-height:20px">{{readout}}</div>
+ <div style="margin-top:8px;overflow-x:auto">
+  <div style="position:relative;min-width:900px;container-type:inline-size">
+  <svg viewBox="0 0 1340 490" style="display:block;width:100%;height:auto" role="img" aria-label="Fluxo dos 676 casos">
+   <text x="10" y="14" style="font:800 10.5px 'Plus Jakarta Sans',Arial,sans-serif;letter-spacing:.1em;fill:rgba(25,43,28,.5)">ENTRADA</text>
+   <text x="270" y="14" style="font:800 10.5px 'Plus Jakarta Sans',Arial,sans-serif;letter-spacing:.1em;fill:rgba(25,43,28,.5)">ATUAÇÃO</text>
+   <text x="530" y="14" style="font:800 10.5px 'Plus Jakarta Sans',Arial,sans-serif;letter-spacing:.1em;fill:rgba(25,43,28,.5)">OFERTA</text>
+   <text x="790" y="14" style="font:800 10.5px 'Plus Jakarta Sans',Arial,sans-serif;letter-spacing:.1em;fill:rgba(25,43,28,.5)">RESPOSTA</text>
+   <text x="1050" y="14" style="font:800 10.5px 'Plus Jakarta Sans',Arial,sans-serif;letter-spacing:.1em;fill:rgba(25,43,28,.5)">RESULTADO</text>
+   <template data-for="links" data-as="l"><path d="{{l.d}}" style="{{l.style}}"><title>{{l.title}}</title></path></template>
+   <template data-for="nodes" data-as="n">
+    <g onMouseEnter="{{n.enter}}" onMouseLeave="{{n.leave}}" style="cursor:default">
+     <rect x="{{n.x}}" y="{{n.y}}" width="14" height="{{n.h}}" rx="3" fill="{{n.color}}"></rect>
+     <rect x="{{n.x}}" y="{{n.y}}" width="230" height="{{n.h}}" fill="transparent"></rect>
+    </g>
+   </template>
+  </svg>
+  <template data-for="nodes" data-as="n"><div style="{{n.boxS}}"><div style="font-weight:800;font-size:max(9px,.933cqw);line-height:max(11px,1.045cqw)">{{n.label}}</div><div style="font-weight:600;font-size:max(8.5px,.82cqw);line-height:max(11px,1.045cqw);color:rgba(25,43,28,.75)">{{n.val}}</div></div></template>
+  <template data-if="tipOn">
+   <div style="{{tipStyle}}">
+    <div style="font-weight:800;font-size:13.5px;margin-bottom:6px">{{tipTitle}}</div>
+    <div style="color:#F8F7F0;font-weight:500;margin-bottom:8px">{{tipNarr}}</div>
+    <template data-for="tipRows" data-as="r"><div style="display:flex;justify-content:space-between;gap:14px;padding:3px 0;border-top:1px solid rgba(248,247,240,.14)"><span style="color:#A7AC98;font-weight:600">{{r.k}}</span><span style="font-weight:700;text-align:right">{{r.v}}</span></div></template>
+   </div>
+  </template>
+  </div>
+ </div>
+</section>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px">
+ <section class="card">
+  <h2>Quando o caso vai para negociação<span class="ilus">ilustrativo</span><span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Dos casos submetidos para negociação, quantos dias se passaram desde a disponibilização do último subsídio na base de subsídios do eLaw. Cada barra é um mês de disponibilização e soma 100%.</span></span></h2>
+  <p class="sub">% dos submetidos, por dias desde a disponibilização do subsídio.</p>
+  <div style="display:flex;gap:22px;align-items:flex-end;height:210px;padding:0 8px;border-bottom:1px solid rgba(25,43,28,.15)"><template data-for="subCols" data-as="c"><div style="flex:1;display:flex;flex-direction:column-reverse;height:200px;border-radius:8px;overflow:hidden"><template data-for="c.segs" data-as="s"><div style="{{s.style}}">{{s.t}}</div></template></div></template></div>
+  <div style="display:flex;gap:22px;padding:6px 8px 0"><template data-for="subCols" data-as="c"><div style="flex:1;text-align:center;font-size:11.5px;font-weight:600;color:rgba(25,43,28,.65)">{{c.label}}<div style="font-weight:500;color:rgba(25,43,28,.5)">{{c.n}}</div></div></template></div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;font-weight:600"><template data-for="subLeg" data-as="b"><span class="lg"><i style="{{b.bg}}"></i>{{b.label}}</span></template></div>
+ </section>
+ <section class="card">
+  <h2>Quanto fecha acordo, por quinzena<span class="ilus">ilustrativo</span><span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">% de casos com acordo fechado em até 15, 30, 45, 60 e 90 dias depois da submissão, por quinzena de submissão. A célula só aparece quando todos os casos da quinzena já completaram o prazo, e depois não muda.</span></span></h2>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px"><template data-for="cmBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+  <p class="sub">{{cohSub}}</p>
+  <div style="{{cohGS}}"><template data-for="cohC" data-as="c"><div style="{{c.style}}">{{c.t}}</div></template></div>
+ </section>
+</div>
+<section class="card" style="margin-top:16px">
+ <h2>Quando o acordo fecha<span class="ilus">ilustrativo</span><span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">{{cuTip}}</span></span></h2>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><template data-for="cuBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+ <p class="sub">{{cuSub}}</p>
+ <div style="{{cuAD}}">
+  <div style="display:flex">
+   <div style="position:relative;width:44px;height:240px;flex:none"><template data-for="cuYL" data-as="y"><div style="{{y.s}}">{{y.t}}</div></template></div>
+   <div style="flex:1;position:relative;height:240px;border-left:1px solid rgba(25,43,28,.2)">
+    <template data-for="cuGrid" data-as="g"><div style="{{g.s}}"></div></template>
+    <div style="position:absolute;left:25%;top:0;bottom:0;border-left:1px dashed rgba(25,43,28,.35)"></div>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible"><template data-for="cuLines" data-as="l"><polyline points="{{l.pts}}" style="{{l.style}}"></polyline></template></svg>
+    <template data-for="cuEnds" data-as="e"><div style="{{e.s}}">{{e.t}}</div></template>
+   </div>
+  </div>
+  <div style="position:relative;height:22px;margin-left:44px;margin-top:6px"><template data-for="cuXL" data-as="x"><div style="{{x.s}}">{{x.t}}</div></template></div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12px;font-weight:600"><template data-for="cuLeg" data-as="b"><span class="lg"><i style="{{b.bg}}"></i>{{b.label}}</span></template></div>
+ </div>
+ <div style="{{cuSD}}">
+  <div style="display:flex;gap:10px;align-items:flex-end;height:240px;padding:0 8px;border-bottom:1px solid rgba(25,43,28,.2)"><template data-for="cuWB" data-as="w"><div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px"><div style="font-size:12px;font-weight:800">{{w.t}}</div><div style="{{w.bar}}"></div></div></template></div>
+  <div style="display:flex;gap:10px;padding:6px 8px 0"><template data-for="cuWB" data-as="w"><div style="flex:1;text-align:center;font-size:11.5px;font-weight:600;color:rgba(25,43,28,.65)">{{w.l}}</div></template></div>
+ </div>
+</section>
+</template>
+
+<!-- ===== 2 PRAZOS ===== -->
+<template data-if="t2">
+<section class="card" style="margin-top:16px">
+  <h2>Os prazos estão sendo cumpridos?</h2>
+  <p class="sub">Dos 166 casos em aberto, 32 estão atrasados. 26 deles em audiência e cumprimento.</p>
+  <div style="display:flex;height:34px;border-radius:10px;overflow:hidden;font-size:12px;font-weight:800"><div style="{{s1}}">130 · 78,3%</div><div style="{{s2}}">32 · 19,3%</div><div style="{{s3}}"></div></div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;font-weight:600"><span class="lg"><i style="background:#32E000"></i>No prazo · 130 (78,3%)</span><span class="lg"><i style="background:#192B1C"></i>Atrasado · 32 (19,3%)</span><span class="lg"><i style="background:#CFCFC4"></i>Sem prazo · 4 (2,4%)</span></div>
+</section>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px">
+ <section class="card">
+  <h2>Onde os casos estão hoje<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Cada caso aberto aparece uma vez, na fase atual, com a situação do próximo prazo.</span></span></h2>
+  <p class="sub">Atrasos se concentram em audiência (14) e cumprimento (12).</p>
+  <div style="display:flex;flex-direction:column;gap:10px"><template data-for="fases" data-as="f"><div class="row" style="grid-template-columns:150px minmax(0,1fr) 36px"><div style="font-weight:600">{{f.label}}</div><div style="display:flex;height:22px;border-radius:6px;overflow:hidden;background:#EEF2EA"><div style="{{f.okS}}">{{f.ok}}</div><div style="{{f.lateS}}">{{f.late}}</div><div style="{{f.noneS}}">{{f.none}}</div></div><div style="font-weight:800;text-align:right">{{f.total}}</div></div></template></div>
+  <div style="display:flex;gap:16px;margin-top:14px;font-size:12px;font-weight:600"><span class="lg"><i style="background:#32E000"></i>No prazo</span><span class="lg"><i style="background:#192B1C"></i>Atrasado</span><span class="lg"><i style="background:#CFCFC4"></i>Sem prazo</span></div>
+ </section>
+ <section class="card">
+  <h2>Quem está segurando o caso<span class="nio-i rt"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Dependência da próxima pendência de cada caso aberto. Mostra onde o caso está parado hoje, não prova a causa do atraso.</span></span></h2>
+  <p class="sub">30 dos 32 atrasos dependem do escritório (18) ou do cliente (12).</p>
+  <div style="display:flex;flex-direction:column;gap:10px"><template data-for="bloq" data-as="f"><div class="row" style="grid-template-columns:150px minmax(0,1fr) 36px"><div style="font-weight:600">{{f.label}}</div><div style="display:flex;height:22px;border-radius:6px;overflow:hidden;background:#EEF2EA"><div style="{{f.okS}}">{{f.ok}}</div><div style="{{f.lateS}}">{{f.late}}</div><div style="{{f.noneS}}">{{f.none}}</div></div><div style="font-weight:800;text-align:right">{{f.total}}</div></div></template></div>
+  <div style="margin-top:16px;background:#F8F7F0;border-radius:14px;padding:12px 16px;font-size:13px;line-height:1.5"><b>99 acordos protocolados, 68 com pagamento confirmado.</b> Os 31 restantes dependem do cliente, com mediana de 16,5 dias entre protocolo e pagamento.</div>
+ </section>
+</div>
+<section class="card" style="margin-top:16px">
+ <h2>Safras quinzenais de entrada<span class="ilus">ilustrativo</span></h2>
+ <p class="sub">Para cada quinzena em que o caso entrou, quantos estão no prazo e quantos atrasaram. Mostra se o problema é antigo ou recente.</p>
+ <div style="display:flex;align-items:flex-end;gap:18px;height:190px;padding:0 6px;border-bottom:1px solid rgba(25,43,28,.15)"><template data-for="safras" data-as="s"><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%"><div style="font-size:12px;font-weight:800;text-align:center;margin-bottom:4px">{{s.pct}}</div><div style="{{s.late}}"></div><div style="{{s.ok}}"></div></div></template></div>
+ <div style="display:flex;gap:18px;padding:6px 6px 0"><template data-for="safras" data-as="s"><div style="flex:1;text-align:center;font-size:11.5px;font-weight:600;color:rgba(25,43,28,.65)">{{s.label}}</div></template></div>
+</section>
+</template>
+
+<!-- ===== 3 PERFORMANCE ===== -->
+<template data-if="t3">
+<section class="card" style="margin-top:16px">
+ <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55)">Escopo</span><template data-for="escopos" data-as="e"><button onClick="{{e.pick}}" style="{{e.style}}">{{e.label}}</button></template></div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55)">Métrica</span><template data-for="metricas" data-as="m"><button onClick="{{m.pick}}" style="{{m.style}}">{{m.label}}</button></template></div>
+  <span class="ilus">ilustrativo</span>
+ </div>
+ <h2 style="margin-top:14px">{{rankTitle}}<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Cada barra é um grupo do escopo escolhido. A linha tracejada é a média geral. Grupos com menos de 10 casos aparecem em cinza e não devem ser comparados.</span></span></h2>
+ <p class="sub">{{rankSub}}</p>
+ <div style="position:relative;display:flex;flex-direction:column;gap:9px;max-width:1000px"><template data-for="rank" data-as="r"><div class="row" style="grid-template-columns:170px minmax(0,1fr) 110px"><div style="font-weight:600">{{r.label}}<span style="font-weight:500;color:rgba(25,43,28,.5);font-size:11.5px"> · {{r.n}} casos</span></div><div style="position:relative;background:#EEF2EA;border-radius:6px;height:20px"><div style="{{r.bar}}"></div><div style="{{r.avg}}"></div></div><div style="font-weight:800;text-align:right">{{r.val}}</div></div></template></div>
+ <div style="margin-top:10px;font-size:12px;color:rgba(25,43,28,.6)"><span style="display:inline-block;width:0;height:12px;border-left:2px dashed #192B1C;vertical-align:middle;margin-right:6px"></span>Média geral: {{avgTxt}}</div>
+</section>
+<section class="card" style="margin-top:16px">
+ <h2>Todas as métricas lado a lado<span class="ilus">ilustrativo</span></h2>
+ <p class="sub">Quanto mais escura a célula, melhor o resultado na coluna. Atrasos são o contrário: escuro significa mais atraso.</p>
+ <div style="display:grid;grid-template-columns:1.4fr repeat(5,1fr);gap:4px;max-width:1000px;font-size:13px"><template data-for="matriz" data-as="c"><div style="{{c.style}}">{{c.t}}</div></template></div>
+</section>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px">
+ <section class="card"><h2>Safras de fechamento<span class="ilus">ilustrativo</span></h2><p class="sub">% de casos com acordo fechado em 30, 60 e 90 dias, por quinzena de entrada, como no deck semanal.</p><div style="display:flex;flex-direction:column;gap:9px"><template data-for="fech" data-as="f"><div class="row" style="grid-template-columns:90px minmax(0,1fr) 60px"><div style="font-weight:600">{{f.label}}</div><div style="background:#EEF2EA;border-radius:6px;height:18px"><div style="{{f.bar}}"></div></div><div style="font-weight:800;text-align:right">{{f.v}}</div></div></template></div></section>
+ <section class="card"><h2>Velocidade de atuação<span class="ilus">ilustrativo</span></h2><p class="sub">Mediana de dias entre cada etapa do funil.</p><div style="display:flex;flex-direction:column;gap:10px"><template data-for="vel" data-as="v"><div style="display:flex;justify-content:space-between;align-items:center;background:#F8F7F0;border-radius:12px;padding:11px 16px"><span style="font-weight:600;font-size:13px">{{v.l}}</span><span style="font-weight:800;font-size:18px">{{v.d}}</span></div></template></div></section>
+</div>
+</template>
+
+<!-- ===== 4 RECUSAS ===== -->
+<template data-if="t4">
+<section class="card" style="margin-top:16px">
+ <h2>Onde o caso saiu<span class="ilus">divisão ilustrativa</span><span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Os 437 casos encerrados sem acordo mais os recusados que seguiram para audiência. Os totais de inelegíveis (185) vêm do histórico da Central; a divisão do restante é ilustrativa até o cruzamento estar pronto.</span></span></h2>
+ <p class="sub">A maior parte dos encerrados sem acordo nunca recebeu oferta. Quem recusou e foi para audiência continua em disputa.</p>
+ <div style="display:flex;height:40px;border-radius:12px;overflow:hidden;font-size:12.5px;font-weight:800;color:#fff"><template data-for="saidas" data-as="s"><div style="{{s.style}}">{{s.n}}</div></template></div>
+ <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;font-weight:600"><template data-for="saidas" data-as="s"><span class="lg"><i style="{{s.dot}}"></i>{{s.label}} · {{s.n}}</span></template></div>
+</section>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+ <section class="card">
+  <h2>Por que não houve acordo<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Motivo registrado nos 140 casos negociados e encerrados sem acordo.</span></span></h2>
+  <p class="sub">O valor recusado responde por 69 dos 140; a falta de resposta após três tentativas, por 29.</p>
+  <div style="display:flex;flex-direction:column;gap:10px"><template data-for="motAll" data-as="m"><div class="row" onClick="{{m.pick}}" title="Ver o histórico de negociação dos casos deste motivo" style="{{m.rowS}}"><div style="font-weight:600">{{m.label}}</div><div style="background:#EEF2EA;border-radius:6px;height:16px;overflow:hidden"><div style="{{m.bar}}"></div></div><div style="font-weight:800;text-align:right">{{m.n}} <span style="font-weight:600;color:rgba(25,43,28,.55)">{{m.p}}</span></div></div></template></div>
+ </section>
+ <section class="card">
+  <h2>Motivos por UF<span class="ilus">ilustrativo</span></h2>
+  <p class="sub">Onde cada tipo de recusa pesa mais.</p>
+  <div style="display:grid;grid-template-columns:70px repeat(4,1fr);gap:4px;font-size:12.5px"><template data-for="motUf" data-as="c"><div style="{{c.style}}">{{c.t}}</div></template></div>
+ </section>
+</div>
+<section class="card" style="margin-top:16px">
+ <h2>Histórico da negociação: {{motSelNome}}<span class="ilus">casos de exemplo, valores ilustrativos</span><span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Para cada caso do motivo escolhido na lista acima: primeira oferta, contraproposta da parte (se houve), próxima oferta, pedido e aprovação de maior alçada, último valor, quanto a parte pretendia e a distância entre os dois. Tempo em dias úteis do primeiro contato ao último registro. Os valores aqui são ilustrativos até a base da Central trazer o histórico de ofertas por caso.</span></span></h2>
+ <p class="sub">{{motHistSub}}</p>
+ <div style="overflow-x:auto"><div style="min-width:1240px">
+  <div style="display:grid;grid-template-columns:150px 44px 96px 108px 100px 150px 96px 96px 130px 90px minmax(150px,1fr);gap:12px;padding:0 12px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:rgba(25,43,28,.55)"><div>Caso</div><div>UF</div><div>1ª oferta</div><div>Contraproposta</div><div>Próxima oferta</div><div>Alçada</div><div>Último valor</div><div>Pretensão</div><div>Distância</div><div>Tempo</div><div>Audiência</div></div>
+  <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px"><template data-for="motHist" data-as="r"><div style="display:grid;grid-template-columns:150px 44px 96px 108px 100px 150px 96px 96px 130px 90px minmax(150px,1fr);gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid rgba(25,43,28,.1);font-size:13px"><div style="font-weight:800">{{r.caso}}</div><div style="font-weight:600">{{r.uf}}</div><div style="font-weight:600">{{r.o1}}</div><div style="font-weight:600">{{r.ct}}</div><div style="font-weight:600">{{r.o2}}</div><div><span style="{{r.alS}}">{{r.al}}</span></div><div style="font-weight:800">{{r.ul}}</div><div style="font-weight:600">{{r.pr}}</div><div style="{{r.dS}}">{{r.di}}</div><div style="font-weight:700">{{r.du}}</div><div><span style="{{r.auS}}">{{r.au}}</span></div></div></template></div>
+ </div></div>
+</section>
+</template>
+
+<!-- ===== 5 FINANCEIRO ===== -->
+<template data-if="t5">
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px">
+ <template data-for="finK" data-as="k"><div class="card" style="padding:18px 22px"><div style="font-size:12px;font-weight:600;color:rgba(25,43,28,.65)">{{k.l}}<span class="ilus">ilustrativo</span></div><div style="font-size:30px;font-weight:800;letter-spacing:-0.02em;margin-top:6px">{{k.v}}</div><div style="font-size:12px;color:rgba(25,43,28,.55);margin-top:2px">{{k.s}}</div></div></template>
+</div>
+<section class="card" style="margin-top:16px">
+ <h2>Ticket médio: acordo contra condenação<span class="ilus">ilustrativo</span><span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Linha escura: ticket médio dos acordos pagos (Central). Linha verde: ticket médio das condenações no mesmo UF e subobjeto (base do eLaw, mesma regra de elegibilidade da aba Entradas). A diferença entre as linhas é a economia. Eixo do tempo: data de cadastro no eLaw; passe o mouse em um ponto para ver os valores, os casos e a economia.</span></span></h2>
+ <p class="sub">Enquanto o acordo ficar abaixo da condenação do mesmo tipo de caso, pagar acordo compensa.</p>
+ <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+  <div style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Cadastro por</span><template data-for="tgBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+  <div style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Período</span><template data-for="tpBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+ </div>
+ <svg viewBox="0 0 900 260" style="display:block;width:100%;max-width:1000px;height:auto" role="img" aria-label="Evolução do ticket médio de acordo e de condenação">
+  <template data-for="grid" data-as="g"><g><line x1="50" x2="880" y1="{{g.y}}" y2="{{g.y}}" stroke="#D6E3D8"></line><text x="44" y="{{g.ty}}" text-anchor="end" style="font:600 11px 'Plus Jakarta Sans',Arial,sans-serif;fill:rgba(25,43,28,.55)">{{g.t}}</text></g></template>
+  <path d="{{evoC}}" fill="none" stroke="#32E000" stroke-width="3"></path>
+  <path d="{{evoA}}" fill="none" stroke="#192B1C" stroke-width="3"></path>
+  <template data-for="pts" data-as="p"><g><circle cx="{{p.x}}" cy="{{p.y}}" r="6" fill="{{p.c}}" stroke="#fff" stroke-width="1.5"><title>{{p.t}}</title></circle><text x="{{p.x}}" y="248" text-anchor="middle" style="font:600 11px 'Plus Jakarta Sans',Arial,sans-serif;fill:rgba(25,43,28,.6)">{{p.l}}</text></g></template>
+ </svg>
+ <div style="display:flex;gap:18px;font-size:12px;font-weight:600;margin-top:6px"><span class="lg"><i style="background:#32E000"></i>Condenação (mesmo UF e subobjeto)</span><span class="lg"><i style="background:#192B1C"></i>Acordo pago</span></div>
+</section>
+<section class="card" style="margin-top:16px">
+ <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><h2 style="margin-right:12px">Quanto cada grupo economiza<span class="ilus">ilustrativo</span></h2><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55)">Agrupar por</span><template data-for="escopos" data-as="e"><button onClick="{{e.pick}}" style="{{e.style}}">{{e.label}}</button></template></div>
+ <p class="sub" style="margin-top:10px">Só acordos com valor pago maior que zero, comparados com a condenação média do mesmo UF e subobjeto.</p>
+ <div style="display:grid;grid-template-columns:1.3fr repeat(6,1fr);gap:4px;font-size:13px"><template data-for="finTab" data-as="c"><div style="{{c.style}}">{{c.t}}</div></template></div>
+</section>
+</template>
+
+<!-- ===== 6 FONTES ===== -->
+<template data-if="t6">
+<section class="card" style="margin-top:16px">
+ <h2>De onde vem cada número</h2>
+ <p class="sub">Definições usadas nesta aba. Tudo o que não aparece aqui não entra no cálculo.</p>
+ <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><template data-for="defs" data-as="d"><div style="background:#F8F7F0;border-radius:14px;padding:14px 16px"><div style="font-weight:800;font-size:14px">{{d.t}}</div><div style="font-size:12.5px;color:rgba(25,43,28,.72);margin-top:4px;line-height:1.5">{{d.d}}</div></div></template></div>
+</section>
+</template>
+
+</main>
+</div>

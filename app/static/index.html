@@ -6,28 +6,49 @@
 <title>Nio | Visões executivas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/static/app.css?v=1">
+<link rel="stylesheet" href="/static/app.css?v=2">
 </head>
 <body>
 <div id="root"><div style="font:600 14px 'Plus Jakarta Sans',Arial,sans-serif;color:#192B1C;padding:48px">Carregando dados…</div></div>
-<script src="/static/dc-shim.js?v=1"></script>
+<script src="/static/dc-shim.js?v=2"></script>
 <script src="/static/adapt.js?v=1"></script>
 <script src="/static/component.js?v=1"></script>
+<script src="/static/sub.js?v=1"></script>
+<script src="/static/aco.js?v=1"></script>
 <script>
 (async function () {
   const root = document.getElementById('root');
   const msg = t => { root.innerHTML = '<div style="font:600 15px \'Plus Jakarta Sans\',Arial,sans-serif;color:#192B1C;padding:48px;max-width:560px">' + t + '</div>'; };
-  try {
-    const [r, t] = await Promise.all([fetch('/api/entradas', { credentials: 'same-origin' }), fetch('/static/tpl.html?v=1').then(x => x.text())]);
-    if (r.status === 401) return msg('Sessão expirada. Recarregue a página para entrar de novo.');
-    if (r.status === 503) return msg('Os dados ainda estão sendo carregados. Tente novamente em alguns minutos.');
-    if (!r.ok) return msg('Não foi possível carregar os dados (erro ' + r.status + ').');
-    window.__DATA__ = await r.json();
-    const d = new Date(window.__DATA__.atualizado_em);
-    window.__META__ = { updatedAt: d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' ' + d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) };
-    root.innerHTML = '';
-    DCMount(root, t, new window.NioComponent({}));
-  } catch (e) { console.error(e); msg('Erro ao montar o painel. Recarregue a página.'); }
+  const ROTAS = { entradas: 1, subsidios: 1, acordos: 1 };
+  let atual = null, comp = null, seq = 0;
+  const rota = () => { const h = location.hash.replace(/^#\/?/, '').split('?')[0]; return h ? (ROTAS[h] ? h : null) : (atual ? null : 'entradas'); };
+  async function montar(r) {
+    if (!r || r === atual) return;
+    const meu = ++seq; atual = r;
+    try {
+      let t, c;
+      if (r === 'entradas') {
+        const [d, tp] = await Promise.all([fetch('/api/entradas', { credentials: 'same-origin' }), fetch('/static/tpl.html?v=2').then(x => x.text())]);
+        if (meu !== seq) return;
+        if (d.status === 401) return msg('Sessão expirada. Recarregue a página para entrar de novo.');
+        if (d.status === 503) return msg('Os dados ainda estão sendo carregados. Tente novamente em alguns minutos.');
+        if (!d.ok) return msg('Não foi possível carregar os dados (erro ' + d.status + ').');
+        window.__DATA__ = await d.json();
+        const dt = new Date(window.__DATA__.atualizado_em);
+        window.__META__ = { updatedAt: dt.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' ' + dt.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) };
+        t = tp; c = new window.NioComponent({});
+      } else {
+        t = await fetch('/static/' + (r === 'subsidios' ? 'sub' : 'aco') + '.html?v=1').then(x => x.text());
+        c = new (r === 'subsidios' ? window.NioSub : window.NioAco)({});
+      }
+      if (meu !== seq) return;
+      if (comp && comp.componentWillUnmount) comp.componentWillUnmount();
+      comp = c; root.innerHTML = ''; window.scrollTo(0, 0);
+      DCMount(root, t, c);
+    } catch (e) { console.error(e); msg('Erro ao montar o painel. Recarregue a página.'); }
+  }
+  window.addEventListener('hashchange', () => montar(rota()));
+  montar(rota());
 })();
 </script>
 </body>

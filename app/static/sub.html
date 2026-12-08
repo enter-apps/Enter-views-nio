@@ -1,0 +1,186 @@
+<div style="min-height:1900px;background:linear-gradient(180deg,#F8F7F0 0%,#F8F7F0 40%,#D6E3D8 100%)">
+
+<header style="background:linear-gradient(180deg,#192B1C 0%,#192B1C 55%,#192B1C 100%);color:#fff;position:relative;overflow:hidden">
+ <img src="/static/nio-ondas.png" alt="" aria-hidden="true" style="position:absolute;right:0;top:120px;width:min(46%,660px);height:auto;pointer-events:none;opacity:.85;z-index:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 35%);mask-image:linear-gradient(90deg,transparent 0,#000 35%)">
+ <div style="max-width:1400px;margin:0 auto;padding:0 40px;display:flex;align-items:center;gap:32px;height:72px;flex-wrap:wrap;position:relative;z-index:2;border-bottom:1px solid rgba(214,227,216,.14)">
+  <div style="display:flex;align-items:center;gap:14px;flex:none"><img src="/static/nio-logo.png" alt="Nio" width="89" height="30" style="width:89px;height:30px;display:block;object-fit:contain;margin:4px 6px 4px 4px"><span style="width:1px;height:22px;background:rgba(214,227,216,.3)"></span><span style="font-weight:600;font-size:13px;color:#D6E3D8">Visões executivas · Jurídico</span></div>
+  <nav style="display:flex;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,.06);border:1px solid rgba(214,227,216,.14);border-radius:999px;padding:4px;margin-left:12px">
+   <a href="#entradas" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Entradas</a>
+   <a href="#" style="background:#32E000;color:#192B1C;font-weight:800;font-size:14px;padding:9px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(50,224,0,.35)">Subsídios</a>
+   <a href="#acordos" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Acordos</a>
+   <a href="#" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Gestão operacional</a>
+   <a href="#" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Encerramentos</a>
+  </nav>
+  <div style="font-size:12px;color:#D6E3D8;display:flex;align-items:center;gap:10px;margin-left:auto"><span style="border:1px solid rgba(50,224,0,.55);color:#32E000;border-radius:999px;padding:5px 12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:10.5px">Base de subsídios</span>Posição de 07/12/2026</div>
+ </div>
+ <div style="max-width:1400px;margin:0 auto;padding:44px 40px 92px;position:relative">
+  <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#32E000;display:flex;align-items:center;gap:10px">Prontidão dos casos<span style="height:3px;width:34px;border-radius:3px;background:#32E000"></span></div>
+  <h1 style="margin:6px 0 0;font-size:52px;line-height:1.02;font-weight:800;letter-spacing:-0.03em;text-shadow:0 2px 24px rgba(0,0,0,.25)">Subsídios</h1>
+  <p style="margin:12px 0 0;max-width:720px;color:#D6E3D8;font-size:15px;line-height:1.5">Quantos casos já têm subsídio, quanto tempo leva para ele chegar e quantos precisam de complemento.<span class="nio-i dk"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Fonte: nio_subsidios cruzada com a base_elaw_nio, só casos elegíveis das três células (mesma regra da aba Entradas): 8.992 casos. Posição de 07/12/2026.</span></span></p>
+  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:28px">
+   <template data-for="kpis" data-as="k">
+    <div style="background:linear-gradient(160deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.04) 100%);border:1px solid rgba(214,227,216,.2);border-top:3px solid #32E000;border-radius:20px;padding:18px 20px;box-shadow:0 12px 32px rgba(0,0,0,.28);backdrop-filter:blur(6px)">
+     <div style="font-size:12px;font-weight:600;color:#D6E3D8;display:flex;align-items:flex-start;justify-content:space-between;gap:6px"><span>{{k.label}}</span><span class="nio-i dk rt" style="margin-left:0"><b tabindex="0" aria-label="Como é calculado">i</b><span role="tooltip">{{k.tip}}</span></span></div>
+     <div style="font-size:32px;font-weight:800;letter-spacing:-0.02em;margin-top:6px;color:#fff">{{k.value}}</div>
+     <div style="font-size:12px;color:#A7AC98;margin-top:2px">{{k.sub}}</div>
+     <template data-if="k.hasSpark"><svg viewBox="0 0 120 28" width="100%" height="28" preserveAspectRatio="none" style="display:block;margin-top:6px" aria-hidden="true"><polyline points="{{k.spark}}" fill="none" stroke="#32E000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline></svg></template>
+     <div style="{{k.tstyle}}">{{k.trend}}</div>
+    </div>
+   </template>
+  </div>
+ </div>
+</header>
+
+<main style="max-width:1400px;margin:-44px auto 0;padding:0 40px 64px;position:relative">
+
+<nav style="background:#fff;border-radius:20px;box-shadow:0 18px 40px rgba(25,43,28,.18),0 2px 6px rgba(25,43,28,.08);border:1px solid rgba(25,43,28,.08);padding:8px;display:flex;gap:4px;flex-wrap:wrap;align-items:center"><template data-for="abaBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template><span style="margin-left:auto;padding:0 14px;font-size:12px;font-weight:600;color:rgba(25,43,28,.6)">Tarefas e subsídios · posição de 08/12/2026</span></nav>
+
+
+
+<section style="background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(25,43,28,.05),0 10px 28px rgba(25,43,28,.08);border:1px solid rgba(25,43,28,.08);padding:12px 20px;margin-top:14px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap">
+ <div style="font-weight:800;font-size:15px;white-space:nowrap">{{nElegiveis}} <span style="font-weight:500;font-size:12px;color:rgba(25,43,28,.6)">casos elegíveis</span></div>
+ <div style="width:1px;height:24px;background:rgba(25,43,28,.14)"></div>
+ <template data-for="filtros" data-as="f"><span style="display:inline-flex;align-items:center;gap:8px"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55)">{{f.l}}</span><span style="border:1px solid rgba(25,43,28,.2);border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;opacity:.6;cursor:not-allowed" title="{{f.t}}">{{f.v}}</span></span></template><template data-if="temSel"><span style="display:inline-flex;align-items:center;gap:8px;margin-left:4px"><span style="background:#192B1C;color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px">{{chipTxt}}</span><button onClick="{{limpar}}" style="border:1px solid rgba(25,43,28,.3);background:#fff;color:#192B1C;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit">Limpar filtro ✕</button></span></template>
+</section>
+
+<template data-if="abaGeral">
+<section class="card" style="margin-top:20px">
+ <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+  <div style="max-width:760px">
+   <h2>{{segNome}} dos casos elegíveis, por {{sitTitulo}}<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Cada caso elegível (8.992) entra em uma só situação, na ordem: sem registro na base de subsídios; principal com complementar disponibilizado; principal com complementar solicitado e ainda não disponibilizado; só principal disponibilizado; a disponibilizar (pedido feito); indisponível (a área informou que não consegue); só cancelado. Mês pela data de cadastro do caso. Dezembro mostra só os primeiros dias. {{semData}}</span></span></h2>
+  </div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap">
+   <div style="display:inline-flex;gap:6px;align-items:center"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Visão</span><template data-for="quebraBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+   <div style="display:inline-flex;gap:6px;align-items:center"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Escala</span><template data-for="escalaBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+   <div style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Segmentar por</span><template data-for="segBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+   <div style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Período por</span><template data-for="baseBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+   <div style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Agrupar</span><template data-for="granBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+  </div>
+ </div>
+ <div style="margin-top:20px">
+  <div style="min-width:0">
+   <div style="display:flex;align-items:flex-end;gap:10px;height:250px;padding:0 6px;border-bottom:1px solid rgba(25,43,28,.15)"><template data-for="cols" data-as="m"><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"><div style="text-align:center;font-weight:800;font-size:11.5px;margin-bottom:4px">{{m.n}}</div><div style="{{m.hs}}"><template data-for="m.segs" data-as="s"><div style="{{s.style}}" title="{{s.title}}">{{s.n}}</div></template></div></div></template></div>
+   <div style="display:flex;gap:10px;padding:6px 6px 0"><template data-for="cols" data-as="m"><div style="flex:1;text-align:center;font-size:11.5px;font-weight:600;color:rgba(25,43,28,.65)">{{m.l}}</div></template></div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:4px">Filtrar</span><template data-for="legSit" data-as="l"><button onClick="{{l.pick}}" style="{{l.style}}" title="{{l.title}}"><i style="{{l.dot}}"></i><span>{{l.label}}</span><span style="font-weight:800">{{l.n}}</span><span style="font-weight:600;color:rgba(25,43,28,.55)">{{l.p}}</span></button></template></div>
+ </div>
+</section>
+
+<div style="margin-top:20px;padding:4px 4px 0"><div style="font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1A7200">Visão geral</div><div style="font-size:26px;font-weight:800;letter-spacing:-0.02em;line-height:1.2;margin-top:4px;max-width:1000px">Quase todo caso elegível já tem subsídio. O complemento é o que demora: quase o dobro do tempo do principal.</div></div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px">
+ <section class="card">
+  <h2>Quanto tempo leva o subsídio principal<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Dias entre o cadastro do pedido e a disponibilização, nos 8.899 subsídios principais disponibilizados com as duas datas. A média é puxada pelos casos longos; a mediana mostra o caso típico.</span></span></h2>
+  <p class="sub">{{faixaSub}}</p>
+  <div style="display:flex;flex-direction:column;gap:10px"><template data-for="faixas" data-as="f"><div class="row" style="grid-template-columns:130px minmax(0,1fr) 96px"><div style="font-weight:600">{{f.label}}</div><div style="background:#EEF2EE;border-radius:6px;height:20px;overflow:hidden"><div style="{{f.bar}}"></div></div><div style="font-weight:800;text-align:right">{{f.n}} <span style="font-weight:600;color:rgba(25,43,28,.55)">{{f.p}}</span></div></div></template></div>
+  <div style="display:flex;gap:12px;margin-top:18px"><div style="flex:1;background:#F8F7F0;border-radius:14px;padding:12px 16px"><div style="font-size:12px;font-weight:600;color:rgba(25,43,28,.65)">Média</div><div style="font-size:24px;font-weight:800">{{mediaTxt}}</div></div><div style="flex:1;background:#F8F7F0;border-radius:14px;padding:12px 16px"><div style="font-size:12px;font-weight:600;color:rgba(25,43,28,.65)">Mediana</div><div style="font-size:24px;font-weight:800">{{medianaTxt}}</div></div></div>
+ </section>
+ <section class="card">
+  <h2>Em que situação estão os subsídios<span class="nio-i rt"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Todos os subsídios dos casos elegíveis, por tipo e status. Pendente é "Disponibilizar Subsídios" (pedido feito, ainda não disponibilizado). Indisponibilidade é quando a área informa que não consegue disponibilizar. Cancelado sai das contas de pendência.</span></span></h2>
+  <p class="sub">{{statusSub}}</p>
+  <div style="display:flex;flex-direction:column;gap:14px"><template data-for="status" data-as="g"><div><div style="font-weight:800;font-size:13px;margin-bottom:6px">{{g.t}} <span style="font-weight:600;color:rgba(25,43,28,.55)">· {{g.total}}</span></div><div style="display:flex;height:30px;border-radius:9px;overflow:hidden"><template data-for="g.segs" data-as="s"><div style="{{s.style}}" title="{{s.title}}">{{s.n}}</div></template></div></div></template></div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12px;font-weight:600"><template data-for="legStatus" data-as="l"><span class="lg"><i style="{{l.dot}}"></i>{{l.label}}</span></template></div>
+ </section>
+</div>
+
+<section class="card" style="margin-top:16px">
+ <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+  <div style="max-width:760px">
+   <h2>Pedidos de complementar por {{cpGrupoNome}}<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">% de subsídios principais entregues que tiveram pedido de complementar (não cancelado). Só entram casos com pelo menos 30 dias desde a disponibilização do primeiro principal, para dar tempo de o pedido acontecer. Período pelo mês da disponibilização. Operador é o responsável jurídico (DJUR) do subsídio. Grupos com menos de 10 casos no período ficam de fora.</span></span></h2>
+   <p class="sub" style="margin-bottom:0">{{cpResumo}}</p>
+  </div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap">
+   <div style="display:inline-flex;gap:6px;align-items:center"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Visão</span><template data-for="cpGrupoBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+  </div>
+ </div>
+ <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:14px"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Período</span><span style="display:inline-flex;gap:2px;background:#EEF2EE;border-radius:999px;padding:3px;max-width:100%;overflow-x:auto"><template data-for="cpPerBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></span></div>
+ <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:12px;font-weight:600"><span class="lg"><i style="background:#1A7200"></i>1 pedido</span><span class="lg"><i style="background:#192B1C"></i>2 ou mais pedidos</span><span style="color:rgba(25,43,28,.6)">Barra: % dos principais com pedido, na mesma escala em todas as linhas</span></div>
+ <div style="display:grid;grid-template-columns:240px minmax(0,1fr) 64px;gap:14px;align-items:end;padding:0 12px;margin-top:14px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:rgba(25,43,28,.55)"><div>{{cpGrupoNome}} · principais</div><div>Casos com pedido: <span style="color:#1A7200">1 pedido</span> · <span style="color:#192B1C">2 ou mais</span></div><div style="text-align:right">% com pedido</div></div>
+ <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><template data-for="cpRows" data-as="r"><div style="{{r.rowStyle}}" title="{{r.title}}"><div style="font-weight:800;font-size:14px">{{r.name}} <span style="font-weight:600;color:rgba(25,43,28,.55);font-size:12.5px">{{r.n}}</span></div><div style="background:#EEF2EE;border-radius:6px;height:22px;overflow:hidden;display:flex"><div style="{{r.b1}}">{{r.l1}}</div><div style="{{r.b2}}">{{r.l2}}</div></div><div style="font-weight:800;font-size:15px;text-align:right">{{r.pct}}</div></div></template></div>
+ <p style="margin:12px 0 0;font-size:12px;color:rgba(25,43,28,.6)">{{cpNota}}</p>
+</section>
+
+
+</template>
+
+<template data-if="abaPri">
+<section style="margin-top:16px;border-radius:22px;background:linear-gradient(160deg,#192B1C 0%,#243A28 100%);color:#fff;padding:26px 30px;box-shadow:0 18px 40px rgba(25,43,28,.22)">
+ <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#32E000">Prioridade · hoje e os próximos 5 dias úteis (08/12 a 15/12)</div>
+ <div style="font-size:26px;font-weight:800;letter-spacing:-0.02em;line-height:1.2;margin-top:8px;max-width:900px">{{priTitulo}}</div>
+ <p style="margin:8px 0 0;color:#D6E3D8;font-size:14px">{{priSub}}</p>
+ <button onClick="{{expPri}}" title="Baixa uma linha por processo e tarefa, com o horizonte escolhido" style="margin-top:14px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">Exportar CSV por processo ({{expPriN}})</button>
+ <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px"><template data-for="priTiles" data-as="t"><div style="background:rgba(255,255,255,.07);border:1px solid rgba(214,227,216,.2);border-radius:18px;padding:16px 18px"><div style="{{t.vs}}">{{t.v}}</div><div style="font-size:13px;font-weight:700;margin-top:4px">{{t.l}}</div><div style="font-size:12px;color:#A7AC98;margin-top:2px">{{t.s}}</div></div></template></div>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px">
+ <section class="card">
+  <h2>Prazos por dia<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Tarefas abertas de Fazer contestação e Preparar para audiência, por dia de vencimento. Verde: o caso tem subsídio principal disponibilizado. Âmbar: precisa de ação no subsídio. Cinza: o processo não está na base de casos elegíveis. Dias úteis sem feriados.</span></span></h2>
+  <p class="sub">Quantas tarefas vencem em cada dia e se o caso já tem o subsídio principal.</p>
+  <div style="display:inline-flex;gap:6px;align-items:center;margin:-6px 0 14px"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Horizonte</span><template data-for="hzBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+  <div style="display:flex;align-items:flex-end;gap:10px;height:200px;padding:0 6px;border-bottom:1px solid rgba(25,43,28,.15)"><template data-for="priDias" data-as="m"><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"><div style="text-align:center;font-weight:800;font-size:12px;margin-bottom:4px">{{m.n}}</div><div style="{{m.hs}}"><template data-for="m.segs" data-as="s"><div style="{{s.style}}" title="{{s.title}}"></div></template></div></div></template></div>
+  <div style="display:flex;gap:10px;padding:6px 6px 0"><template data-for="priDias" data-as="m"><div style="flex:1;text-align:center"><div style="font-size:12px;font-weight:700">{{m.l}}</div><div style="font-size:10.5px;font-weight:600;color:rgba(25,43,28,.55)">{{m.l2}}</div></div></template></div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12px;font-weight:600"><span class="lg"><i style="background:#1A7200"></i>Principal disponibilizado</span><span class="lg"><i style="background:#F0A020"></i>Precisa de ação</span><span class="lg"><i style="background:#C9D2CA"></i>Fora da base elegível</span><span style="color:rgba(25,43,28,.6)">Tons claros: depois dos 5 DU</span></div>
+ </section>
+ <section class="card">
+  <h2>Contestação e audiência<span class="nio-i rt"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Tarefas abertas dos tipos Fazer contestação (review_contestacao) e Preparar para audiência (preparar_audiencia) na base de tarefas da Enter, cruzadas pelo CNJ com a base de casos e a tabela de subsídios. Cobertura = casos com principal disponibilizado sobre os casos elegíveis.</span></span></h2>
+  <p class="sub">Cobertura do subsídio principal em cada tipo de prazo, e o que está pendente.</p>
+  <div style="display:flex;flex-direction:column;gap:14px"><template data-for="priTipos" data-as="t"><div><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-weight:800;font-size:14px">{{t.nome}} <span style="font-weight:600;color:rgba(25,43,28,.55);font-size:12.5px">{{t.n}}</span></div><div style="font-weight:800;font-size:18px">{{t.cob}}</div></div><div style="background:#EEF2EE;border-radius:6px;height:14px;overflow:hidden;margin-top:6px"><div style="{{t.bar}}"></div></div><div style="font-size:12px;color:rgba(25,43,28,.65);margin-top:4px">{{t.sub}}</div></div></template></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px"><template data-for="priPend" data-as="t"><div style="background:#F8F7F0;border-radius:14px;padding:12px 16px"><div style="font-size:12px;font-weight:600;color:rgba(25,43,28,.65)">{{t.l}}</div><div style="font-size:26px;font-weight:800;color:#1A7200">{{t.v}}</div><div style="font-size:11.5px;color:rgba(25,43,28,.6)">{{t.s}}</div></div></template></div>
+ </section>
+</div>
+
+<section class="card" style="margin-top:16px">
+ <h2>Casos que precisam de ação<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Casos com prazo em até 5 dias úteis cujo subsídio está pendente, sem registro, indisponível ou sem principal disponibilizado. Mostra o operador e há quanto tempo o subsídio está nessa situação.</span></span></h2>
+ <p class="sub">{{priExcSub}}</p>
+ <div style="display:inline-flex;gap:6px;align-items:center;margin:-6px 0 14px"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Horizonte</span><template data-for="hzBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+ <div style="display:grid;grid-template-columns:200px 120px 150px 190px minmax(0,1fr) 170px;gap:14px;padding:0 12px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:rgba(25,43,28,.55)"><div>Caso</div><div>Prazo</div><div>Vence</div><div>Operador</div><div>Situação do subsídio</div><div>Há quanto tempo</div></div>
+ <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px"><template data-for="priExc" data-as="r"><div style="display:grid;grid-template-columns:200px 120px 150px 190px minmax(0,1fr) 170px;gap:14px;align-items:center;padding:11px 12px;border-radius:12px;background:#FFF6E5;border:1px solid #F0A020"><div style="font-weight:800;font-size:13.5px">{{r.cnj}}</div><div><span style="{{r.tipoS}}">{{r.tipo}}</span></div><div style="font-size:13px;font-weight:700">{{r.prazo}}</div><div style="font-size:13px;font-weight:600">{{r.op}}</div><div style="font-size:13px;font-weight:700">{{r.sit}}</div><div style="font-size:13px;font-weight:600">{{r.desde}}</div></div></template></div>
+ <p style="margin:12px 0 0;font-size:12px;color:rgba(25,43,28,.6)">{{priForaNota}}</p>
+</section>
+</template>
+
+<template data-if="abaSla">
+<section style="margin-top:16px;border-radius:22px;background:linear-gradient(160deg,#192B1C 0%,#243A28 100%);color:#fff;padding:26px 30px;box-shadow:0 18px 40px rgba(25,43,28,.22)">
+ <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#32E000">Onde os casos travam</div>
+ <div style="font-size:26px;font-weight:800;letter-spacing:-0.02em;line-height:1.2;margin-top:8px;max-width:960px">{{slaTitulo}}</div>
+ <p style="margin:8px 0 0;color:#D6E3D8;font-size:14px;max-width:900px">{{slaSub}}</p>
+ <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px"><template data-for="slaTiles" data-as="t"><div style="background:rgba(255,255,255,.07);border:1px solid rgba(214,227,216,.2);border-radius:18px;padding:16px 18px"><div style="{{t.vs}}">{{t.v}}</div><div style="font-size:13px;font-weight:700;margin-top:4px">{{t.l}}</div><div style="font-size:12px;color:#A7AC98;margin-top:2px">{{t.s}}</div></div></template></div>
+</section>
+
+<section class="card" style="margin-top:16px">
+ <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+  <div style="max-width:780px"><h2>Jornada do subsídio, por tipo de caso<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Marcos: 1 cadastro do pedido do principal; 2 disponibilização do principal; 3 nova solicitação (cadastro do pedido de complementar); 4 nova disponibilização. Escritório = tempo entre a disponibilização e a nova solicitação. Operador = tempo entre a nova solicitação e a nova disponibilização. Dias corridos, pelas datas da tabela de subsídios.</span></span></h2><p class="sub" style="margin-bottom:0">Cada barra soma as etapas do caso. A cor mostra quem estava com a bola.</p></div>
+  <div style="display:inline-flex;gap:6px;align-items:center"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Medida</span><template data-for="smBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+ </div>
+ <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:12px;font-weight:600"><span class="lg"><i style="background:#1A7200"></i>Principal: cadastro → disponibilização (operador)</span><span class="lg"><i style="background:#F0A020"></i>Escritório: disponibilização → nova solicitação</span><span class="lg"><i style="background:#9ED68A"></i>Operador: nova solicitação → nova disponibilização</span></div>
+ <div style="display:flex;flex-direction:column;gap:22px;margin-top:20px"><template data-for="slaG" data-as="g"><div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-weight:800;font-size:15px">{{g.nome}} <span style="font-weight:600;color:rgba(25,43,28,.55);font-size:12.5px">{{g.n}}</span></div><div style="font-weight:800;font-size:15px">{{g.total}}</div></div>
+  <div style="background:#EEF2EE;border-radius:8px;height:34px;overflow:hidden;display:flex;margin-top:8px"><template data-for="g.segs" data-as="s"><div style="{{s.style}}" title="{{s.title}}">{{s.n}}</div></template></div>
+  <div style="display:flex;gap:8px 22px;flex-wrap:wrap;margin-top:8px"><template data-for="g.stages" data-as="s"><span style="font-size:12.5px;display:inline-flex;align-items:center;gap:7px"><i style="{{s.dot}}"></i><span style="font-weight:600;color:rgba(25,43,28,.7)">{{s.label}}</span><span style="font-weight:800">{{s.v}}</span><span style="color:rgba(25,43,28,.5)">{{s.o}}</span></span></template></div>
+ </div></template></div>
+ <p style="margin:18px 0 0;font-size:12px;color:rgba(25,43,28,.6);line-height:1.5">{{slaNota}}</p>
+</section>
+</template>
+
+<template data-if="abaAgenda">
+<section class="card" style="margin-top:16px">
+ <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+  <div><div style="font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1A7200">Agenda do operador</div><h2 style="font-size:26px;margin-top:4px">O que priorizar, por prazo</h2><p class="sub" style="margin-bottom:0">Escolha o seu nome e o dia. Os casos que dependem de ação no subsídio aparecem primeiro.</p></div>
+  <div style="display:inline-flex;gap:6px;align-items:center"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Horizonte</span><template data-for="hzBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div><div style="display:inline-flex;gap:6px;align-items:center"><span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-right:2px">Tipo</span><template data-for="tpBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+ </div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><template data-for="opBtns" data-as="o"><button onClick="{{o.pick}}" style="{{o.style}}"><span style="{{o.iniS}}">{{o.ini}}</span><span style="font-weight:700;font-size:13.5px">{{o.label}}</span><span style="font-weight:800;font-size:13.5px">{{o.n}}</span><span style="{{o.alS}}">{{o.al}}</span></button></template></div>
+ <div style="{{diasGrid}}"><template data-for="dias" data-as="d"><button onClick="{{d.pick}}" style="{{d.style}}"><div style="{{d.s1}}">{{d.wd}}</div><div style="{{d.s2}}">{{d.dt}}</div><div style="{{d.s3}}">{{d.du}}</div><div style="{{d.s4}}">{{d.n}}</div><div style="display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:8px;background:rgba(127,127,127,.2)"><div style="{{d.bC}}"></div><div style="{{d.bA}}"></div></div><div style="{{d.alS}}">{{d.al}}</div></button></template></div>
+ <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:12px;font-weight:600"><span class="lg"><i style="background:#1A7200"></i>Fazer contestação</span><span class="lg"><i style="background:#192B1C"></i>Preparar audiência</span><span style="color:rgba(25,43,28,.6)">Dias úteis restantes contados a partir de hoje, sem feriados</span></div>
+</section>
+
+<section class="card" style="margin-top:16px">
+ <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap"><h2>{{agTitulo}}</h2><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="font-size:13px;font-weight:700;color:rgba(25,43,28,.65)">{{agResumo}}</div><button onClick="{{expAg}}" title="Baixa uma linha por processo e tarefa, com o operador, o tipo e o horizonte escolhidos" style="border:1px solid rgba(25,43,28,.3);background:#fff;color:#192B1C;border-radius:999px;padding:7px 14px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit">Exportar CSV por processo ({{expAgN}})</button></div></div>
+ <div style="{{agBannerS}}">{{agBanner}}</div>
+ <div style="display:flex;flex-direction:column;gap:6px;margin-top:14px"><template data-for="agRows" data-as="r"><div style="{{r.rowS}}"><div><span style="{{r.tipoS}}">{{r.tipo}}</span></div><div style="font-weight:800;font-size:14px">{{r.cnj}}</div><div style="font-size:13px;font-weight:600;color:rgba(25,43,28,.7)">{{r.obj}}</div><div><span style="{{r.stS}}">{{r.st}}</span></div><div style="font-size:13px;font-weight:700;text-align:right">{{r.op}}</div></div></template></div>
+ <template data-if="agMais"><div style="margin-top:14px;text-align:center"><button onClick="{{agMaisPick}}" style="border:1px solid rgba(25,43,28,.3);background:#fff;color:#192B1C;border-radius:999px;padding:9px 20px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">{{agMaisTxt}}</button></div></template>
+ <p style="margin:14px 0 0;font-size:12px;color:rgba(25,43,28,.6);line-height:1.5">Tarefas abertas na base de tarefas da Enter, cruzadas pelo CNJ com a base de casos e a tabela de subsídios. Operador é o responsável jurídico (DJUR) do caso na base; sem operador são processos fora da base de casos elegíveis.</p>
+</section>
+</template>
+
+</main>
+</div>
