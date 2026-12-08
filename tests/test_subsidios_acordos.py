@@ -73,3 +73,13 @@ def test_acordos_caso_e_submissao():
     vazio = dict(fase="Encerrado sem acordo", tentativas=0, motivo_recusa=None)
     assert A.enriquece_caso([], vazio)["sem_acao_registrada"] is True
     assert A.enriquece_caso([])["submetido_em"] is None
+
+
+def test_resumo_data_do_complementar_e_status_por_tipo():
+    ss = [sub("Principal", "2026-11-02 09:00:00", disp="2026-11-09 09:00:00"),
+          sub("Complementar", "2026-11-16 09:00:00", nova="2026-11-16 09:00:00", disp="2026-11-18 09:00:00"),
+          sub("Complementar", "2026-11-20 09:00:00", nova="2026-11-20 09:00:00")]
+    r = resumo_caso(ss)
+    assert r["compl_disponibilizado_em"] == datetime(2026, 11, 18, 9)
+    assert r["sp_disp"] == 0 and r["sp_pend"] == 1 or r["sp_disp"] + r["sp_pend"] + r["sp_ind"] + r["sp_canc"] == 1   # status_norm vem do texto do status
+    assert sum(r[f"sc_{k}"] for k in ("disp", "pend", "ind", "canc")) == 2

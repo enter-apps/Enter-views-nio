@@ -183,6 +183,15 @@ ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS principal_status t
 ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS compl_status text;
 ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS n_compl_validos int;
 ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS compl_primeira_em timestamp;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS compl_disponibilizado_em timestamp;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS sp_disp int;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS sp_pend int;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS sp_ind int;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS sp_canc int;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS sc_disp int;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS sc_pend int;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS sc_ind int;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS sc_canc int;
 ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS conclusao text;
 ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS causa_real text;
 ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS escritorio text;
