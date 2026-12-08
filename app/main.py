@@ -237,3 +237,71 @@ def export_subsidios(horizonte_du: int = 5, user=Depends(require_user)):
                     r[7].date().isoformat() if r[7] else "", r[8] or "", r[9], r[10], r[11], r[12]])
     return Response("\ufeff" + out.getvalue(), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": "attachment; filename=subsidios_prioridades.csv"})
+
+
+# ---------------- Advogados ofensores ----------------
+def _estagio(o, tem_dossie, possivel):
+    """Mesmas etapas do task-manager (offending-lawyer/workflow.ts): documentado > aguardando Nio > aguardando análise > possível."""
+    if o:
+        if o["retirado_em"]:
+            return "retirado"
+        if o["aceito_em"] or o["direto_em"]:
+            return "documentado"
+        if tem_dossie:
+            return "aguardando_nio"
+        return "aguardando_analise"
+    return "possivel" if possivel else "sem_indicio"
+
+
+def _montar_ofensores(cur):
+    cur.execute("""select lawyer_key, nome, oabs, oab_principal, uf, casos_total, casos_ativos, enter_casos_90d, enter_clientes,
+                   kpis, irregularidades, motivos, possivel from ofensores_advogados""")
+    cand = {r[0]: dict(lawyer_key=r[0], nome=r[1], oabs=r[2], oab=r[3], uf=r[4], casos_total=r[5], casos_ativos=r[6],
+                       enter_casos_90d=r[7], enter_clientes=r[8], kpis=r[9], irregularidades=r[10], motivos=r[11], possivel=r[12])
+            for r in cur.fetchall()}
+    cur.execute("""select lawyer_key, nome, oabs, indicado_em, enviado_em, aceito_em, aceito_cnj, direto_em, retirado_em, observacao
+                   from ofensores_oficializados""")
+    ofi = {r[0]: dict(lawyer_key=r[0], nome=r[1], oabs=r[2], indicado_em=_val(r[3]), enviado_em=_val(r[4]), aceito_em=_val(r[5]),
+                      aceito_cnj=r[6], direto_em=_val(r[7]), retirado_em=_val(r[8]), observacao=r[9]) for r in cur.fetchall()}
+    cur.execute("""select id, lawyer_key, versao, nota, teses, arquivo_nome, arquivo_tamanho, criado_em, criado_por
+                   from ofensores_dossies order by lawyer_key, versao desc""")
+    dossies = [dict(id=r[0], lawyer_key=r[1], versao=r[2], nota=r[3], teses=r[4], arquivo=r[5], tamanho=r[6],
+                    criado_em=_val(r[7]), criado_por=r[8]) for r in cur.fetchall()]
+    com_dossie = {d["lawyer_key"] for d in dossies}
+    advs = []
+    for k in set(cand) | set(ofi):
+        c = cand.get(k, {})
+        o = ofi.get(k)
+        estagio = _estagio({**o, "retirado_em": o["retirado_em"]} if o else None, k in com_dossie, c.get("possivel", False))
+        advs.append({**c, "lawyer_key": k, "nome": (o or {}).get("nome") or c.get("nome"), "oabs": (o or {}).get("oabs") or c.get("oabs") or [],
+                     "estagio": estagio, "oficializacao": o})
+    advs.sort(key=lambda a: (-(a.get("kpis") or {}).get("processes", {}).get("last90d", 0), a["nome"] or ""))
+    cur.execute("select mes, documentado, possivel, demais, total, advogados_documentados from ofensores_serie_mensal order by mes")
+    serie = [dict(mes=r[0], documentado=r[1], possivel=r[2], demais=r[3], total=r[4], advogados_documentados=r[5]) for r in cur.fetchall()]
+    contagem = {}
+    for a in advs:
+        contagem[a["estagio"]] = contagem.get(a["estagio"], 0) + 1
+    return {"advogados": advs, "serie": serie, "dossies": dossies, "contagem": contagem,
+            "ativos_com_ofensor": sum(a.get("casos_ativos") or 0 for a in advs if a["estagio"] == "documentado")}
+
+
+@app.get("/api/ofensores")
+def ofensores(request: Request, user=Depends(require_user)):
+    with pool.connection() as c, c.cursor() as cur:
+        run = _last_run(cur, "ofensores")
+        corpo = _montar_ofensores(cur)
+    corpo["atualizado_em"] = run[1].isoformat() if run else None
+    return Response(json.dumps(corpo, separators=(",", ":")).encode(), media_type="application/json",
+                    headers={"Cache-Control": "private, no-cache"})
+
+
+@app.get("/api/ofensores/dossies/{dossie_id}")
+def baixar_dossie(dossie_id: int, user=Depends(require_user)):
+    with pool.connection() as c, c.cursor() as cur:
+        cur.execute("select arquivo_nome, arquivo from ofensores_dossies where id=%s", (dossie_id,))
+        r = cur.fetchone()
+    if not r:
+        raise HTTPException(404, "dossiê não encontrado")
+    nome = r[0].replace('"', "")
+    return Response(bytes(r[1]), media_type="application/octet-stream",
+                    headers={"Content-Disposition": f'attachment; filename="{nome}"'})

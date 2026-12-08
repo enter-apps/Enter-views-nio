@@ -8,6 +8,8 @@ DATABASE_URL = os.environ.get("DATABASE_URL", "")                # Postgres do a
 NIO_REALM_ID = "0bffd228-6a33-4452-aae1-333b9c18caa9"
 DOSSIE_FC_LABEL = "dossie_area_risco_fogo_cruzado"   # label do dossiê de Fogo Cruzado anexado ao caso
 NIO_CUSTOMER_ID = 10007
+# Realm da Nio na JAPI (diferente do realm do documents_service); mesma configuração do task-manager (JAPI_NIO_REALM_ID).
+JAPI_NIO_REALM_ID = os.environ.get("JAPI_NIO_REALM_ID", "be9763a7-b88e-4ae7-bc74-348e5b62518d")
 
 # Só estas células entram no filtro de Célula do dashboard.
 CELULAS = {"ENTER FRAGATA", "ENTER MALTA", "ENTER MIRANDA MAFRA"}

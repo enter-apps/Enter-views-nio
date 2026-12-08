@@ -16,15 +16,16 @@
 <script src="/static/sub_api.js?v=13"></script>
 <script src="/static/sub.js?v=13"></script>
 <script src="/static/aco.js?v=13"></script>
+<script src="/static/ofe.js?v=1"></script>
 <script>
 (async function () {
   const root = document.getElementById('root');
   const msg = t => { root.innerHTML = '<div style="font:600 15px \'Plus Jakarta Sans\',Arial,sans-serif;color:#192B1C;padding:48px;max-width:560px">' + t + '</div>'; };
-  const ROTAS = { entradas: 1, subsidios: 1, acordos: 1, gestao: 1, encerramentos: 1 };
+  const ROTAS = { entradas: 1, subsidios: 1, acordos: 1, ofensores: 1, gestao: 1, encerramentos: 1 };
   const OBRA = { gestao: 'Gestão operacional', encerramentos: 'Encerramentos' };
   const obra = r => {
     const it = (h, n) => '<a href="#' + h + '"' + (h === 'gestao' || h === 'encerramentos' ? ' title="Em construção"' : '') + ' style="' + (h === r ? 'background:#32E000;color:#192B1C;font-weight:800;padding:9px 18px;box-shadow:0 4px 14px rgba(50,224,0,.35)' : 'color:#D6E3D8;font-weight:600;padding:10px 18px') + ';font-size:14px;border-radius:999px;text-decoration:none">' + n + '</a>';
-    return '<div style="min-height:100vh;background:#F8F7F0;font-family:\'Plus Jakarta Sans\',Arial,sans-serif;color:#192B1C"><header style="background:#192B1C"><div style="max-width:1400px;margin:0 auto;padding:0 40px;display:flex;align-items:center;gap:32px;height:72px;flex-wrap:wrap"><img src="/static/nio-logo.png" alt="Nio" width="89" height="30" style="width:89px;height:30px"><nav style="display:flex;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,.06);border:1px solid rgba(214,227,216,.14);border-radius:999px;padding:4px;margin-left:12px">' + it('entradas', 'Entradas') + it('subsidios', 'Subsídios') + it('acordos', 'Acordos') + it('gestao', 'Gestão operacional') + it('encerramentos', 'Encerramentos') + '</nav></div></header><div style="max-width:640px;margin:96px auto;padding:0 40px"><div style="background:#fff;border:1px solid #D6E3D8;border-radius:20px;padding:40px"><div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#1A7200">Em construção</div><h1 style="font-size:30px;margin:10px 0 12px">' + OBRA[r] + '</h1><p style="font-size:15px;line-height:1.6;margin:0;color:#192B1C">Esta visão ainda está em construção e será disponibilizada em breve.</p></div></div></div>';
+    return '<div style="min-height:100vh;background:#F8F7F0;font-family:\'Plus Jakarta Sans\',Arial,sans-serif;color:#192B1C"><header style="background:#192B1C"><div style="max-width:1400px;margin:0 auto;padding:0 40px;display:flex;align-items:center;gap:32px;height:72px;flex-wrap:wrap"><img src="/static/nio-logo.png" alt="Nio" width="89" height="30" style="width:89px;height:30px"><nav style="display:flex;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,.06);border:1px solid rgba(214,227,216,.14);border-radius:999px;padding:4px;margin-left:12px">' + it('entradas', 'Entradas') + it('subsidios', 'Subsídios') + it('acordos', 'Acordos') + it('ofensores', 'Advogados ofensores') + it('gestao', 'Gestão operacional') + it('encerramentos', 'Encerramentos') + '</nav></div></header><div style="max-width:640px;margin:96px auto;padding:0 40px"><div style="background:#fff;border:1px solid #D6E3D8;border-radius:20px;padding:40px"><div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#1A7200">Em construção</div><h1 style="font-size:30px;margin:10px 0 12px">' + OBRA[r] + '</h1><p style="font-size:15px;line-height:1.6;margin:0;color:#192B1C">Esta visão ainda está em construção e será disponibilizada em breve.</p></div></div></div>';
   };
   let atual = null, comp = null, seq = 0;
   const rota = () => { const h = location.hash.replace(/^#\/?/, '').split('?')[0]; return h ? (ROTAS[h] ? h : null) : (atual ? null : 'entradas'); };
@@ -55,6 +56,13 @@
           if (d.status === 503) return msg('Os dados ainda estão sendo carregados. Tente novamente em alguns minutos.');
           if (!d.ok) return msg('Não foi possível carregar os dados (erro ' + d.status + ').');
           window.__SUB__ = await d.json(); t = tp;
+        } else if (r === 'ofensores') {
+          const [d, tp] = await Promise.all([fetch('/api/ofensores', { credentials: 'same-origin' }), fetch('/static/ofe.html?v=1').then(x => x.text())]);
+          if (meu !== seq) return;
+          if (d.status === 401) return msg('Sessão expirada. Recarregue a página para entrar de novo.');
+          if (d.status === 503) return msg('Os dados ainda estão sendo carregados. Tente novamente em alguns minutos.');
+          if (!d.ok) return msg('Não foi possível carregar os dados (erro ' + d.status + ').');
+          window.__OFE__ = await d.json(); t = tp;
         } else {
           const [d, tp] = await Promise.all([fetch('/api/acordos', { credentials: 'same-origin' }), fetch('/static/aco.html?v=13').then(x => x.text())]);
           if (meu !== seq) return;
@@ -63,7 +71,7 @@
           if (!d.ok) return msg('Não foi possível carregar os dados (erro ' + d.status + ').');
           window.__ACO__ = await d.json(); t = tp;
         }
-        c = new (r === 'subsidios' ? window.NioSub : window.NioAco)({});
+        c = new (r === 'subsidios' ? window.NioSub : r === 'ofensores' ? window.NioOfe : window.NioAco)({});
       }
       if (meu !== seq) return;
       if (comp && comp.componentWillUnmount) comp.componentWillUnmount();

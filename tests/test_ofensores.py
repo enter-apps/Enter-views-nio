@@ -1,0 +1,77 @@
+from datetime import date
+from etl.ofensores_rules import (oab_key, name_key, names_compatible, lawyer_key_of, group_case_lawyers, cases_of_lawyer,
+                                 lawyer_signals, is_active_case, monthly_series)
+from etl.ofensores import build
+
+T = date(2026, 12, 8)
+
+
+def test_oab_e_nome():
+    assert oab_key("76.557") == "76557" and oab_key("0000") is None and oab_key("00123") == "123"
+    assert name_key("NÃO HÁ") is None and name_key("José  da Sílva") == "jose da silva"
+    assert names_compatible("Maria A Souza", "maria souza") and not names_compatible("Maria Souza", "Ana Souza")
+
+
+def test_chave_do_advogado():
+    f = lambda oabs, name="Fulano Tal": dict(oabs=oabs, name=name)
+    assert lawyer_key_of(f([{"number": "76557", "uf": "pa"}])) == "oab:76557-PA"
+    assert lawyer_key_of(f([{"number": "76557", "uf": None}])) == "oab:76557"
+    assert lawyer_key_of(f([], "Fulano Tal")) == "n:fulano tal"
+    assert lawyer_key_of(f([{"number": "37146A", "uf": "PA"}, {"number": "99", "uf": "SP"}])) == "oab:99-SP"  # suplementar perde
+
+
+def test_elaw_junta_ao_japi_por_oab_e_nome():
+    japi = dict(cnj="1", source="japi", name="Fulano de Tal", oabs=[{"number": "76557", "uf": "PA"}], distributed_on="2026-11-01", uf="PA")
+    elaw = dict(cnj="2", source="elaw", name="Fulano Tal", oabs=[{"number": "76.557", "uf": None}], distributed_on="2026-11-02", uf="PA")
+    outro = dict(cnj="3", source="elaw", name="Beltrano", oabs=[{"number": "76.557", "uf": None}], distributed_on="2026-11-02", uf="PA")
+    g = group_case_lawyers([japi, elaw, outro])
+    assert sorted(c["cnj"] for c in g["oab:76557-PA"]) == ["1", "2"] and "oab:76557" in g
+
+
+def test_caso_unico_por_cnj():
+    fs = [dict(cnj="1", source="elaw", distributed_on="2026-11-02", uf="SP", comarca="X"),
+          dict(cnj="1", source="japi", distributed_on="2026-11-01", uf="PA", comarca=None)]
+    assert cases_of_lawyer(fs) == [dict(cnj="1", d="2026-11-01", uf="PA", comarca="X")]
+
+
+def test_indicios_e_limites():
+    cases = [dict(cnj=str(i), d=f"2026-11-{1 + i % 25:02d}", uf="PA", comarca=None) for i in range(15)]
+    facts = {c["cnj"]: dict(claim=1000.0, authors=[f"a{i}"]) for i, c in enumerate([*cases])}
+    s = lawyer_signals(cases, facts, ["PA"], T)
+    assert s["reasons"] == ["nio_volume"] and s["possible"]          # 15 casos em 90d; 30d recentes não crescem 30%
+    assert lawyer_signals(cases[:14], facts, ["PA"], T)["reasons"] == []
+    recentes = [dict(cnj=f"r{i}", d="2026-12-01", uf="PA", comarca=None) for i in range(5)]
+    assert lawyer_signals(recentes, {}, ["PA"], T)["reasons"] == ["growth_30d"]   # sem base anterior: basta o mínimo de 5
+    assert "enter_volume" in lawyer_signals(cases[:3], facts, ["PA"], T, enter90=90)["reasons"]
+    assert not lawyer_signals(cases[:2], facts, ["PA"], T, enter90=89)["possible"]
+
+
+def test_fracionamento_e_fora_da_uf():
+    cases = [dict(cnj=str(i), d="2026-05-01", uf="SP", comarca=None) for i in range(3)]
+    facts = {c["cnj"]: dict(claim=None, authors=["mesmo"]) for c in cases}
+    s = lawyer_signals(cases, facts, ["PA"], T)
+    assert {i["kind"] for i in s["irregularidades"]} == {"fractioning", "outside_uf"} and "irregularities" in s["reasons"]
+
+
+def test_caso_ativo():
+    assert is_active_case("Ativo") and not is_active_case("Encerrado") and not is_active_case("AEncerrar")
+    assert is_active_case(None, None) and not is_active_case("", "procedente")
+
+
+def test_serie_mensal_conta_caso_uma_vez():
+    cases = [dict(cnj="1", d="2026-11-05", keys=["a"]), dict(cnj="1", d="2026-11-05", keys=["b"]), dict(cnj="2", d="2026-11-06", keys=["b"]),
+             dict(cnj="3", d="2026-11-07", keys=["c"])]
+    lw = {"a": dict(possible_now=False, accepted_on="2026-10-01"), "b": dict(possible_now=True, accepted_on=None), "c": dict(possible_now=False, accepted_on=None)}
+    s = monthly_series(cases, lw, T)
+    nov = next(p for p in s if p["month"] == "2026-11")
+    assert len(s) == 12 and (nov["documentado"], nov["possivel"], nov["demais"], nov["total"]) == (1, 1, 1, 3) and nov["advogados_documentados"] == 1
+
+
+def test_build_ponta_a_ponta_sem_volume():
+    elaw = [dict(cnj=f"c{i}", oab_advogado_adverso="76.557", advogado_adverso="Fulano de Tal", data_distribuicao=f"2026-11-{1 + i % 25:02d}",
+                 estado="PA", comarca="X", status="Ativo" if i % 2 else "Encerrado") for i in range(20)]
+    japi = [dict(cnj=f"c{i}", advogado_id="1", advogado="Fulano de Tal", oabs='[{"number":"76557","uf":"PA"}]',
+                 data_distribuicao=f"2026-11-{1 + i % 25:02d}", estado="PA", comarca="X") for i in range(20)]
+    jc = [dict(cnj=f"c{i}", valor_causa="10000", autores='["a"]', resultado_final=None) for i in range(20)]
+    rows, _ = build(elaw, japi, jc, lambda p: {}, T)
+    assert len(rows) == 1 and rows[0]["lawyer_key"] == "oab:76557-PA" and rows[0]["casos_total"] == 20 and rows[0]["casos_ativos"] == 10 and rows[0]["possible"]

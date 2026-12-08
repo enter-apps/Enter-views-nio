@@ -1,0 +1,97 @@
+<div style="min-height:2400px;background:linear-gradient(180deg,#F8F7F0 0%,#F8F7F0 45%,#D6E3D8 100%)">
+
+<header style="background:#192B1C;color:#fff;position:relative;overflow:hidden">
+ <div class="aur" style="width:620px;height:620px;left:-140px;top:-220px;background:radial-gradient(circle,#32E000 0%,rgba(50,224,0,0) 68%);opacity:.55;animation:drift1 14s ease-in-out infinite"></div>
+ <div class="aur" style="width:560px;height:560px;right:8%;top:-160px;background:radial-gradient(circle,#C3FF05 0%,rgba(195,255,5,0) 66%);opacity:.38;animation:drift2 17s ease-in-out infinite"></div>
+ <div class="aur" style="width:700px;height:520px;right:-180px;top:120px;background:radial-gradient(circle,#1A7200 0%,rgba(26,114,0,0) 70%);opacity:.9;animation:drift1 20s ease-in-out infinite"></div>
+ <svg viewBox="0 0 600 600" width="560" height="560" aria-hidden="true" style="position:absolute;right:30px;top:40px;opacity:.9;pointer-events:none"><defs><linearGradient id="rg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#C3FF05"></stop><stop offset="1" stop-color="#32E000" stop-opacity=".1"></stop></linearGradient></defs><g fill="none" stroke="url(#rg)" stroke-width="1.6" style="transform-origin:300px 300px;animation:spin 90s linear infinite"><circle cx="300" cy="300" r="60"></circle><circle cx="300" cy="300" r="100" stroke-dasharray="3 9"></circle><circle cx="300" cy="300" r="145"></circle><circle cx="300" cy="300" r="195" stroke-dasharray="1 7"></circle><circle cx="300" cy="300" r="250"></circle><circle cx="300" cy="300" r="290" stroke-dasharray="14 14"></circle></g><g fill="#C3FF05" style="transform-origin:300px 300px;animation:spin 40s linear infinite reverse"><circle cx="300" cy="50" r="6"></circle><circle cx="555" cy="300" r="4"></circle><circle cx="120" cy="470" r="5" fill="#32E000"></circle><circle cx="470" cy="500" r="3" fill="#fff"></circle></g></svg>
+ <div style="max-width:1400px;margin:0 auto;padding:0 40px;display:flex;align-items:center;gap:32px;height:72px;flex-wrap:wrap;position:relative;z-index:2;border-bottom:1px solid rgba(214,227,216,.14)">
+  <div style="display:flex;align-items:center;gap:14px;flex:none"><img src="/static/nio-logo.png" alt="Nio" width="89" height="30" style="width:89px;height:30px;display:block;object-fit:contain;margin:4px 6px 4px 4px"><span style="width:1px;height:22px;background:rgba(214,227,216,.3)"></span><span style="font-weight:800;font-size:15px;letter-spacing:-0.01em">Visões executivas</span></div>
+  <nav style="display:flex;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,.06);border:1px solid rgba(214,227,216,.14);border-radius:999px;padding:4px;margin-left:12px">
+   <a href="#entradas" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Entradas</a>
+   <a href="#subsidios" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Subsídios</a>
+   <a href="#acordos" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Acordos</a>
+   <a href="#ofensores" style="background:#32E000;color:#192B1C;font-weight:800;font-size:14px;padding:9px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(50,224,0,.35)">Advogados ofensores</a>
+   <a title="Em construção" href="#gestao" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Gestão operacional</a>
+   <a title="Em construção" href="#encerramentos" style="color:#D6E3D8;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;text-decoration:none">Encerramentos</a>
+  </nav>
+  <div style="font-size:12px;color:#D6E3D8;display:flex;align-items:center;gap:10px;margin-left:auto"><span style="border:1px solid rgba(50,224,0,.55);color:#32E000;border-radius:999px;padding:5px 12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:10.5px">Litigância abusiva</span>{{atualizado}}</div>
+ </div>
+ <div style="max-width:1400px;margin:0 auto;padding:56px 40px 110px;position:relative;z-index:2">
+  <div style="font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#C3FF05;display:flex;align-items:center;gap:10px">Mapa de ofensores<span style="height:3px;width:46px;border-radius:3px;background:linear-gradient(90deg,#C3FF05,#32E000)"></span></div>
+  <h1 class="gt" style="margin:8px 0 0;font-size:76px;line-height:.98;font-weight:800;letter-spacing:-0.04em;max-width:900px">Advogados ofensores</h1>
+  <p style="margin:16px 0 0;max-width:720px;color:#D6E3D8;font-size:16px;line-height:1.55">Os possíveis ofensores para o cliente identificar, o que já está oficializado com a Nio e o repositório de dossiês de cada advogado.</p>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:34px">
+   <template data-for="kp" data-as="k">
+    <div style="position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.03) 100%);border:1px solid rgba(214,227,216,.2);border-radius:22px;padding:20px 20px 18px;box-shadow:0 14px 36px rgba(0,0,0,.3);backdrop-filter:blur(8px)">
+     <div style="position:absolute;left:0;top:0;right:0;height:4px;background:linear-gradient(90deg,#C3FF05,#32E000,#1A7200)"></div>
+     <div style="font-size:14px;font-weight:700;color:#D6E3D8;min-height:40px">{{k.label}}</div>
+     <div style="font-size:42px;font-weight:800;letter-spacing:-0.03em;margin-top:6px;line-height:1.05;color:#fff;white-space:nowrap">{{k.value}}</div>
+     <div style="font-size:13.5px;font-weight:600;color:#C3FF05;margin-top:6px;line-height:1.4;min-height:38px">{{k.sub}}</div>
+    </div>
+   </template>
+  </div>
+ </div>
+</header>
+
+<main style="max-width:1400px;margin:-56px auto 0;padding:0 40px 64px;position:relative">
+
+<template data-if="vazio"><section class="card" style="margin-bottom:16px;background:linear-gradient(120deg,#fff 0%,#F2F8EE 100%)"><div style="font-weight:800;font-size:15px">Aguardando a primeira carga</div><div style="font-size:13px;color:rgba(25,43,28,.7);margin-top:4px">Esta aba mostra só dados reais, calculados pelas mesmas consultas e regras do gestão dos escritórios. Ela é preenchida quando o ETL de ofensores roda no app publicado.</div></section></template>
+
+<section class="card" style="position:relative;overflow:hidden">
+ <div class="vtag"><b>1</b>Processos por mês</div>
+ <h2 style="margin-top:10px">Quanto entra por mês e quanto vem de ofensores</h2>
+ <p class="sub">Processos distribuídos contra a Nio nos últimos 12 meses (um caso conta uma vez, na categoria mais forte). A linha mostra quantos advogados já estão documentados.<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Mesma série da Visão estratégica do gestão dos escritórios. Fonte: JAPI e base_elaw_nio (data de distribuição e advogado da parte autora). Documentado = advogado aceito pela Nio, contado a partir da data do aceite.</span></span></p>
+ <div style="display:flex;gap:18px;font-size:12px;font-weight:600;margin-bottom:6px;flex-wrap:wrap"><span class="lg"><i style="background:linear-gradient(135deg,#C3FF05,#32E000)"></i>Advogado documentado</span><span class="lg"><i style="background:#1A7200"></i>Possível ofensor</span><span class="lg"><i style="background:#D6E3D8"></i>Demais advogados</span><span class="lg"><i style="background:#192B1C;border-radius:50%"></i>Advogados documentados (linha)</span></div>
+ <svg viewBox="0 0 1000 330" style="display:block;width:100%;height:auto" role="img" aria-label="Processos por mês por tipo de advogado">
+  <defs><linearGradient id="bgD" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#C3FF05"></stop><stop offset="1" stop-color="#32E000"></stop></linearGradient></defs>
+  <template data-for="mGrid" data-as="g"><g><line x1="44" x2="990" y1="{{g.y}}" y2="{{g.y}}" stroke="#D6E3D8"></line><text x="38" y="{{g.ty}}" text-anchor="end" style="font:600 11px 'Plus Jakarta Sans',Arial,sans-serif;fill:rgba(25,43,28,.55)">{{g.t}}</text></g></template>
+  <template data-for="mBars" data-as="b"><rect x="{{b.x}}" y="{{b.y}}" width="{{b.w}}" height="{{b.h}}" rx="{{b.r}}" fill="{{b.f}}"><title>{{b.t}}</title></rect></template>
+  <polyline points="{{mLine}}" fill="none" stroke="#192B1C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polyline>
+  <template data-for="mDots" data-as="d"><g><circle cx="{{d.x}}" cy="{{d.y}}" r="6" fill="#192B1C" stroke="#C3FF05" stroke-width="2.5"><title>{{d.t}}</title></circle><text x="{{d.x}}" y="322" text-anchor="middle" style="font:600 11px 'Plus Jakarta Sans',Arial,sans-serif;fill:rgba(25,43,28,.65)">{{d.l}}</text></g></template>
+ </svg>
+</section>
+
+<section class="card" style="margin-top:16px;position:relative;overflow:hidden;background:#192B1C;color:#fff;border-color:rgba(214,227,216,.15)">
+ <div class="aur" style="width:520px;height:520px;right:-120px;top:-220px;background:radial-gradient(circle,#1A7200 0%,rgba(26,114,0,0) 70%);opacity:.9"></div>
+ <div style="position:relative">
+  <div class="vtag" style="color:#C3FF05"><b>2</b>Ciclo do ofensor</div>
+  <h2 style="margin-top:10px;color:#fff">Em que ponto cada advogado está</h2>
+  <p class="sub" style="color:#D6E3D8">Possível ofensor, análise da Enter, dossiê aguardando a Nio e documentado. Clique numa etapa para ver os advogados dela.</p>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
+   <template data-for="etapas" data-as="e"><button onClick="{{e.pick}}" style="{{e.style}}"><div style="font-size:13px;font-weight:700;opacity:.85">{{e.label}}</div><div style="font-size:40px;font-weight:800;letter-spacing:-0.03em;margin-top:4px">{{e.n}}</div><div style="font-size:12px;opacity:.8;margin-top:2px">{{e.sub}}</div></button></template>
+  </div>
+ </div>
+</section>
+
+<section class="card" style="margin-top:16px">
+ <div class="vtag"><b>3</b>Possíveis ofensores</div>
+ <h2 style="margin-top:10px">Advogados que passam na regra de indícios</h2>
+ <p class="sub">Números dos últimos 90 dias, com a variação contra os 90 anteriores. Ordenado por processos.<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Regra do gestão dos escritórios: 90 casos em 90 dias na Enter, 15 na Nio, 2 casos por autor, crescimento de 30% em 30 dias (mínimo 5 casos) e 2 irregularidades (fracionamento, fora da UF da OAB, pico de distribuição). Basta uma.</span></span></p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><template data-for="motBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div>
+ <div class="thd" style="display:grid;grid-template-columns:2.2fr .9fr .9fr .9fr .8fr .7fr 2.2fr;gap:10px"><div>Advogado</div><div style="text-align:right">Processos</div><div style="text-align:right">Ticket médio</div><div style="text-align:right">Soma das causas</div><div style="text-align:right">Casos por autor</div><div style="text-align:right">Autores</div><div>Motivos</div></div>
+ <template data-for="cand" data-as="c"><div class="trow" style="grid-template-columns:2.2fr .9fr .9fr .9fr .8fr .7fr 2.2fr"><div><div style="font-weight:800">{{c.nome}}</div><div style="font-size:12px;color:rgba(25,43,28,.6)">{{c.oab}}</div></div><div style="text-align:right"><div style="font-weight:800">{{c.p}}</div><div style="{{c.dp}}">{{c.dpt}}</div></div><div style="text-align:right">{{c.tk}}</div><div style="text-align:right">{{c.soma}}</div><div style="text-align:right">{{c.pa}}</div><div style="text-align:right">{{c.aut}}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><template data-for="c.chips" data-as="m"><span style="{{m.style}}">{{m.t}}</span></template></div></div></template>
+ <template data-if="candVazio"><div style="padding:22px 6px;font-size:13.5px;color:rgba(25,43,28,.65)">{{candMsg}}</div></template>
+ <div style="font-size:12.5px;color:rgba(25,43,28,.6);margin-top:12px">{{candRodape}}</div>
+</section>
+
+<section class="card" style="margin-top:16px">
+ <div class="vtag"><b>4</b>Oficializados com a Nio</div>
+ <h2 style="margin-top:10px">Acompanhamento do que já está oficializado</h2>
+ <p class="sub">Advogados já levados à Nio, com as datas de cada passo.<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Carga manual a partir do gestão dos escritórios (lista de oficializados). Documentado = aceito pela Nio ou incluído diretamente.</span></span></p>
+ <div class="thd" style="display:grid;grid-template-columns:2.2fr 1.6fr 1fr 1fr 1fr 1.3fr;gap:10px"><div>Advogado</div><div>Situação</div><div>Indicado em</div><div>Enviado à Nio</div><div>Aceito em</div><div>Processos ativos</div></div>
+ <template data-for="ofi" data-as="r"><div class="trow" style="grid-template-columns:2.2fr 1.6fr 1fr 1fr 1fr 1.3fr"><div><div style="font-weight:800">{{r.nome}}</div><div style="font-size:12px;color:rgba(25,43,28,.6)">{{r.oab}}</div></div><div><span style="{{r.sit}}">{{r.sitt}}</span></div><div>{{r.ind}}</div><div>{{r.env}}</div><div>{{r.ace}}</div><div>{{r.ativos}}</div></div></template>
+ <template data-if="ofiVazio"><div style="padding:22px 6px;font-size:13.5px;color:rgba(25,43,28,.65)">Nenhum advogado oficializado carregado ainda. A lista vem por cópia manual do gestão dos escritórios.</div></template>
+</section>
+
+<section class="card" style="margin-top:16px;background:linear-gradient(120deg,#fff 0%,#F2F8EE 100%)">
+ <div class="vtag"><b>5</b>Repositório de dossiês</div>
+ <h2 style="margin-top:10px">Dossiê de cada advogado oficializado</h2>
+ <p class="sub">Todas as versões de cada dossiê, com download.</p>
+ <div class="thd" style="display:grid;grid-template-columns:2.2fr .6fr 2fr 1.2fr 1fr .9fr;gap:10px"><div>Advogado</div><div>Versão</div><div>Arquivo e observação</div><div>Criado em</div><div>Tamanho</div><div></div></div>
+ <template data-for="dos" data-as="d"><div class="trow" style="grid-template-columns:2.2fr .6fr 2fr 1.2fr 1fr .9fr"><div><div style="font-weight:800">{{d.nome}}</div><div style="font-size:12px;color:rgba(25,43,28,.6)">{{d.oab}}</div></div><div style="font-weight:800">v{{d.v}}</div><div><div style="font-weight:700">{{d.arq}}</div><div style="font-size:12px;color:rgba(25,43,28,.6)">{{d.nota}}</div></div><div>{{d.em}}</div><div>{{d.tam}}</div><div><a href="{{d.href}}" style="display:inline-block;background:linear-gradient(135deg,#C3FF05,#32E000);color:#192B1C;font-weight:800;font-size:12.5px;border-radius:999px;padding:8px 14px;text-decoration:none">Baixar</a></div></div></template>
+ <template data-if="dosVazio"><div style="padding:22px 6px;font-size:13.5px;color:rgba(25,43,28,.65)">Nenhum dossiê carregado ainda. Os arquivos entram por cópia manual do repositório do gestão dos escritórios.</div></template>
+</section>
+
+</main>
+</div>

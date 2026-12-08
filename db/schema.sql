@@ -206,3 +206,23 @@ ALTER TABLE acordos_casos_snapshot ADD COLUMN IF NOT EXISTS sem_acao_registrada 
 
 -- Valor pago (VALOR PAGO da base_elaw_nio): entra assim que a coluna for carregada na origem
 ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS valor_pago numeric;
+
+-- ===== Advogados ofensores (réplica da feature do task-manager) =====
+-- Snapshot calculado por etl/ofensores.py (recarregado a cada rodada).
+CREATE TABLE IF NOT EXISTS ofensores_advogados (
+  lawyer_key text PRIMARY KEY, nome text, oabs jsonb NOT NULL DEFAULT '[]', oab_principal text, uf text,
+  casos_total int, casos_ativos int, enter_casos_90d int, enter_clientes int,
+  kpis jsonb, irregularidades jsonb, motivos jsonb, possivel boolean NOT NULL DEFAULT false,
+  carga_em timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS ofensores_serie_mensal (
+  mes text PRIMARY KEY, documentado int, possivel int, demais int, total int, advogados_documentados int);
+-- Carga manual (cópia do task-manager): advogados já oficializados com a Nio e seus dossiês.
+CREATE TABLE IF NOT EXISTS ofensores_oficializados (
+  lawyer_key text PRIMARY KEY, nome text NOT NULL, oabs jsonb NOT NULL DEFAULT '[]',
+  indicado_em date, enviado_em date, aceito_em date, aceito_cnj text, direto_em date, retirado_em date, observacao text,
+  criado_em timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS ofensores_dossies (
+  id serial PRIMARY KEY, lawyer_key text NOT NULL, versao int NOT NULL DEFAULT 1, nota text, teses jsonb,
+  arquivo_nome text NOT NULL, arquivo_tamanho int, arquivo bytea NOT NULL,
+  criado_em timestamptz NOT NULL DEFAULT now(), criado_por text);
+CREATE INDEX IF NOT EXISTS ix_dossie_adv ON ofensores_dossies (lawyer_key, versao);

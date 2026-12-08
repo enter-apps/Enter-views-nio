@@ -1,0 +1,227 @@
+"""Regras de Advogados ofensores, portadas do task-manager (packages/domain/src/offending-lawyer: oab.ts, indicators.ts,
+rules.ts, case-facts.ts, strategy.ts). Mesmas regras e mesmos limites padrão; só muda a linguagem."""
+import re
+import unicodedata
+from datetime import date, timedelta
+
+# Limites padrão (DEFAULT_INDICATION_RULES do task-manager).
+RULES = dict(enterCases90dMin=90, nioCases90dMin=15, casesPerAuthorMin=2, growth30dPct=30, growth30dMinCases=5,
+             irregularitiesMin=2, fractioningMinCases=3, outsideUfMinCases=2, peakGrowthPct=100, peakMinCases=5,
+             processes90dHighlightPct=30)
+BRAZIL_UFS = set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split())
+ELAW_CLOSED = {"Encerrado", "AEncerrar"}
+
+
+def oab_key(raw):
+    d = re.sub(r"\D", "", raw or "").lstrip("0")
+    return d or None
+
+
+def name_key(raw):
+    s = unicodedata.normalize("NFD", raw or "")
+    s = re.sub(r"[̀-ͯ]", "", s).lower()
+    s = re.sub(r"[^a-z0-9 ]", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return None if s in ("", "nao ha", "nao informado") else s
+
+
+def names_compatible(a, b):
+    ka, kb = name_key(a), name_key(b)
+    if not ka or not kb:
+        return False
+    if ka == kb:
+        return True
+    pa, pb = ka.split(" "), kb.split(" ")
+    return len(pa) > 1 and len(pb) > 1 and pa[0] == pb[0] and pa[-1] == pb[-1]
+
+
+def _uf(raw):
+    u = (raw or "").strip().upper()
+    return u if u in BRAZIL_UFS else None
+
+
+def _suplementar(o):
+    return bool(re.search(r"[a-z]", o["number"], re.I))
+
+
+def primary_oab(oabs):
+    valid = [o for o in oabs if oab_key(o["number"])]
+    for o in valid:
+        if not _suplementar(o) and _uf(o.get("uf")):
+            return o
+    for o in valid:
+        if not _suplementar(o):
+            return o
+    return valid[0] if valid else None
+
+
+def lawyer_key_of(f):
+    o = primary_oab(f["oabs"])
+    num = oab_key(o["number"]) if o else None
+    uf = _uf(o.get("uf")) if o else None
+    if num and uf:
+        return f"oab:{num}-{uf}"
+    if num:
+        return f"oab:{num}"
+    nk = name_key(f.get("name"))
+    return f"n:{nk}" if nk else None
+
+
+def group_case_lawyers(facts):
+    """facts: dicts {cnj, source('japi'|'elaw'), name, oabs, distributed_on, uf, comarca}. Devolve {chave: [fatos]}."""
+    groups = {}
+    by_number = {}
+    for f in facts:
+        if f["source"] != "japi":
+            continue
+        k = lawyer_key_of(f)
+        if not k:
+            continue
+        groups.setdefault(k, []).append(f)
+        for o in f["oabs"]:
+            n = oab_key(o["number"])
+            if n:
+                by_number.setdefault(n, {})[k] = f.get("name")
+    for f in facts:
+        if f["source"] == "japi":
+            continue
+        own = lawyer_key_of(f)
+        if not own:
+            continue
+        p = primary_oab(f["oabs"])
+        num = oab_key(p["number"]) if p else None
+        cands = [k for k, nm in by_number.get(num, {}).items() if names_compatible(f.get("name"), nm)] if num else []
+        groups.setdefault(cands[0] if len(cands) == 1 else own, []).append(f)
+    return groups
+
+
+def cases_of_lawyer(facts):
+    by = {}
+    for f in sorted(facts, key=lambda x: 0 if x["source"] == "japi" else 1):
+        cur = by.get(f["cnj"], {"cnj": f["cnj"], "d": None, "uf": None, "comarca": None})
+        by[f["cnj"]] = {"cnj": f["cnj"], "d": cur["d"] or f.get("distributed_on"), "uf": cur["uf"] or _uf(f.get("uf")),
+                        "comarca": cur["comarca"] or f.get("comarca")}
+    return list(by.values())
+
+
+def change_pct(cur, prev):
+    return None if prev <= 0 else round((cur - prev) / prev * 100)
+
+
+def _growth_passes(last, prev, pct, min_cases):
+    if last < min_cases:
+        return False
+    g = change_pct(last, prev)
+    return last > 0 if g is None else g >= pct
+
+
+def lawyer_signals(cases, facts, oab_ufs, today: date, enter90=None, rules=RULES):
+    """cases: cases_of_lawyer; facts: {cnj: {claim, authors}}; devolve kpis, irregularidades, razões e possível."""
+    iso = lambda d: d.isoformat()
+    d30, d60, d90, d180 = (iso(today - timedelta(days=n)) for n in (30, 60, 90, 180))
+    t = iso(today)
+    last90 = prev90 = last30 = prev30 = 0
+    vl, vp = [0, 0.0], [0, 0.0]
+    by_author, with_author = {}, 0
+    ufs = {u.upper() for u in oab_ufs}
+    outside, outside_ufs = 0, set()
+    for c in cases:
+        f = facts.get(c["cnj"]) or {}
+        authors = set(f.get("authors") or [])
+        if authors:
+            with_author += 1
+        for a in authors:
+            by_author[a] = by_author.get(a, 0) + 1
+        if ufs and c["uf"] and c["uf"] not in ufs:
+            outside += 1
+            outside_ufs.add(c["uf"])
+        d = c["d"]
+        if not d or d > t:
+            continue
+        claim = f.get("claim")
+        if d > d90:
+            last90 += 1
+            if claim is not None:
+                vl[0] += 1; vl[1] += claim
+        elif d > d180:
+            prev90 += 1
+            if claim is not None:
+                vp[0] += 1; vp[1] += claim
+        if d > d30:
+            last30 += 1
+        elif d > d60:
+            prev30 += 1
+    avg_l = vl[1] / vl[0] if vl[0] else None
+    avg_p = vp[1] / vp[0] if vp[0] else None
+    dist = len(by_author)
+    per_author = round(with_author / dist * 10) / 10 if dist else None
+    kpis = dict(processes=dict(last90d=last90, prev90d=prev90, changePct=change_pct(last90, prev90)),
+                avgClaim=dict(last90d=avg_l, prev90d=avg_p, changePct=change_pct(avg_l, avg_p) if avg_l is not None and avg_p is not None else None),
+                sumClaim=dict(last90d=vl[1], prev90d=vp[1], changePct=change_pct(vl[1], vp[1])),
+                casesPerAuthor=per_author, distinctAuthors=dist, authorsWithMultiple=sum(1 for n in by_author.values() if n > 1),
+                last30d=last30, prev30d=prev30, growth30dPct=change_pct(last30, prev30))
+    irr = []
+    fr = [a for a, n in by_author.items() if n >= rules["fractioningMinCases"]]
+    if fr:
+        s = set(fr)
+        irr.append(dict(kind="fractioning", cases=sum(1 for c in cases if s & set((facts.get(c["cnj"]) or {}).get("authors") or [])), detail=len(fr)))
+    if outside >= rules["outsideUfMinCases"]:
+        irr.append(dict(kind="outside_uf", cases=outside, detail=len(outside_ufs)))
+    if _growth_passes(last30, prev30, rules["peakGrowthPct"], rules["peakMinCases"]):
+        irr.append(dict(kind="peak", cases=last30, detail=kpis["growth30dPct"]))
+    order = ["fractioning", "outside_uf", "peak"]
+    irr.sort(key=lambda x: (-x["cases"], order.index(x["kind"])))
+    reasons = []
+    if enter90 is not None and enter90 >= rules["enterCases90dMin"]:
+        reasons.append("enter_volume")
+    if last90 >= rules["nioCases90dMin"]:
+        reasons.append("nio_volume")
+    if per_author is not None and per_author >= rules["casesPerAuthorMin"]:
+        reasons.append("cases_per_author")
+    if _growth_passes(last30, prev30, rules["growth30dPct"], rules["growth30dMinCases"]):
+        reasons.append("growth_30d")
+    if len(irr) >= rules["irregularitiesMin"]:
+        reasons.append("irregularities")
+    return dict(kpis=kpis, irregularidades=irr, reasons=reasons, possible=bool(reasons))
+
+
+def is_active_case(elaw_status, final_outcome=None):
+    s = (elaw_status or "").strip()
+    if s:
+        return s not in ELAW_CLOSED
+    return not final_outcome
+
+
+def monthly_series(cases, lawyers, today: date, months=12):
+    """cases: [{cnj, d, keys}]; lawyers: {chave: {possible_now, accepted_on}}. Um ponto por mês (caso conta 1x, na categoria mais forte)."""
+    def prev(m):
+        y, mo = map(int, m.split("-"))
+        return f"{y-1}-12" if mo == 1 else f"{y}-{mo-1:02d}"
+    ms = [today.isoformat()[:7]]
+    while len(ms) < months:
+        ms.insert(0, prev(ms[0]))
+    pts = {m: dict(month=m, documentado=0, possivel=0, demais=0, total=0, advogados_documentados=0) for m in ms}
+    last = lambda m: (date(int(m[:4]) + (int(m[5:]) == 12), int(m[5:]) % 12 + 1, 1) - timedelta(days=1)).isoformat()
+    seen = set()
+    for c in cases:
+        d = c["d"]
+        if not d or d > today.isoformat() or c["cnj"] in seen:
+            continue
+        p = pts.get(d[:7])
+        if not p:
+            continue
+        seen.add(c["cnj"])
+        end = last(p["month"])
+        ls = [lawyers[k] for k in c["keys"] if k in lawyers]
+        if any(l["accepted_on"] and l["accepted_on"] <= end for l in ls):
+            p["documentado"] += 1
+        elif any(l["possible_now"] or l["accepted_on"] for l in ls):
+            p["possivel"] += 1
+        else:
+            p["demais"] += 1
+        p["total"] += 1
+    acc = [l["accepted_on"] for l in lawyers.values() if l["accepted_on"]]
+    for p in pts.values():
+        end = last(p["month"])
+        p["advogados_documentados"] = sum(1 for a in acc if a <= end)
+    return [pts[m] for m in ms]

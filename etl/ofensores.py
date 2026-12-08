@@ -1,0 +1,132 @@
+"""ETL de Advogados ofensores: replica as consultas e as regras do task-manager (features/advogados-ofensores).
+Lê a réplica (somente leitura): base_elaw_nio (e-law), JAPI (advogados × casos, valor/autores/desfecho) e o volume do
+advogado na base da Enter; aplica as regras de ofensores_rules e grava o snapshot (advogados com indício + série mensal).
+Os oficializados e os dossiês são carga manual (ofensores_oficializados / ofensores_dossies). Uso: python -m etl.ofensores"""
+import json, os, sys
+from datetime import date
+from . import config, common, sources
+from .ofensores_rules import (oab_key, lawyer_key_of, primary_oab, group_case_lawyers, cases_of_lawyer, lawyer_signals,
+                              is_active_case, monthly_series, _uf)
+
+SQL_DIR = os.path.join(os.path.dirname(__file__), "sql")
+
+
+def _sql(name):
+    s = open(os.path.join(SQL_DIR, name), encoding="utf-8").read()
+    return s.replace("$1::uuid", "%(realm)s::uuid").replace("%", "%%").replace("%%(realm)s", "%(realm)s")
+
+
+def _rows(cur, name, params=None):
+    cur.execute(_sql(name), params)
+    cols = [d.name for d in cur.description]
+    return [dict(zip(cols, r)) for r in cur.fetchall()]
+
+
+def fetch_enter_volume(cur, pairs):
+    """Volume do advogado em todos os clientes da Enter (lotes de 10; a réplica às vezes cancela: tenta de novo, depois segue sem)."""
+    out, sql = {}, open(os.path.join(SQL_DIR, "ofensores-volume-enter.sql"), encoding="utf-8").read()
+    sql = sql.replace("$1::text[]", "%(n)s::text[]").replace("$2::text[]", "%(u)s::text[]").replace("%", "%%")
+    sql = sql.replace("%%(n)s", "%(n)s").replace("%%(u)s", "%(u)s")
+    for i in range(0, len(pairs), 10):
+        lote = pairs[i:i + 10]
+        for tentativa in range(3):
+            try:
+                cur.execute(sql, {"n": [p[0] for p in lote], "u": [p[1] for p in lote]})
+                for r in cur.fetchall():
+                    out[(r[0], r[1])] = dict(total=r[2], d90=r[3], d30=r[4], d30_prev=r[5], clientes=r[6])
+                break
+            except Exception as e:  # conflito com recovery na réplica
+                cur.connection.rollback()
+                print(f"ofensores: lote {i // 10} tentativa {tentativa + 1} falhou: {str(e)[:80]}")
+    return out
+
+
+def build(elaw, japi, japi_casos, volume_fn, today):
+    facts_elaw = [dict(cnj=r["cnj"], source="elaw", name=r["advogado_adverso"], distributed_on=r["data_distribuicao"], uf=r["estado"],
+                       comarca=r["comarca"], oabs=([{"number": r["oab_advogado_adverso"], "uf": None}] if oab_key(r["oab_advogado_adverso"]) else []))
+                  for r in elaw]
+    facts_japi = [dict(cnj=r["cnj"], source="japi", name=r["advogado"], distributed_on=r["data_distribuicao"], uf=r["estado"],
+                       comarca=r["comarca"], oabs=json.loads(r["oabs"] or "[]")) for r in japi]
+    groups = group_case_lawyers(facts_japi + facts_elaw)
+    case_facts = {r["cnj"]: dict(claim=float(r["valor_causa"]) if r["valor_causa"] not in (None, "") else None,
+                                 authors=json.loads(r["autores"] or "[]"), final=r["resultado_final"]) for r in japi_casos}
+    status = {r["cnj"]: r["status"] for r in elaw}
+    lawyers = {}
+    for k, fs in groups.items():
+        oabs, seen = [], set()
+        for f in fs:
+            for o in f["oabs"]:
+                kk = (oab_key(o["number"]), _uf(o.get("uf")))
+                if kk[0] and kk not in seen:
+                    seen.add(kk); oabs.append({"number": o["number"], "uf": o.get("uf")})
+        name = next((f["name"] for f in fs if f["source"] == "japi" and f.get("name")), None) or next((f["name"] for f in fs if f.get("name")), None)
+        cases = cases_of_lawyer(fs)
+        lawyers[k] = dict(key=k, name=name, oabs=oabs, cases=cases, primary=primary_oab(oabs))
+    # volume na Enter só para quem tem caso nos últimos 90 dias e OAB com UF (como o loader do task-manager)
+    d90 = date.fromordinal(today.toordinal() - 90).isoformat()
+    pairs = sorted({(oab_key(l["primary"]["number"]), _uf(l["primary"].get("uf"))) for l in lawyers.values()
+                    if l["primary"] and _uf(l["primary"].get("uf")) and oab_key(l["primary"]["number"])
+                    and any(c["d"] and c["d"] > d90 for c in l["cases"])})
+    vol = volume_fn(pairs) if pairs else {}
+    result, ref = [], {}
+    for k, l in lawyers.items():
+        p = l["primary"]
+        v = vol.get((oab_key(p["number"]), _uf(p.get("uf")))) if p else None
+        ufs = [o.get("uf") for o in l["oabs"] if o.get("uf")]
+        sig = lawyer_signals(l["cases"], case_facts, ufs, today, enter90=v["d90"] if v else None)
+        ativos = sum(1 for c in l["cases"] if is_active_case(status.get(c["cnj"]), (case_facts.get(c["cnj"]) or {}).get("final")))
+        row = dict(lawyer_key=k, nome=l["name"], oabs=l["oabs"], oab_principal=oab_key(p["number"]) if p else None,
+                   uf=_uf(p.get("uf")) if p else None, casos_total=len(l["cases"]), casos_ativos=ativos,
+                   enter_casos_90d=v["d90"] if v else None, enter_clientes=v["clientes"] if v else None, **sig)
+        result.append(row)
+        ref[k] = l
+    return result, ref
+
+
+def main(force=False):
+    app = common.app_conn()
+    run_id = common.start(app, "ofensores")
+    try:
+        today = date.today()
+        realm = {"realm": config.JAPI_NIO_REALM_ID}
+        with sources.connect() as src, src.cursor() as cur:
+            cur.execute("select max(data_input) from ai_deployment.base_elaw_nio")
+            version = f"{cur.fetchone()[0]}|{today.isoformat()}"
+            if not force and common.last_version(app, "ofensores") == version:
+                common.skip(app, run_id, version); print("ofensores: sem carga nova"); return
+            elaw = _rows(cur, "ofensores-casos.sql")
+            japi = _rows(cur, "ofensores-japi.sql", realm)
+            japi_casos = _rows(cur, "ofensores-japi-casos.sql", realm)
+            if not elaw and not japi:
+                raise RuntimeError("Origem devolveu 0 casos: carga abortada para não apagar o snapshot")
+            result, ref = build(elaw, japi, japi_casos, lambda pairs: fetch_enter_volume(cur, pairs), today)
+        with app.cursor() as c:
+            c.execute("select lawyer_key, aceito_em from ofensores_oficializados")
+            aceitos = {k: (a.isoformat() if a else None) for k, a in c.fetchall()}
+        meta = {r["lawyer_key"]: dict(possible_now=r["possible"], accepted_on=aceitos.get(r["lawyer_key"])) for r in result}
+        for k, a in aceitos.items():
+            meta.setdefault(k, dict(possible_now=False, accepted_on=a))
+        cases = {}
+        for k, l in ref.items():
+            for cs in l["cases"]:
+                cases.setdefault(cs["cnj"], dict(cnj=cs["cnj"], d=cs["d"], keys=[]))["keys"].append(k)
+        serie = monthly_series(list(cases.values()), meta, today)
+        keep = [r for r in result if r["possible"] or r["lawyer_key"] in aceitos]
+        with app.cursor() as c:
+            c.execute("delete from ofensores_advogados")
+            c.executemany("""insert into ofensores_advogados (lawyer_key,nome,oabs,oab_principal,uf,casos_total,casos_ativos,enter_casos_90d,
+                             enter_clientes,kpis,irregularidades,motivos,possivel) values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                          [(r["lawyer_key"], r["nome"], json.dumps(r["oabs"]), r["oab_principal"], r["uf"], r["casos_total"], r["casos_ativos"],
+                            r["enter_casos_90d"], r["enter_clientes"], json.dumps(r["kpis"]), json.dumps(r["irregularidades"]),
+                            json.dumps(r["reasons"]), r["possible"]) for r in keep])
+            c.execute("delete from ofensores_serie_mensal")
+            c.executemany("insert into ofensores_serie_mensal (mes,documentado,possivel,demais,total,advogados_documentados) values (%s,%s,%s,%s,%s,%s)",
+                          [(p["month"], p["documentado"], p["possivel"], p["demais"], p["total"], p["advogados_documentados"]) for p in serie])
+        common.ok(app, run_id, version, len(result), len(keep), 0)
+        print(f"ofensores ok: {len(result)} advogados, {len(keep)} com indício/oficializados")
+    except Exception:
+        common.fail(app, run_id); raise
+
+
+if __name__ == "__main__":
+    main(force="--force" in sys.argv)
