@@ -135,11 +135,13 @@ def main(force=False):
                                   processos_90d=sum(1 for d in dist.values() if d and d > d90),
                                   processos_90d_ant=sum(1 for d in dist.values() if d and d180 < d <= d90))
         with app.cursor() as c:
-            c.execute("select lawyer_key, aceito_em from ofensores_oficializados")
-            aceitos = {k: (a.isoformat() if a else None) for k, a in c.fetchall()}
-        meta = {r["lawyer_key"]: dict(possible_now=r["possible"], accepted_on=aceitos.get(r["lawyer_key"])) for r in result}
+            c.execute("select lawyer_key, coalesce(aceito_em, direto_em), documentado from ofensores_oficializados")
+            rows_of = c.fetchall()
+            aceitos = {k: (a.isoformat() if a else None) for k, a, _ in rows_of}
+            docs = {k for k, _, d in rows_of if d}
+        meta = {r["lawyer_key"]: dict(possible_now=r["possible"], accepted_on=aceitos.get(r["lawyer_key"]), documented=r["lawyer_key"] in docs) for r in result}
         for k, a in aceitos.items():
-            meta.setdefault(k, dict(possible_now=False, accepted_on=a))
+            meta.setdefault(k, dict(possible_now=False, accepted_on=a, documented=k in docs))
         cases = {}
         for k, l in ref.items():
             for cs in l["cases"]:

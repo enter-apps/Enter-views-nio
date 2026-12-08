@@ -67,6 +67,14 @@ def test_serie_mensal_conta_caso_uma_vez():
     assert len(s) == 12 and (nov["documentado"], nov["possivel"], nov["demais"], nov["total"]) == (1, 1, 1, 3) and nov["advogados_documentados"] == 1
 
 
+def test_serie_mensal_documentado_sem_data():
+    """Sem datas na carga, o documentado não é posicionado no tempo: entra como possível e a linha de documentados fica zerada."""
+    cases = [dict(cnj="1", d="2026-11-05", keys=["a"]), dict(cnj="2", d="2026-11-06", keys=["c"])]
+    lw = {"a": dict(possible_now=False, accepted_on=None, documented=True), "c": dict(possible_now=False, accepted_on=None, documented=False)}
+    nov = next(p for p in monthly_series(cases, lw, T) if p["month"] == "2026-11")
+    assert (nov["documentado"], nov["possivel"], nov["demais"]) == (0, 1, 1) and nov["advogados_documentados"] == 0
+
+
 def test_build_ponta_a_ponta_sem_volume():
     elaw = [dict(cnj=f"c{i}", oab_advogado_adverso="76.557", advogado_adverso="Fulano de Tal", data_distribuicao=f"2026-11-{1 + i % 25:02d}",
                  estado="PA", comarca="X", status="Ativo" if i % 2 else "Encerrado") for i in range(20)]

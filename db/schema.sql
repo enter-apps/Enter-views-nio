@@ -224,6 +224,7 @@ CREATE TABLE IF NOT EXISTS ofensores_oficializados (
   lawyer_key text PRIMARY KEY, nome text NOT NULL, oabs jsonb NOT NULL DEFAULT '[]',
   indicado_em date, enviado_em date, aceito_em date, aceito_cnj text, direto_em date, retirado_em date, observacao text,
   criado_em timestamptz NOT NULL DEFAULT now());
+ALTER TABLE ofensores_oficializados ADD COLUMN IF NOT EXISTS documentado boolean NOT NULL DEFAULT false;
 CREATE TABLE IF NOT EXISTS ofensores_dossies (
   id serial PRIMARY KEY, lawyer_key text NOT NULL, versao int NOT NULL DEFAULT 1, nota text, teses jsonb,
   arquivo_nome text NOT NULL, arquivo_tamanho int, arquivo bytea NOT NULL,

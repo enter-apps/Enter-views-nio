@@ -37,7 +37,7 @@
 <section style="background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(25,43,28,.06),0 12px 32px rgba(25,43,28,.08);border:1px solid rgba(25,43,28,.07);padding:28px 32px;position:relative">
  <div class="vtag">Processos por mês de distribuição</div>
  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px"><h2>Quanto entra por mês e quanto vem de ofensores</h2></div>
- <p class="sub">Cada barra é o mês de distribuição do processo (data de distribuição no e-law, não a de cadastro) contra a Nio, nos últimos 12 meses, separados pelo tipo do advogado. A linha mostra quantos advogados já estão documentados.<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Fonte: base_elaw_nio (data de distribuição e advogado da parte autora). O caso conta uma vez, na categoria mais forte entre os advogados dele. A classificação de hoje vale para os meses passados.</span></span></p>
+ <p class="sub">Cada barra é o mês de distribuição do processo (data de distribuição no e-law, não a de cadastro) contra a Nio, nos últimos 12 meses, separados pelo tipo do advogado.<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Fonte: base_elaw_nio (data de distribuição e advogado da parte autora). O caso conta uma vez, na categoria mais forte entre os advogados dele. A classificação de hoje vale para os meses passados.</span></span></p>
   <div style="position:relative;height:300px;margin:28px 52px 0 48px">
   <template data-for="mgrid" data-as="g">
    <div style="{{g.style}}"></div>
@@ -167,10 +167,11 @@
 <!-- Repositório de dossiês -->
 <section class="card" style="margin-top:16px">
  <div class="vtag">Repositório de dossiês</div>
- <h2 style="margin-top:10px">Dossiês dos advogados oficializados</h2>
- <p class="sub">Cada versão enviada para a Nio, com a nota de quem anexou. O arquivo abre em outra aba.</p>
- <div class="thd" style="display:grid;grid-template-columns:2.2fr 1fr .6fr 1fr 2fr 1fr;gap:10px"><div>Advogado</div><div>OAB</div><div>Versão</div><div>Anexado em</div><div>Nota</div><div style="text-align:right">Arquivo</div></div>
- <template data-for="dos" data-as="d"><div class="trow" style="grid-template-columns:2.2fr 1fr .6fr 1fr 2fr 1fr"><div style="font-weight:800">{{d.nome}}</div><div style="font-size:12.5px;color:rgba(25,43,28,.7)">{{d.oab}}</div><div style="font-weight:800">{{d.v}}</div><div>{{d.em}}</div><div style="font-size:12.5px;color:rgba(25,43,28,.75)">{{d.nota}}</div><div style="text-align:right"><a href="{{d.href}}" target="_blank" rel="noopener" style="font-weight:800;color:#1A7200">Baixar</a><div style="font-size:11px;color:rgba(25,43,28,.55)">{{d.tam}}</div></div></div></template>
+ <h2 style="margin-top:10px">Dossiês dos advogados documentados</h2>
+ <p class="sub">Cada versão enviada para a Nio, com a nota de quem anexou. Use Visualizar para ler o PDF aqui mesmo.</p>
+ <div class="thd" style="display:grid;grid-template-columns:2.2fr 1fr .6fr 2.4fr 1.5fr;gap:10px"><div>Advogado</div><div>OAB</div><div>Versão</div><div>Nota</div><div style="text-align:right">Arquivo</div></div>
+ <template data-for="dos" data-as="d"><div class="trow" style="grid-template-columns:2.2fr 1fr .6fr 2.4fr 1.5fr"><div style="font-weight:800">{{d.nome}}</div><div style="font-size:12.5px;color:rgba(25,43,28,.7)">{{d.oab}}</div><div style="font-weight:800">{{d.v}}</div><div style="font-size:12.5px;color:rgba(25,43,28,.75)">{{d.nota}}</div><div style="text-align:right"><button onClick="{{d.ver}}" style="{{d.verStyle}}">{{d.verLabel}}</button> <a href="{{d.href}}" target="_blank" rel="noopener" style="font-weight:800;color:#1A7200;font-size:12.5px;margin-left:8px">Baixar</a><div style="font-size:11px;color:rgba(25,43,28,.55);margin-top:3px">{{d.tam}}</div></div></div></template>
+ <template data-if="pdfOn"><div style="margin-top:16px;border:1px solid #D6E3D8;border-radius:16px;overflow:hidden;background:#fff"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#192B1C;color:#F8F7F0"><div style="font-weight:800;font-size:13.5px">{{pdfTitle}}</div><div style="display:flex;gap:14px;align-items:center"><a href="{{pdfDown}}" target="_blank" rel="noopener" style="color:#C3FF05;font-weight:800;font-size:12.5px">Baixar</a><button onClick="{{fechaPdf}}" style="background:transparent;border:1px solid rgba(214,227,216,.4);color:#D6E3D8;border-radius:999px;padding:4px 12px;font:700 12px 'Plus Jakarta Sans',Arial,sans-serif;cursor:pointer">Fechar</button></div></div><iframe title="Dossiê em PDF" src="{{pdfSrc}}" style="display:block;width:100%;height:80vh;border:0;background:#F8F7F0"></iframe></div></template>
  <template data-if="dosVazio"><div style="padding:14px 6px;font-size:13.5px;color:rgba(25,43,28,.65)">Nenhum dossiê anexado ainda.</div></template>
 </section>
 

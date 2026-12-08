@@ -215,7 +215,7 @@ def monthly_series(cases, lawyers, today: date, months=12):
         ls = [lawyers[k] for k in c["keys"] if k in lawyers]
         if any(l["accepted_on"] and l["accepted_on"] <= end for l in ls):
             p["documentado"] += 1
-        elif any(l["possible_now"] or l["accepted_on"] for l in ls):
+        elif any(l["possible_now"] or l["accepted_on"] or l.get("documented") for l in ls):
             p["possivel"] += 1
         else:
             p["demais"] += 1

@@ -1,5 +1,5 @@
 """Carga manual dos oficializados e dos dossiês (cópia do task-manager, por enquanto).
-  python -m etl.ofensores_carga oficializados lista.csv   colunas: nome,oab,uf,indicado_em,enviado_em,aceito_em,aceito_cnj,direto_em,retirado_em,observacao
+  python -m etl.ofensores_carga oficializados lista.csv   colunas: nome,oab,uf,documentado(sim/não, padrão sim),indicado_em,enviado_em,aceito_em,aceito_cnj,direto_em,retirado_em,observacao
   python -m etl.ofensores_carga dossie <oab>-<UF> arquivo.pdf [--versao N] [--nota "..."] [--por email]
 A chave do advogado segue o task-manager (oab:<número sem zeros>-<UF>)."""
 import csv, os, sys, json
@@ -21,13 +21,14 @@ def oficializados(path):
             if not num:
                 raise SystemExit(f"OAB inválida: {r}")
             key = f"oab:{num}-{uf}" if uf else f"oab:{num}"
-            c.execute("""insert into ofensores_oficializados (lawyer_key,nome,oabs,indicado_em,enviado_em,aceito_em,aceito_cnj,direto_em,retirado_em,observacao)
-                         values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) on conflict (lawyer_key) do update set nome=excluded.nome, oabs=excluded.oabs,
+            c.execute("""insert into ofensores_oficializados (lawyer_key,nome,oabs,indicado_em,enviado_em,aceito_em,aceito_cnj,direto_em,retirado_em,observacao,documentado)
+                         values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) on conflict (lawyer_key) do update set nome=excluded.nome, oabs=excluded.oabs,
                          indicado_em=excluded.indicado_em, enviado_em=excluded.enviado_em, aceito_em=excluded.aceito_em, aceito_cnj=excluded.aceito_cnj,
-                         direto_em=excluded.direto_em, retirado_em=excluded.retirado_em, observacao=excluded.observacao""",
+                         direto_em=excluded.direto_em, retirado_em=excluded.retirado_em, observacao=excluded.observacao, documentado=excluded.documentado""",
                       (key, r["nome"].strip(), json.dumps([{"number": r["oab"].strip(), "uf": uf or None}]), _d(r.get("indicado_em")),
                        _d(r.get("enviado_em")), _d(r.get("aceito_em")), _d(r.get("aceito_cnj")), _d(r.get("direto_em")),
-                       _d(r.get("retirado_em")), _d(r.get("observacao"))))
+                       _d(r.get("retirado_em")), _d(r.get("observacao")),
+                       (r.get("documentado") or "sim").strip().lower() not in ("não", "nao", "n", "0", "false")))
             n += 1
     app.commit()
     print(f"{n} oficializados gravados")
