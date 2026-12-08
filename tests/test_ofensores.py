@@ -75,3 +75,30 @@ def test_build_ponta_a_ponta_sem_volume():
     jc = [dict(cnj=f"c{i}", valor_causa="10000", autores='["a"]', resultado_final=None) for i in range(20)]
     rows, _ = build(elaw, japi, jc, lambda p: {}, T)
     assert len(rows) == 1 and rows[0]["lawyer_key"] == "oab:76557-PA" and rows[0]["casos_total"] == 20 and rows[0]["casos_ativos"] == 10 and rows[0]["possible"]
+
+
+def test_dismissal_trend_so_realizado():
+    from datetime import date
+    from etl.ofensores_rules import dismissal_trend
+    hoje = date(2026, 12, 8)
+    fs = [dict(outcome="improcedente", decided_on="2026-12-01"), dict(outcome="extincao_sem_resolucao", decided_on="2026-11-20"),
+          dict(outcome="improcedente", decided_on="2026-12-20"),  # futuro: não entra
+          dict(outcome=None, decided_on="2026-12-02"),            # sem sentença: não entra
+          dict(outcome="improcedente", decided_on=None)]          # sem data: não entra
+    t = dismissal_trend(fs, hoje)
+    assert len(t) == 52 and t[-1]["on"] == "2026-12-08"
+    assert t[-1]["decided"] == 2 and t[-1]["dismissed"] == 1 and t[-1]["extinguished"] == 1
+    assert t[-1]["dismissed_pct"] == 50.0
+    assert t[0]["decided"] == 0 and t[0]["dismissed_pct"] is None  # sem base: sem percentual, nada estimado
+
+
+def test_concentracao_top_ativos_e_acumulado():
+    from etl.ofensores_rules import concentration
+    L = {"a": dict(name="A", oabs=[], cases=[dict(cnj="1"), dict(cnj="2"), dict(cnj="9")]),
+         "b": dict(name="B", oabs=[], cases=[dict(cnj="2"), dict(cnj="3")])}
+    out = {"9": "improcedente", "3": "extincao_sem_resolucao"}
+    c = concentration(L, {"1", "2", "3", "4"}, lambda x: out.get(x))
+    assert [r["lawyer_key"] for r in c["rows"]] == ["a", "b"]
+    a, b = c["rows"]
+    assert (a["ativos"], a["encerrados"]) == (2, 1) and a["improcedentes"] == 1 and a["improcedentes_pct"] == 100.0
+    assert b["casos_acum"] == 3 and c["ativos_nio"] == 4 and c["pct"] == 75.0  # coautoria (caso 2) conta uma vez

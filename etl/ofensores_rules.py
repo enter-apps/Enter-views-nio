@@ -225,3 +225,53 @@ def monthly_series(cases, lawyers, today: date, months=12):
         end = last(p["month"])
         p["advogados_documentados"] = sum(1 for a in acc if a <= end)
     return [pts[m] for m in ms]
+
+
+# ── Desfechos em 1ª instância (cópia de dismissalTrend e da concentração do task-manager) ──
+DISMISSAL = ("improcedente", "extincao_sem_resolucao")
+
+
+def _add_days(iso, n):
+    return (date.fromisoformat(iso) + timedelta(days=n)).isoformat()
+
+
+def dismissal_trend(facts, today, points=52, window=90):
+    """facts: [{outcome, decided_on}] (só 1ª instância). Um ponto por semana, 52 semanas; cada um olha os 90 dias anteriores.
+    Base = casos com sentença e data de decisão (nunca os ativos); decisão futura ou sem data não entra."""
+    t = today.isoformat() if hasattr(today, "isoformat") else today
+    decided = [f for f in facts if f.get("decided_on") and f.get("outcome") and f["decided_on"] <= t]
+    out = []
+    for i in range(points):
+        on = _add_days(t, -7 * (points - 1 - i))
+        frm = _add_days(on, -window)
+        win = [f for f in decided if frm < f["decided_on"] <= on]
+        d = sum(1 for f in win if f["outcome"] == "improcedente")
+        e = sum(1 for f in win if f["outcome"] == "extincao_sem_resolucao")
+        n = len(win)
+        out.append(dict(on=on, decided=n, dismissed=d, extinguished=e,
+                        dismissed_pct=round(d / n * 1000) / 10 if n else None,
+                        extinguished_pct=round(e / n * 1000) / 10 if n else None))
+    return out
+
+
+def concentration(lawyers, active_cnjs, outcome_of, limit=10):
+    """lawyers: {chave: {name, oabs, cases:[{cnj}]}}; active_cnjs: set; outcome_of(cnj) -> 1ª instância ou None.
+    Os advogados com mais casos ativos na Nio; % sobre os ativos da Nio e acumulado (coautoria não conta duas vezes)."""
+    pct = lambda n, tot: round(n / tot * 1000) / 10 if tot else 0
+    ranked = []
+    for k, l in lawyers.items():
+        ac = [c["cnj"] for c in l["cases"] if c["cnj"] in active_cnjs]
+        if ac:
+            ranked.append((k, l, ac))
+    ranked.sort(key=lambda x: (-len(x[2]), x[0]))
+    union, rows = set(), []
+    for k, l, ac in ranked[:limit]:
+        union.update(ac)
+        outs = [o for o in (outcome_of(c["cnj"]) for c in l["cases"]) if o]
+        e = sum(1 for o in outs if o == "extincao_sem_resolucao")
+        d = sum(1 for o in outs if o == "improcedente")
+        rows.append(dict(lawyer_key=k, nome=l.get("name"), oabs=l.get("oabs") or [], ativos=len(ac), encerrados=len(l["cases"]) - len(ac),
+                         pct=pct(len(ac), len(active_cnjs)), pct_acum=pct(len(union), len(active_cnjs)), casos_acum=len(union),
+                         com_sentenca=len(outs), extintos=e, improcedentes=d,
+                         extintos_pct=pct(e, len(outs)) if outs else None, improcedentes_pct=pct(d, len(outs)) if outs else None))
+    return dict(rows=rows, ativos_ofensores=len(union), ativos_nio=len(active_cnjs), pct=pct(len(union), len(active_cnjs)) if active_cnjs else None)

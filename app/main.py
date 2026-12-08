@@ -255,9 +255,9 @@ def _estagio(o, tem_dossie, possivel):
 
 def _montar_ofensores(cur):
     cur.execute("""select lawyer_key, nome, oabs, oab_principal, uf, casos_total, casos_ativos, enter_casos_90d, enter_clientes,
-                   kpis, irregularidades, motivos, possivel from ofensores_advogados""")
+                   kpis, irregularidades, motivos, possivel, tendencia from ofensores_advogados""")
     cand = {r[0]: dict(lawyer_key=r[0], nome=r[1], oabs=r[2], oab=r[3], uf=r[4], casos_total=r[5], casos_ativos=r[6],
-                       enter_casos_90d=r[7], enter_clientes=r[8], kpis=r[9], irregularidades=r[10], motivos=r[11], possivel=r[12])
+                       enter_casos_90d=r[7], enter_clientes=r[8], kpis=r[9], irregularidades=r[10], motivos=r[11], possivel=r[12], tendencia=r[13])
             for r in cur.fetchall()}
     cur.execute("""select lawyer_key, nome, oabs, indicado_em, enviado_em, aceito_em, aceito_cnj, direto_em, retirado_em, observacao
                    from ofensores_oficializados""")
@@ -281,7 +281,15 @@ def _montar_ofensores(cur):
     contagem = {}
     for a in advs:
         contagem[a["estagio"]] = contagem.get(a["estagio"], 0) + 1
+    cur.execute("select dados, tendencia_nio from ofensores_concentracao where id=1")
+    cr = cur.fetchone()
+    conc = (cr[0] if cr else None) or None
+    if conc:
+        est = {a["lawyer_key"]: a["estagio"] for a in advs}
+        for row in conc.get("rows", []):
+            row["documentado"] = est.get(row["lawyer_key"]) in ("aguardando_nio", "documentado")
     return {"advogados": advs, "serie": serie, "dossies": dossies, "contagem": contagem,
+            "concentracao": conc, "tendencia_nio": cr[1] if cr else None,
             "ativos_com_ofensor": sum(a.get("casos_ativos") or 0 for a in advs if a["estagio"] == "documentado")}
 
 

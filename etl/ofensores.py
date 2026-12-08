@@ -6,7 +6,7 @@ import json, os, sys
 from datetime import date
 from . import config, common, sources
 from .ofensores_rules import (oab_key, lawyer_key_of, primary_oab, group_case_lawyers, cases_of_lawyer, lawyer_signals,
-                              is_active_case, monthly_series, _uf)
+                              is_active_case, monthly_series, dismissal_trend, concentration, _uf)
 
 SQL_DIR = os.path.join(os.path.dirname(__file__), "sql")
 
@@ -83,6 +83,21 @@ def build(elaw, japi, japi_casos, volume_fn, today):
     return result, ref
 
 
+def build_extras(ref, elaw, japi_casos, today):
+    """Desfecho em 1ª instância (JAPI): concentração do volume (10 maiores em casos ativos) e média móvel de improcedência/extinção
+    (Nio inteira e por advogado). Só o realizado: sem desfecho ou sem data de decisão, o caso não entra."""
+    status = {r["cnj"]: r["status"] for r in elaw}
+    out = {r["cnj"]: ((r.get("resultado_primeira_instancia") or None), r.get("data_decisao"), r.get("resultado_final")) for r in japi_casos}
+    first = lambda cnj: (out.get(cnj) or (None, None, None))[0]
+    all_cnjs = set(status) | set(out)
+    active = {c for c in all_cnjs if is_active_case(status.get(c), (out.get(c) or (None, None, None))[2])}
+    conc = concentration(ref, active, first)
+    facts = lambda cnjs: [dict(outcome=first(c), decided_on=(out.get(c) or (None, None, None))[1]) for c in cnjs]
+    nio = dismissal_trend(facts(all_cnjs), today)
+    per = {k: dismissal_trend(facts([c["cnj"] for c in l["cases"]]), today) for k, l in ref.items()}
+    return conc, nio, per
+
+
 def main(force=False):
     app = common.app_conn()
     run_id = common.start(app, "ofensores")
@@ -100,6 +115,7 @@ def main(force=False):
             if not elaw and not japi:
                 raise RuntimeError("Origem devolveu 0 casos: carga abortada para não apagar o snapshot")
             result, ref = build(elaw, japi, japi_casos, lambda pairs: fetch_enter_volume(cur, pairs), today)
+            conc, nio_tend, tend_adv = build_extras(ref, elaw, japi_casos, today)
         with app.cursor() as c:
             c.execute("select lawyer_key, aceito_em from ofensores_oficializados")
             aceitos = {k: (a.isoformat() if a else None) for k, a in c.fetchall()}
@@ -115,10 +131,12 @@ def main(force=False):
         with app.cursor() as c:
             c.execute("delete from ofensores_advogados")
             c.executemany("""insert into ofensores_advogados (lawyer_key,nome,oabs,oab_principal,uf,casos_total,casos_ativos,enter_casos_90d,
-                             enter_clientes,kpis,irregularidades,motivos,possivel) values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                             enter_clientes,kpis,irregularidades,motivos,possivel,tendencia) values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                           [(r["lawyer_key"], r["nome"], json.dumps(r["oabs"]), r["oab_principal"], r["uf"], r["casos_total"], r["casos_ativos"],
                             r["enter_casos_90d"], r["enter_clientes"], json.dumps(r["kpis"]), json.dumps(r["irregularidades"]),
-                            json.dumps(r["reasons"]), r["possible"]) for r in keep])
+                            json.dumps(r["reasons"]), r["possible"], json.dumps(tend_adv.get(r["lawyer_key"]))) for r in keep])
+            c.execute("delete from ofensores_concentracao")
+            c.execute("insert into ofensores_concentracao (id, dados, tendencia_nio) values (1, %s, %s)", (json.dumps(conc), json.dumps(nio_tend)))
             c.execute("delete from ofensores_serie_mensal")
             c.executemany("insert into ofensores_serie_mensal (mes,documentado,possivel,demais,total,advogados_documentados) values (%s,%s,%s,%s,%s,%s)",
                           [(p["month"], p["documentado"], p["possivel"], p["demais"], p["total"], p["advogados_documentados"]) for p in serie])
