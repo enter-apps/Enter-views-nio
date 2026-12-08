@@ -4,6 +4,8 @@ from .dates import parse_ts, dias_uteis
 
 TIPO_TAREFA = {"review_contestacao": "contestacao", "preparar_audiencia": "audiencia"}
 STATUS_TAREFA_ABERTA = ("ready_to_start", "action_required", "processing")
+STATUS_TAREFA_CONCLUIDA = ("completed", "completed_externally")   # só entram com prazo futuro (filtrado na origem)
+STATUS_TAREFA = STATUS_TAREFA_ABERTA + STATUS_TAREFA_CONCLUIDA
 
 
 def so_digitos(cnj):

@@ -6,16 +6,16 @@
 <title>Nio | Visões executivas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/static/app.css?v=11">
+<link rel="stylesheet" href="/static/app.css?v=13">
 </head>
 <body>
 <div id="root"><div style="font:600 14px 'Plus Jakarta Sans',Arial,sans-serif;color:#192B1C;padding:48px">Carregando dados…</div></div>
-<script src="/static/dc-shim.js?v=11"></script>
-<script src="/static/adapt.js?v=11"></script>
-<script src="/static/component.js?v=11"></script>
-<script src="/static/sub_api.js?v=11"></script>
-<script src="/static/sub.js?v=11"></script>
-<script src="/static/aco.js?v=11"></script>
+<script src="/static/dc-shim.js?v=13"></script>
+<script src="/static/adapt.js?v=13"></script>
+<script src="/static/component.js?v=13"></script>
+<script src="/static/sub_api.js?v=13"></script>
+<script src="/static/sub.js?v=13"></script>
+<script src="/static/aco.js?v=13"></script>
 <script>
 (async function () {
   const root = document.getElementById('root');
@@ -38,7 +38,7 @@
         comp = null; root.innerHTML = obra(r); window.scrollTo(0, 0); return;
       }
       if (r === 'entradas') {
-        const [d, tp] = await Promise.all([fetch('/api/entradas', { credentials: 'same-origin' }), fetch('/static/tpl.html?v=11').then(x => x.text())]);
+        const [d, tp] = await Promise.all([fetch('/api/entradas', { credentials: 'same-origin' }), fetch('/static/tpl.html?v=13').then(x => x.text())]);
         if (meu !== seq) return;
         if (d.status === 401) return msg('Sessão expirada. Recarregue a página para entrar de novo.');
         if (d.status === 503) return msg('Os dados ainda estão sendo carregados. Tente novamente em alguns minutos.');
@@ -49,14 +49,14 @@
         t = tp; c = new window.NioComponent({});
       } else {
         if (r === 'subsidios') {
-          const [d, tp] = await Promise.all([fetch('/api/subsidios', { credentials: 'same-origin' }), fetch('/static/sub.html?v=11').then(x => x.text())]);
+          const [d, tp] = await Promise.all([fetch('/api/subsidios', { credentials: 'same-origin' }), fetch('/static/sub.html?v=13').then(x => x.text())]);
           if (meu !== seq) return;
           if (d.status === 401) return msg('Sessão expirada. Recarregue a página para entrar de novo.');
           if (d.status === 503) return msg('Os dados ainda estão sendo carregados. Tente novamente em alguns minutos.');
           if (!d.ok) return msg('Não foi possível carregar os dados (erro ' + d.status + ').');
           window.__SUB__ = await d.json(); t = tp;
         } else {
-          const [d, tp] = await Promise.all([fetch('/api/acordos', { credentials: 'same-origin' }), fetch('/static/aco.html?v=11').then(x => x.text())]);
+          const [d, tp] = await Promise.all([fetch('/api/acordos', { credentials: 'same-origin' }), fetch('/static/aco.html?v=13').then(x => x.text())]);
           if (meu !== seq) return;
           if (d.status === 401) return msg('Sessão expirada. Recarregue a página para entrar de novo.');
           if (d.status === 503) return msg('Os dados ainda estão sendo carregados. Tente novamente em alguns minutos.');

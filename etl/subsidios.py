@@ -4,7 +4,7 @@ import sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from . import config, common, sources
-from .subsidios_rules import linha_subsidio, resumo_caso, so_digitos, TIPO_TAREFA, STATUS_TAREFA_ABERTA
+from .subsidios_rules import linha_subsidio, resumo_caso, so_digitos, TIPO_TAREFA, STATUS_TAREFA
 
 SUBS_COLS = ["id_subsidio","id_processo","cnj","tipo","status","disponibilizado","cadastro_em","nova_solicitacao_em",
              "disponibilizado_em","encerrado_em","operador","celula","causa_real","objeto","subobjeto","status_norm","conclusao","escritorio","row_hash"]
@@ -35,7 +35,7 @@ def build(base, subs_raw, tarefas_raw):
     id_de = {so_digitos(c): p for p, c in base}
     tarefas_rows = []
     for tid, cnj, slug, status, deadline in tarefas_raw:
-        if slug not in TIPO_TAREFA or status not in STATUS_TAREFA_ABERTA or deadline is None:
+        if slug not in TIPO_TAREFA or status not in STATUS_TAREFA or deadline is None:
             continue
         dig = so_digitos(cnj)
         if dig not in id_de:      # só processos da carteira (3 células)

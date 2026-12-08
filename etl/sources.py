@@ -64,15 +64,20 @@ def fetch_subsidios(cur, ids):
 
 
 def fetch_enderecos(cur, cnjs):
-    """Último endereco_completo por CNJ, em dois lotes por domínio (documents_service e black_pearl),
-    unidos em Python: evita join entre servidores FDW (o join único passou de 230s; este leva ~35s)."""
+    """Melhor endereco_completo por CNJ: entre as extrações do comprovante de residência do caso, a mais recente
+    QUE TEM CEP (um caso costuma ter vários comprovantes e a última extração pode vir vazia); se nenhuma tem CEP,
+    a mais recente com texto; se só há vazias, "". Dois lotes por domínio unidos em Python (evita join entre FDW)."""
     cur.execute("""
-        select distinct on (d.document_group_id) d.document_group_id::text, de.extraction_content->>'endereco_completo'
+        select distinct on (d.document_group_id) d.document_group_id::text,
+               coalesce(case when jsonb_typeof(de.extraction_content->'endereco_completo') = 'object' then de.extraction_content->'endereco_completo'->>'value' else de.extraction_content->>'endereco_completo' end, '')
         from documents_service.document_extraction de
         join documents_service.document_extraction_schema s on s.id = de.schema_id and s.slug = 'endereco_nio' and s.realm_id = %s
         join documents_service.documents d on d.id = de.document_id and d.deleted_at is null
         where de.deleted_at is null
-        order by d.document_group_id, de.created_at desc
+        order by d.document_group_id,
+                 (coalesce(case when jsonb_typeof(de.extraction_content->'endereco_completo') = 'object' then de.extraction_content->'endereco_completo'->>'value' else de.extraction_content->>'endereco_completo' end, '') ~ '\\d{5}-?\\d{3}') desc,
+                 (coalesce(case when jsonb_typeof(de.extraction_content->'endereco_completo') = 'object' then de.extraction_content->'endereco_completo'->>'value' else de.extraction_content->>'endereco_completo' end, '') <> '') desc,
+                 de.created_at desc, de.id
     """, (config.NIO_REALM_ID,))
     por_grupo = dict(cur.fetchall())
     cur.execute("""select uid::text, unique_identifier_value from black_pearl.document_group
@@ -81,7 +86,6 @@ def fetch_enderecos(cur, cnjs):
     for uid, cnj in cur.fetchall():
         if uid in por_grupo:           # documento existe (texto pode estar vazio)
             out[cnj] = por_grupo[uid] or ""
-
     return out
 
 
@@ -184,9 +188,10 @@ def subsidios_version(cur):
     """Versão = data_input mais recente de nio_subsidios + contagem de tarefas abertas atualizadas (tarefas mudam fora da carga)."""
     cur.execute("select max(data_input) from ai_deployment.nio_subsidios")
     di = cur.fetchone()[0]
-    cur.execute("""select max(t.updated_at) from task_manager.tasks t where t.customer_id=%s and t.deleted_at is null""",
-                (config.NIO_CUSTOMER_ID,))
-    return f"{di}|{cur.fetchone()[0]}|{config.CODE_VERSION}"
+    cur.execute("""select max(t.updated_at), (now() at time zone 'America/Sao_Paulo')::date
+                   from task_manager.tasks t where t.customer_id=%s and t.deleted_at is null""", (config.NIO_CUSTOMER_ID,))
+    upd, dia = cur.fetchone()   # o dia entra na versão: a janela das tarefas concluídas (prazo futuro) anda com a data
+    return f"{di}|{upd}|{dia}|{config.CODE_VERSION}"
 
 
 def fetch_base_ids(cur):
@@ -205,12 +210,17 @@ def fetch_subsidios_full(cur, ids):
 
 
 def fetch_tarefas_abertas(cur):
-    """Uma consulta só no domínio task_manager (sem join com outros domínios); casamos com a carteira em Python."""
+    """Uma consulta só no domínio task_manager (sem join com outros domínios); casamos com a carteira em Python.
+    Entram: todas as abertas (qualquer prazo) e as concluídas (concluída / concluída externamente) com prazo de hoje em diante,
+    porque um subsídio novo pode fazer a contestação ou a audiência ser refeita."""
     cur.execute("""select t.id::text, t.reference_id, tt.slug, t.status, t.deadline
                    from task_manager.tasks t join task_manager.task_types tt on tt.id = t.task_type_id
-                   where t.customer_id=%s and t.deleted_at is null and tt.slug = any(%s) and t.status = any(%s)""",
+                   where t.customer_id=%s and t.deleted_at is null and tt.slug = any(%s) and t.deadline is not null
+                     and (t.status = any(%s)
+                          or (t.status = any(%s)
+                              and (t.deadline at time zone 'America/Sao_Paulo')::date >= (now() at time zone 'America/Sao_Paulo')::date))""",
                 (config.NIO_CUSTOMER_ID, ["review_contestacao", "preparar_audiencia"],
-                 ["ready_to_start", "action_required", "processing"]))
+                 ["ready_to_start", "action_required", "processing"], ["completed", "completed_externally"]))
     return cur.fetchall()
 
 

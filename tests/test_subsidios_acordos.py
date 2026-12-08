@@ -44,10 +44,12 @@ def test_build_tarefas_so_carteira_e_data_local():
     tarefas = [("t1", "0001234-56.2026.8.16.0001", "review_contestacao", "ready_to_start", deadline),
                ("t2", "9999999-99.2026.8.16.0001", "review_contestacao", "ready_to_start", deadline),   # fora da carteira
                ("t3", "0001234-56.2026.8.16.0001", "outro", "ready_to_start", deadline),                # tipo ignorado
-               ("t4", "0001234-56.2026.8.16.0001", "preparar_audiencia", "completed", deadline)]        # status fechado
+               ("t4", "0001234-56.2026.8.16.0001", "preparar_audiencia", "completed", deadline),          # concluída com prazo futuro entra
+               ("t5", "0001234-56.2026.8.16.0001", "preparar_audiencia", "cancelled", deadline)]         # status fora da lista
     subs, casos, tars = subsidios.build(base, [], tarefas)
     assert len(casos) == 1 and casos[0]["categoria"] == "sem_registro"
-    assert [(t["task_id"], t["tipo"], t["prazo"]) for t in tars] == [("t1", "contestacao", date(2026, 12, 9))]
+    assert [(t["task_id"], t["tipo"], t["prazo"]) for t in tars] == [("t1", "contestacao", date(2026, 12, 9)),
+                                                                          ("t4", "audiencia", date(2026, 12, 9))]
 
 
 def test_hash_estavel():
