@@ -37,7 +37,7 @@ window.NioAdapt = function (D, M) {
     const reg = (cs !== 'ok' || mun == null) ? 'Não encontrado' : bx ? 'Baixada Fluminense' : cuf === 'RJ' ? rjReg(M.names[mun]) : cuf;
     const r = { d, uf, v, band, fg: fgOf(ms(C.data_fato_gerador[i])), causa: C.causa_real[i] || 'SUBSÍDIOS PENDENTE', sub, mask: (C.tem_alegacao && C.tem_alegacao[i]) ? (C.alegacao_mask[i] || 0) : (SM[norm(sub).toUpperCase()] || 0), sob: (C.sob_mask && C.sob_mask[i]) || 0, ta: !!(C.tem_alegacao && C.tem_alegacao[i]),
       cuf, cs, mun: mun == null ? undefined : mun, cmi, g, enc: C.status[i] === 'Encerrado', reg, cel: C.celula[i], st: STL[C.status[i]] || C.status[i],
-      cnj: C.cnj ? C.cnj[i] : null, dc: d, dd: ms(C.data_distribuicao[i]), el: C.elegivel[i], adv: C.adverso_escritorio[i] || 'Não identificado', ex: !!(C.tem_extracao && C.tem_extracao[i]), ped: (C.ped_mask && C.ped_mask[i]) || 0, ass: (C.ass_mask && C.ass_mask[i]) || 0, cnj: C.cnj[i] };
+      cnj: C.cnj ? C.cnj[i] : null, cmr: (C.comarca[i] || '').trim(), jr: (C.juiz[i] || '').trim(), dc: d, dd: ms(C.data_distribuicao[i]), el: C.elegivel[i], adv: C.adverso_escritorio[i] || 'Não identificado', ex: !!(C.tem_extracao && C.tem_extracao[i]), ped: (C.ped_mask && C.ped_mask[i]) || 0, ass: (C.ass_mask && C.ass_mask[i]) || 0, cnj: C.cnj[i] };
     if (cmi != null) { r.cmn = nm(cmi); const j = C.juiz[i];
       if (j) { const key = cmi + '|' + j; let k = jk.get(key); if (k == null) { k = jc.get(cmi) || 0; jc.set(cmi, k + 1); jk.set(key, k); }
         r.jid = cmi * 16 + Math.min(15, k); r.jn = j + ' · ' + r.cmn; } }

@@ -485,7 +485,7 @@ class Component extends DCLogic {
       const data=all.map(r=>{ const i=R.indexOf(r); const cnj=(r.cnj||String(1000000+(i*7919)%9000000)+'-'+String(10+(i*13)%90)+'.2026.8.19.'+String(1+(i*37)%999).padStart(4,'0'));
         const mg=r.mask>0?MAC.filter(m=>r.mask&m[0]).map(m=>m[1]).join('; '):(r.mask===-1?'Sem documento extraído':'');
         const pd=r.ex?PD.L.filter(p=>(r.ped>>p.i)&1).map(p=>p.l).join('; '):'', as=r.ex?PD.ASS.filter((a,k)=>(r.ass>>k)&1).join('; '):'';
-        return [cnj,D(r.dc),D(r.dd),r.st,r.cel,r.uf,r.cmn||'',r.jn?r.jn.split(' · ')[0]:'',r.v>0?{v:r.v,s:5}:'',r.sub,r.causa,GL[r.g]||'Não',mg,r.fg,r.ex?'Sim':'Não',pd,as,r.cuf||'',r.reg||'',CSL[r.cs]||'',BANDS[r.band]||'',r.el?'Sim':'Não']; });
+        return [cnj,D(r.dc),D(r.dd),r.st,r.cel,r.uf,r.cmn||r.cmr||'',r.jn?r.jn.split(' · ')[0]:(r.jr||''),r.v>0?{v:r.v,s:5}:'',r.sub,r.causa,GL[r.g]||'Não',mg,r.fg,r.ex?'Sim':'Não',pd,as,r.cuf||'',r.reg||'',CSL[r.cs]||'',BANDS[r.band]||'',r.el?'Sim':'Não']; });
       const dict=[[{v:'Coluna',s:3},{v:'Origem',s:3},{v:'Fonte / campo',s:3}]].concat(cols.map(c=>[c[0],c[1],c[2]])).concat([['','',''],[{v:'Observações',s:3},'',''],['Origem "eLaw": valor lido da base_elaw, sem tratamento da Enter.','',''],['Origem "Enter (IA)": informação extraída ou classificada pela Enter a partir dos autos e dos subsídios.','',''],['Origem "Enter (cálculo)": derivada pela Enter a partir de colunas da base eLaw.','',''],['O export respeita todos os filtros aplicados na aba no momento do clique, incluindo "Somente elegíveis para análise".','','']]);
       const blob=this.xlsx([{name:'Entradas por CNJ',rows:[hdr1,hdr2].concat(data),widths:cols.map(c=>c[3]),freeze:2,filter:2},{name:'Origem dos campos',rows:dict,widths:[34,18,70]}]);
       const fn='Nio Entradas por CNJ '+new Date().toISOString().slice(0,10)+'.xlsx';
@@ -527,7 +527,7 @@ class Component extends DCLogic {
         const icoOn='display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border-radius:50%;background:#D6E3D8;color:#1A7200;font-weight:800;font-size:13px;text-decoration:none', icoOff='display:none';
         o.trCol=riskV.length>0;
         o.tblRows=vis.map(r=>{ const i=R.indexOf(r), cnj=(r.cnj||String(1000000+(i*7919)%9000000)+'-'+String(10+(i*13)%90)+'.2026.8.19.'+String(1+(i*37)%999).padStart(4,'0')), x=(r.g&&r.cnj&&tm)?tm.get(r.cnj):null, tx=x&&x.trecho?x.trecho:'';
-          return {cnj,dc:fmtD(r.dc),uf:r.uf||'—',cmn:r.cmn||'—',st:r.st,v:r.v>0?brlS(r.v):'—',rk:GLt[r.g]||'—',
+          return {cnj,dc:fmtD(r.dc),uf:r.uf||'—',cmn:r.cmn||r.cmr||'—',st:r.st,v:r.v>0?brlS(r.v):'—',rk:GLt[r.g]||'—',
             tr:!r.g?'':(!tm?'':(tx?(tx.length>160?tx.slice(0,159)+'…':tx):'')), tt:tx, trSt:(r.g&&tx)?'margin-top:3px;max-width:260px;white-space:normal;font-weight:400;font-size:11px;line-height:1.35;color:rgba(25,43,28,.7);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden':'display:none',
             lkSt:(x&&x.dossie)?icoOn:icoOff, lk:(x&&x.dossie)?('https://www.app.getenter.ai/cases/'+encodeURIComponent(r.cnj)+'?customer=nio&tab=subsidies'):''}; }); o.tblT='Processos da seleção ('+NF(all.length)+')'; o.moreShow=all.length>nT; o.moreLbl='Mostrar mais '+Math.min(50,all.length-nT)+' · '+NF(nT)+' de '+NF(all.length); o.moreFn=()=>this.setState({dwN:nT+50}); }
       const lbl={}; R.forEach(r=>{ if(r.cmi!=null&&r.cmn) lbl[r.cmi]=r.cmn; });
