@@ -162,7 +162,7 @@ def subsidios_version(cur):
     di = cur.fetchone()[0]
     cur.execute("""select max(t.updated_at) from task_manager.tasks t where t.customer_id=%s and t.deleted_at is null""",
                 (config.NIO_CUSTOMER_ID,))
-    return f"{di}|{cur.fetchone()[0]}"
+    return f"{di}|{cur.fetchone()[0]}|{config.CODE_VERSION}"
 
 
 def fetch_base_ids(cur):
@@ -174,7 +174,7 @@ def fetch_base_ids(cur):
 def fetch_subsidios_full(cur, ids):
     cur.execute("""select id_subsidio, id_processo::bigint as id_processo, tipo_subsidio, status_subsidio, subsidio_disponibilizado,
                           data_de_cadastro, data_nova_solicitacao, data_de_disponibilizacao_do_subsidio, data_encerramento,
-                          responsavel_djur, celula, causa_real, objeto, subobjeto
+                          responsavel_djur, celula, causa_real, objeto, subobjeto, conclusao_da_analise, responsavel_escritorio
                    from ai_deployment.nio_subsidios where id_processo = any(%s)""", (list(ids),))
     names = [d.name for d in cur.description]
     return [dict(zip(names, r)) for r in cur.fetchall()]
@@ -205,7 +205,7 @@ def acordos_version(cur):
     """Sequência da última captura do cliente (1 consulta barata). Só processa se mudou."""
     cur.execute("""select max(sequence) from ai_deployment.acordos_exportacao_heads
                    where cliente_customer_id=%s and source_environment='production'""", (config.NIO_CUSTOMER_ID,))
-    return str(cur.fetchone()[0])
+    return f"{cur.fetchone()[0]}|{config.CODE_VERSION}"
 
 
 def _fetch_colecao(cur, colecao, campos):

@@ -10,6 +10,30 @@ def so_digitos(cnj):
     return re.sub(r"\D", "", cnj or "")
 
 
+def status_norm(status):
+    """Mapeamento decidido: Disponibilizar Subsídios=pendente; indisponibilidade (inclui complementar)=indisponivel;
+    Cancelado=cancelado; Disponibilizado – Completo / Complemento Disponibilizado=disponibilizado."""
+    t = (status or "").strip().lower()
+    if t.startswith("cancel"):
+        return "cancelado"
+    if t.startswith("indisponibilidade"):
+        return "indisponivel"
+    if t.startswith("disponibilizar"):
+        return "pendente"
+    if "disponibilizado" in t:
+        return "disponibilizado"
+    return "pendente"
+
+
+def _status_grupo(lst):
+    """Situação do grupo (principal ou complementares): disponibilizado se algum foi; senão indisponível > pendente > cancelado."""
+    st = {s["status_norm"] for s in lst}
+    for k in ("disponibilizado", "indisponivel", "pendente", "cancelado"):
+        if k in st:
+            return k
+    return None
+
+
 def categoria(n_principal, n_compl):
     if n_principal == 0 and n_compl == 0:
         return "sem_registro"
@@ -33,8 +57,16 @@ def resumo_caso(subs):
     pend = sorted([s for s in subs if not s["disponibilizado"]],
                   key=lambda s: _inicio_pendencia(s) or parse_ts("2100-01-01"))
     p0 = min(principais, key=lambda s: s["cadastro_em"] or parse_ts("2100-01-01")) if principais else None
+    ref = max(principais, key=lambda s: s["cadastro_em"] or parse_ts("1900-01-01")) if principais else None
+    nao_canc = [c for c in compls if c["status_norm"] != "cancelado"]
     out = dict(
         categoria=categoria(len(principais), len(compls)),
+        principal_status=_status_grupo(principais),
+        compl_status=_status_grupo(compls),
+        n_compl_validos=len(nao_canc),
+        compl_primeira_em=min((c["cadastro_em"] for c in nao_canc if c["cadastro_em"]), default=None),
+        conclusao=(ref or {}).get("conclusao"), causa_real=(ref or {}).get("causa_real"),
+        escritorio=(ref or {}).get("escritorio"),
         n_principal=len(principais), n_complementar=len(compls),
         pendente=bool(pend),
         pendente_tipo=(pend[0]["tipo"] if pend else None),
@@ -65,4 +97,5 @@ def linha_subsidio(r):
         cadastro_em=parse_ts(r["data_de_cadastro"]), nova_solicitacao_em=parse_ts(r["data_nova_solicitacao"]),
         disponibilizado_em=parse_ts(r["data_de_disponibilizacao_do_subsidio"]), encerrado_em=parse_ts(r["data_encerramento"]),
         operador=r["responsavel_djur"], celula=r["celula"], causa_real=r["causa_real"], objeto=r["objeto"], subobjeto=r["subobjeto"],
+        status_norm=status_norm(r["status_subsidio"]), conclusao=r.get("conclusao_da_analise"), escritorio=r.get("responsavel_escritorio"),
     )

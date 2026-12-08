@@ -8,7 +8,7 @@ from .acordos_rules import caso_row, evento_row, enriquece_caso
 CASOS_COLS = ["acordo_id","cnj","cnj_digitos","escritorio","fase","fase_ordem","rito","uf","assunto","origem","entrada_em",
               "atualizado_em","encerrado_em","desfecho","motivo_recusa","tentativas","proposta_1","proposta_ultima",
               "contra_ultima","valor_final","alcada_efetiva","alcada_aprovada","audiencia_em","arquivado","excluido",
-              "submetido_em","apto_em","row_hash"]
+              "submetido_em","apto_em","tem_proposta","sem_acao_registrada","row_hash"]
 EV_COLS = ["evento_id","acordo_id","ts","evento","de_fase","para_fase","tipo","valor","resultado","desfecho","motivo","tentativa_n"]
 
 
@@ -31,7 +31,7 @@ def main(force=False):
         casos = []
         for raw in casos_raw:
             c = caso_row(raw)
-            c.update(enriquece_caso(por_caso.get(c["acordo_id"], [])))
+            c.update(enriquece_caso(por_caso.get(c["acordo_id"], []), c))
             c["row_hash"] = common.row_hash(c)
             casos.append(c)
         with app.cursor() as c:

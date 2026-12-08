@@ -174,3 +174,22 @@ CREATE TABLE IF NOT EXISTS acordos_eventos_snapshot (
   carga_em    timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS ix_ev_acordo ON acordos_eventos_snapshot (acordo_id, ts);
+
+-- Subsídios: status normalizado, conclusão e escritório (ligação da tela à API)
+ALTER TABLE subsidios_snapshot ADD COLUMN IF NOT EXISTS status_norm text;
+ALTER TABLE subsidios_snapshot ADD COLUMN IF NOT EXISTS conclusao text;
+ALTER TABLE subsidios_snapshot ADD COLUMN IF NOT EXISTS escritorio text;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS principal_status text;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS compl_status text;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS n_compl_validos int;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS compl_primeira_em timestamp;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS conclusao text;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS causa_real text;
+ALTER TABLE subsidios_casos_snapshot ADD COLUMN IF NOT EXISTS escritorio text;
+
+-- Acordos: marcas de apresentação (submetido por ação de negociação, qualquer proposta, encerrado sem ação registrada)
+ALTER TABLE acordos_casos_snapshot ADD COLUMN IF NOT EXISTS tem_proposta boolean;
+ALTER TABLE acordos_casos_snapshot ADD COLUMN IF NOT EXISTS sem_acao_registrada boolean;
+
+-- Valor pago (VALOR PAGO da base_elaw_nio): entra assim que a coluna for carregada na origem
+ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS valor_pago numeric;
