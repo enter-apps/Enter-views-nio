@@ -1,5 +1,6 @@
 """Carga manual dos oficializados e dos dossiês (cópia do task-manager, por enquanto).
   python -m etl.ofensores_carga oficializados lista.csv   colunas: nome,oab,uf,documentado(sim/não, padrão sim),indicado_em,enviado_em,aceito_em,aceito_cnj,direto_em,retirado_em,observacao
+  python -m etl.ofensores_carga lote manifesto.csv pasta_dos_pdfs   (vários de uma vez)
   python -m etl.ofensores_carga dossie <oab>-<UF> arquivo.pdf [--versao N] [--nota "..."] [--por email]
 A chave do advogado segue o task-manager (oab:<número sem zeros>-<UF>)."""
 import csv, os, sys, json
@@ -46,10 +47,20 @@ def dossie(chave, path, versao=None, nota=None, por=None):
         if versao is None:
             c.execute("select coalesce(max(versao),0)+1 from ofensores_dossies where lawyer_key=%s", (key,))
             versao = c.fetchone()[0]
+        c.execute("delete from ofensores_dossies where lawyer_key=%s and versao=%s", (key, versao))  # repetir a carga não duplica
         c.execute("""insert into ofensores_dossies (lawyer_key,versao,nota,arquivo_nome,arquivo_tamanho,arquivo,criado_por)
                      values (%s,%s,%s,%s,%s,%s,%s)""", (key, versao, nota, os.path.basename(path), len(data), data, por))
     app.commit()
     print(f"dossiê v{versao} de {key} gravado ({len(data)} bytes)")
+
+
+def lote(manifesto, pasta):
+    """manifesto.csv: arquivo,oab,uf,versao,nota (os arquivos ficam em <pasta>). Pode ser repetido sem duplicar."""
+    with open(manifesto, encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            uf = (r.get("uf") or "").strip().upper()
+            dossie(f"{r['oab'].strip()}-{uf}" if uf else r["oab"].strip(), os.path.join(pasta, r["arquivo"]),
+                   int(r["versao"]), (r.get("nota") or "").strip() or None)
 
 
 if __name__ == "__main__":
@@ -57,6 +68,8 @@ if __name__ == "__main__":
     opt = lambda f: a[a.index(f) + 1] if f in a else None
     if a[:1] == ["oficializados"]:
         oficializados(a[1])
+    elif a[:1] == ["lote"]:
+        lote(a[1], a[2])
     elif a[:1] == ["dossie"]:
         dossie(a[1], a[2], int(opt("--versao")) if opt("--versao") else None, opt("--nota"), opt("--por"))
     else:

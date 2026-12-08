@@ -84,7 +84,7 @@ window.NioOfe = class extends DCLogic {
     // ---------- 3+. concentração ----------
     const CR=C.rows||[],_mxc=Math.max(1,...CR.map(r=>r.ativos+r.encerrados));
     const conc=CR.map(r=>{const w=((r.ativos+r.encerrados)/_mxc*100).toFixed(1);
-      const _dd=(D.dossies||[]).find(d=>d.lawyer_key===r.lawyer_key);
+      const _ds=(D.dossies||[]).filter(d=>d.lawyer_key===r.lawyer_key),_dd=_ds.find(d=>/^Versão nova/.test(d.nota||''))||_ds[0];
       return{name:r.nome||'(sem nome)',hasDos:!!_dd,openDos:()=>{this.setState({pdf:String(_dd.id)});setTimeout(()=>{const e=document.getElementById('dossies');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'start'});},80);},dot:r.documentado?'width:10px;height:10px;border-radius:50%;background:#32E000;flex:none':'width:10px;height:10px;border-radius:50%;border:2px solid #A7AC98;box-sizing:border-box;flex:none',
         stack:'display:flex;height:100%;border-radius:6px;overflow:hidden;width:'+w+'%;min-width:6px',sa:'background:#32E000;flex:'+r.ativos+' 1 0',sc:'background:#1A7200;flex:'+r.encerrados+' 1 0',a:String(r.ativos),c:String(r.encerrados),
         ext:fmt(r.extintos),extp:r.extintos_pct==null?'–':r.extintos_pct.toLocaleString('pt-BR',{maximumFractionDigits:0})+'%',imp:fmt(r.improcedentes),impp:r.improcedentes_pct==null?'–':r.improcedentes_pct.toLocaleString('pt-BR',{maximumFractionDigits:0})+'%',
