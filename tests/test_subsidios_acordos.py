@@ -83,3 +83,14 @@ def test_resumo_data_do_complementar_e_status_por_tipo():
     assert r["compl_disponibilizado_em"] == datetime(2026, 11, 18, 9)
     assert r["sp_disp"] == 0 and r["sp_pend"] == 1 or r["sp_disp"] + r["sp_pend"] + r["sp_ind"] + r["sp_canc"] == 1   # status_norm vem do texto do status
     assert sum(r[f"sc_{k}"] for k in ("disp", "pend", "ind", "canc")) == 2
+
+
+def test_trecho_risco_da_peticao():
+    from etl import transform as T
+    ok = {"estritamente_peticao_inicial": True, "trecho_risco": "  O autor   mora em\narea de risco.  "}
+    assert T.trecho_risco(ok) == "O autor mora em area de risco."
+    assert T.trecho_risco({**ok, "estritamente_peticao_inicial": False}) is None   # autos misturados: sem trecho
+    assert T.trecho_risco({"estritamente_peticao_inicial": True, "trecho_risco": ""}) is None
+    assert T.trecho_risco(None) is None
+    longo = {"estritamente_peticao_inicial": True, "trecho_risco": "palavra " * 400}
+    assert len(T.trecho_risco(longo)) <= 1201 and T.trecho_risco(longo).endswith("…")

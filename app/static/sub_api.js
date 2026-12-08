@@ -7,6 +7,7 @@ window.NioSubG = function (API, st, H) {
   const f1 = v => v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const pct = (a, b) => (b ? a / b * 100 : 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
   const nice = t => { t = (t || '').trim().toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const nomeOp = t => (t || '').toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/\s(D[aeo]s?|E)(?=\s)/g, m => m.toLowerCase());
   const nomeEsc = t => (t || '').replace(/^escrit[óo]rio\s+/i, '').replace(/^enter\s+/i, '').toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase());
   const sl = v => (v == null ? '' : String(v).slice(0, 10));
   const hojeIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
@@ -25,7 +26,7 @@ window.NioSubG = function (API, st, H) {
     ['uf', 'UF', i => C.uf[i] || null, 'Todas', x => x],
     ['obj', 'Objeto', i => C.objeto[i] || null, 'Todos', nice],
     ['sub', 'Subobjeto', i => C.sub_objeto[i] || null, 'Todos', nice],
-    ['op', 'Operador', i => C.operador[i] || null, 'Todos', x => x]
+    ['op', 'Operador', i => C.operador[i] || null, 'Todos', nomeOp]
   ];
   const elig = [];
   for (let i = 0; i < N; i++) if (C.elegivel[i]) elig.push(i);

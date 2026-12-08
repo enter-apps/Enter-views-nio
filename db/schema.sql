@@ -63,6 +63,9 @@ ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS tem_alegacao boolean NOT 
 ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS alegacao_mask integer NOT NULL DEFAULT 0;
 ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS sob_mask integer NOT NULL DEFAULT 0;
 
+-- v5: trecho da petição sobre área de risco (só para quem tem o subobjeto area-de-risco)
+ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS risco_trecho text;
+
 -- ===== Jobs de ETL (entradas | subsidios | acordos) =====
 ALTER TABLE etl_runs ADD COLUMN IF NOT EXISTS job text NOT NULL DEFAULT 'entradas';
 CREATE INDEX IF NOT EXISTS ix_etl_runs_job ON etl_runs (job, id DESC);

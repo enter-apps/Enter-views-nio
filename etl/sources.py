@@ -107,7 +107,14 @@ def fetch_subobjetos(cur, cnjs):
                  'alegacao', (select coalesce(jsonb_agg(a->'value'), '[]'::jsonb)
                               from jsonb_array_elements(coalesce(de.extraction_content->'alegacao','[]'::jsonb)) a),
                  'subobjetos', (select coalesce(jsonb_agg(s->'valor'->'value'), '[]'::jsonb)
-                                from jsonb_array_elements(coalesce(de.extraction_content->'subobjetos','[]'::jsonb)) s))
+                                from jsonb_array_elements(coalesce(de.extraction_content->'subobjetos','[]'::jsonb)) s),
+                 'trecho_risco', (select c.txt
+                                  from jsonb_array_elements(coalesce(de.extraction_content->'subobjetos','[]'::jsonb)) s,
+                                       lateral (values (s->'trecho'->>'value'),
+                                                       (s->'trecho'->'source'->>'transcription'),
+                                                       (s->'valor'->'source'->>'transcription')) c(txt)
+                                  where s->'valor'->>'value' = 'area-de-risco' and coalesce(c.txt,'') <> ''
+                                  order by length(c.txt) desc limit 1))
         from documents_service.document_extraction de
         join documents_service.document_extraction_schema s on s.id = de.schema_id and s.slug = %s and s.realm_id = %s
         join documents_service.documents d on d.id = de.document_id and d.deleted_at is null
