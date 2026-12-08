@@ -524,11 +524,11 @@ class Component extends DCLogic {
       { const nT=S.dwN||30, GLt={s:'Subsídios',a:'Autor',b:'Subsídios e autor'}; const srt=all.slice().sort((a,b)=>(b.dc||0)-(a.dc||0)); const vis=srt.slice(0,nT), riskV=vis.filter(r=>r.g&&r.cnj), tkey=riskV.map(r=>r.cnj).join(','), tm=this._tbMap;
         if(riskV.length&&this._tbKey!==tkey){ this._tbKey=tkey;
           fetch('/api/entradas/trechos-risco',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({cnjs:riskV.map(r=>r.cnj).slice(0,200),limite:200})}).then(x=>x.ok?x.json():{itens:[]}).catch(()=>({itens:[]})).then(d=>{ if(this._tbKey===tkey){ this._tbMap=new Map(((d&&d.itens)||[]).map(x=>[x.cnj,x])); this.setState({tbTick:Date.now()}); } }); }
-        const icoOn='display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#D6E3D8;color:#1A7200;font-weight:800;font-size:13px;text-decoration:none', icoOff='display:none';
+        const icoOn='display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border-radius:50%;background:#D6E3D8;color:#1A7200;font-weight:800;font-size:13px;text-decoration:none', icoOff='display:none';
         o.trCol=riskV.length>0;
         o.tblRows=vis.map(r=>{ const i=R.indexOf(r), cnj=(r.cnj||String(1000000+(i*7919)%9000000)+'-'+String(10+(i*13)%90)+'.2026.8.19.'+String(1+(i*37)%999).padStart(4,'0')), x=(r.g&&r.cnj&&tm)?tm.get(r.cnj):null, tx=x&&x.trecho?x.trecho:'';
           return {cnj,dc:fmtD(r.dc),uf:r.uf||'—',cmn:r.cmn||'—',st:r.st,v:r.v>0?brlS(r.v):'—',rk:GLt[r.g]||'—',
-            tr:!r.g?'':(!tm?'Carregando…':(tx?(tx.length>140?tx.slice(0,139)+'…':tx):'—')), tt:tx,
+            tr:!r.g?'':(!tm?'':(tx?(tx.length>160?tx.slice(0,159)+'…':tx):'')), tt:tx, trSt:(r.g&&tx)?'margin-top:3px;max-width:260px;white-space:normal;font-weight:400;font-size:11px;line-height:1.35;color:rgba(25,43,28,.7);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden':'display:none',
             lkSt:(x&&x.dossie)?icoOn:icoOff, lk:(x&&x.dossie)?('https://www.app.getenter.ai/cases/'+encodeURIComponent(r.cnj)+'?customer=nio&tab=subsidies'):''}; }); o.tblT='Processos da seleção ('+NF(all.length)+')'; o.moreShow=all.length>nT; o.moreLbl='Mostrar mais '+Math.min(50,all.length-nT)+' · '+NF(nT)+' de '+NF(all.length); o.moreFn=()=>this.setState({dwN:nT+50}); }
       const lbl={}; R.forEach(r=>{ if(r.cmi!=null&&r.cmn) lbl[r.cmi]=r.cmn; });
       const DIMS=[
