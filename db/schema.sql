@@ -62,3 +62,115 @@ ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS ass_mask integer NOT NULL
 ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS tem_alegacao boolean NOT NULL DEFAULT false;
 ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS alegacao_mask integer NOT NULL DEFAULT 0;
 ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS sob_mask integer NOT NULL DEFAULT 0;
+
+-- ===== Jobs de ETL (entradas | subsidios | acordos) =====
+ALTER TABLE etl_runs ADD COLUMN IF NOT EXISTS job text NOT NULL DEFAULT 'entradas';
+CREATE INDEX IF NOT EXISTS ix_etl_runs_job ON etl_runs (job, id DESC);
+
+-- ===== Subsídios: um registro por subsídio (sem PII) =====
+CREATE TABLE IF NOT EXISTS subsidios_snapshot (
+  id_subsidio     bigint PRIMARY KEY,
+  id_processo     bigint NOT NULL,
+  cnj             text,
+  tipo            text,                 -- Principal | Complementar
+  status          text,                 -- status_subsidio da origem
+  disponibilizado boolean NOT NULL,     -- subsidio_disponibilizado = 'Sim'
+  cadastro_em     timestamp,            -- data_de_cadastro
+  nova_solicitacao_em timestamp,
+  disponibilizado_em  timestamp,        -- data_de_disponibilizacao_do_subsidio
+  encerrado_em    timestamp,
+  operador        text,                 -- responsavel_djur (nome do operador, não e-mail)
+  celula          text,
+  causa_real      text,
+  objeto          text,
+  subobjeto       text,
+  carga_em        timestamptz NOT NULL DEFAULT now(),
+  row_hash        text NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_subs_proc ON subsidios_snapshot (id_processo);
+
+-- Resumo por processo para SLA e jornada (derivado dos subsídios)
+CREATE TABLE IF NOT EXISTS subsidios_casos_snapshot (
+  id_processo     bigint PRIMARY KEY,
+  cnj             text,
+  categoria       text NOT NULL,        -- so_principal | 1_complementar | 2mais_complementares | sem_registro
+  n_principal     int NOT NULL,
+  n_complementar  int NOT NULL,
+  pendente        boolean NOT NULL,     -- há subsídio ainda não disponibilizado
+  pendente_tipo   text,                 -- Principal | Complementar (do pendente mais antigo)
+  pendente_desde  timestamp,            -- cadastro ou nova solicitação do pendente mais antigo
+  operador        text,
+  principal_cadastro_em timestamp,
+  principal_disponibilizado_em timestamp,
+  dias_principal_du int,                -- cadastro -> disponibilização do principal (dias úteis)
+  dias_escritorio_du jsonb,             -- [dias úteis do escritório por ciclo complementar]
+  dias_operador_du jsonb,               -- [dias úteis do operador por ciclo complementar]
+  carga_em        timestamptz NOT NULL DEFAULT now(),
+  row_hash        text NOT NULL
+);
+
+-- Tarefas abertas que dependem do subsídio (task-manager-nio)
+CREATE TABLE IF NOT EXISTS tarefas_snapshot (
+  task_id     text PRIMARY KEY,
+  cnj         text NOT NULL,
+  cnj_digitos text NOT NULL,
+  id_processo bigint,
+  tipo        text NOT NULL,            -- contestacao | audiencia
+  status      text NOT NULL,            -- ready_to_start | action_required | processing
+  prazo       date NOT NULL,            -- deadline na data local (America/Sao_Paulo)
+  carga_em    timestamptz NOT NULL DEFAULT now(),
+  row_hash    text NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_tar_prazo ON tarefas_snapshot (prazo);
+CREATE INDEX IF NOT EXISTS ix_tar_digitos ON tarefas_snapshot (cnj_digitos);
+
+-- ===== Acordos (Central de Acordos, via exportação versionada) — sem PII =====
+CREATE TABLE IF NOT EXISTS acordos_casos_snapshot (
+  acordo_id    bigint PRIMARY KEY,
+  cnj          text,
+  cnj_digitos  text,
+  escritorio   text,
+  fase         text,
+  fase_ordem   int,
+  rito         text,
+  uf           text,
+  assunto      text,
+  origem       text,
+  entrada_em   timestamptz,
+  atualizado_em timestamptz,
+  encerrado_em timestamptz,
+  desfecho     text,                    -- aceite | recusa | NULL
+  motivo_recusa text,
+  tentativas   int,
+  proposta_1   numeric,
+  proposta_ultima numeric,
+  contra_ultima numeric,
+  valor_final  numeric,
+  alcada_efetiva numeric,
+  alcada_aprovada numeric,
+  audiencia_em date,
+  arquivado    boolean NOT NULL DEFAULT false,
+  excluido     boolean NOT NULL DEFAULT false,
+  submetido_em timestamptz,             -- ver etl/acordos.py (regra a confirmar)
+  apto_em      timestamptz,
+  carga_em     timestamptz NOT NULL DEFAULT now(),
+  row_hash     text NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_ac_digitos ON acordos_casos_snapshot (cnj_digitos);
+
+CREATE TABLE IF NOT EXISTS acordos_eventos_snapshot (
+  evento_id   bigint PRIMARY KEY,
+  acordo_id   bigint NOT NULL,
+  ts          timestamptz NOT NULL,
+  evento      text,
+  de_fase     text,
+  para_fase   text,
+  tipo        text,
+  valor       numeric,
+  resultado   text,
+  desfecho    text,
+  motivo      text,
+  tentativa_n int,
+  carga_em    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ix_ev_acordo ON acordos_eventos_snapshot (acordo_id, ts);

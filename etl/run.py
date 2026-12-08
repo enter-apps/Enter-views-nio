@@ -52,14 +52,14 @@ def main(force=False):
         c.execute(pathlib.Path(__file__).parent.parent.joinpath("db", "schema.sql").read_text())
     app.commit()
     with app.cursor() as c:
-        c.execute("insert into etl_runs default values returning id"); run_id = c.fetchone()[0]
+        c.execute("insert into etl_runs (job) values ('entradas') returning id"); run_id = c.fetchone()[0]
     app.commit()
     try:
         with sources.connect() as src, src.cursor() as cur:
             optional = sources.validate_schema(cur)
             version = f"{sources.source_version(cur)}|{config.CODE_VERSION}|{','.join(sorted(optional))}"
             with app.cursor() as c:
-                c.execute("select source_data_input from etl_runs where status='ok' order by id desc limit 1")
+                c.execute("select source_data_input from etl_runs where status='ok' and job='entradas' order by id desc limit 1")
                 last = c.fetchone()
             if not force and last and last[0] == version:
                 with app.cursor() as c:

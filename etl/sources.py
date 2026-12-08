@@ -153,3 +153,74 @@ def fetch_pedidos_globais(cur, cnjs, lote=1000):
             if u not in achado or criado > achado[u][0]:
                 achado[u] = (criado, conteudo)
     return {uid_cnj[u]: v[1] for u, v in achado.items()}
+
+
+# ---------- Subsídios ----------
+def subsidios_version(cur):
+    """Versão = data_input mais recente de nio_subsidios + contagem de tarefas abertas atualizadas (tarefas mudam fora da carga)."""
+    cur.execute("select max(data_input) from ai_deployment.nio_subsidios")
+    di = cur.fetchone()[0]
+    cur.execute("""select max(t.updated_at) from task_manager.tasks t where t.customer_id=%s and t.deleted_at is null""",
+                (config.NIO_CUSTOMER_ID,))
+    return f"{di}|{cur.fetchone()[0]}"
+
+
+def fetch_base_ids(cur):
+    cur.execute("""select id_processo::bigint, numero_processo from ai_deployment.base_elaw_nio
+                   where advogado_responsavel = any(%s)""", (sorted(config.CELULAS),))
+    return cur.fetchall()
+
+
+def fetch_subsidios_full(cur, ids):
+    cur.execute("""select id_subsidio, id_processo::bigint as id_processo, tipo_subsidio, status_subsidio, subsidio_disponibilizado,
+                          data_de_cadastro, data_nova_solicitacao, data_de_disponibilizacao_do_subsidio, data_encerramento,
+                          responsavel_djur, celula, causa_real, objeto, subobjeto
+                   from ai_deployment.nio_subsidios where id_processo = any(%s)""", (list(ids),))
+    names = [d.name for d in cur.description]
+    return [dict(zip(names, r)) for r in cur.fetchall()]
+
+
+def fetch_tarefas_abertas(cur):
+    """Uma consulta só no domínio task_manager (sem join com outros domínios); casamos com a carteira em Python."""
+    cur.execute("""select t.id::text, t.reference_id, tt.slug, t.status, t.deadline
+                   from task_manager.tasks t join task_manager.task_types tt on tt.id = t.task_type_id
+                   where t.customer_id=%s and t.deleted_at is null and tt.slug = any(%s) and t.status = any(%s)""",
+                (config.NIO_CUSTOMER_ID, ["review_contestacao", "preparar_audiencia"],
+                 ["ready_to_start", "action_required", "processing"]))
+    return cur.fetchall()
+
+
+# ---------- Acordos (Central de Acordos, exportação versionada) ----------
+_ACORDOS_BASE = """from ai_deployment.acordos_exportacao_current c
+                   join ai_deployment.acordos_exportacao_versions v on v.version_id = c.version_id
+                   where c.cliente_customer_id = %s and c.source_environment = 'production' and c.collection = %s"""
+CASO_CAMPOS = ["id", "numero_processo", "cnj_normalizado", "escritorio_key", "fase", "rito", "uf", "assunto", "origem",
+               "data_entrada", "created_at", "data_atualizacao", "encerrado_em", "desfecho", "motivo_recusa_chave", "tentativas",
+               "proposta_1", "proposta_ultima", "contra_ultima", "valor_final", "valor_alcada_efetiva", "valor_alcada_aprovada",
+               "data_audiencia", "arquivado", "excluido_em"]
+EVENTO_CAMPOS = ["id", "acordo_id", "ts", "evento", "de", "para", "tipo", "valor", "resultado", "desfecho", "motivo_chave", "tentativa_n"]
+
+
+def acordos_version(cur):
+    """Sequência da última captura do cliente (1 consulta barata). Só processa se mudou."""
+    cur.execute("""select max(sequence) from ai_deployment.acordos_exportacao_heads
+                   where cliente_customer_id=%s and source_environment='production'""", (config.NIO_CUSTOMER_ID,))
+    return str(cur.fetchone()[0])
+
+
+def _fetch_colecao(cur, colecao, campos):
+    # extrai só os campos necessários no SQL: autor, advogado e resumo_fatos (PII) nunca saem da origem
+    sel = ", ".join(f"p->>'{c}'" for c in campos)
+    cur.execute(f"select {sel} from (select v.payload_json::jsonb p {_ACORDOS_BASE}) x", (config.NIO_CUSTOMER_ID, colecao))
+    return [dict(zip(campos, r)) for r in cur.fetchall()]
+
+
+def fetch_acordos_casos(cur):
+    rows = _fetch_colecao(cur, "acordos_runtime_v2.acordos_casos", CASO_CAMPOS)
+    for r in rows:   # arquivado vem como true/false em texto
+        r["arquivado"] = (r.get("arquivado") or "").lower() == "true"
+    return rows
+
+
+def fetch_acordos_eventos(cur):
+    return _fetch_colecao(cur, "acordos_runtime_v2.acordos_historico", EVENTO_CAMPOS)

@@ -6,6 +6,7 @@ SOURCE_DATABASE_URL = (os.environ.get("SOURCE_DATABASE_URL") or os.environ.get("
                        or os.environ.get("ENTER_POSTGRES_REPORTING_URL") or "")
 DATABASE_URL = os.environ.get("DATABASE_URL", "")                # Postgres do app
 NIO_REALM_ID = "0bffd228-6a33-4452-aae1-333b9c18caa9"
+NIO_CUSTOMER_ID = 10007
 
 # Só estas células entram no filtro de Célula do dashboard.
 CELULAS = {"ENTER FRAGATA", "ENTER MALTA", "ENTER MIRANDA MAFRA"}

@@ -1,0 +1,68 @@
+"""Regras puras de Subsídios (sem I/O): resumo por processo, SLA em dias úteis e tarefas."""
+import re
+from .dates import parse_ts, dias_uteis
+
+TIPO_TAREFA = {"review_contestacao": "contestacao", "preparar_audiencia": "audiencia"}
+STATUS_TAREFA_ABERTA = ("ready_to_start", "action_required", "processing")
+
+
+def so_digitos(cnj):
+    return re.sub(r"\D", "", cnj or "")
+
+
+def categoria(n_principal, n_compl):
+    if n_principal == 0 and n_compl == 0:
+        return "sem_registro"
+    if n_compl == 0:
+        return "so_principal"
+    return "1_complementar" if n_compl == 1 else "2mais_complementares"
+
+
+def _inicio_pendencia(s):
+    """Quando o subsídio passou a depender de ação: nova solicitação (se houver) ou cadastro."""
+    return s["nova_solicitacao_em"] or s["cadastro_em"]
+
+
+def resumo_caso(subs):
+    """subs: lista de dicts com tipo, disponibilizado(bool), cadastro_em, nova_solicitacao_em, disponibilizado_em, operador.
+    SLA do escritório = cadastro/nova solicitação -> disponibilização... (ver README: o 'escritório' é quem solicita,
+    o 'operador' é quem disponibiliza)."""
+    principais = [s for s in subs if (s["tipo"] or "").lower().startswith("princ")]
+    compls = sorted([s for s in subs if (s["tipo"] or "").lower().startswith("compl")],
+                    key=lambda s: s["cadastro_em"] or parse_ts("2100-01-01"))
+    pend = sorted([s for s in subs if not s["disponibilizado"]],
+                  key=lambda s: _inicio_pendencia(s) or parse_ts("2100-01-01"))
+    p0 = min(principais, key=lambda s: s["cadastro_em"] or parse_ts("2100-01-01")) if principais else None
+    out = dict(
+        categoria=categoria(len(principais), len(compls)),
+        n_principal=len(principais), n_complementar=len(compls),
+        pendente=bool(pend),
+        pendente_tipo=(pend[0]["tipo"] if pend else None),
+        pendente_desde=(_inicio_pendencia(pend[0]) if pend else None),
+        operador=(pend[0]["operador"] if pend else (subs[-1]["operador"] if subs else None)),
+        principal_cadastro_em=p0["cadastro_em"] if p0 else None,
+        principal_disponibilizado_em=p0["disponibilizado_em"] if p0 else None,
+        dias_principal_du=dias_uteis(p0["cadastro_em"], p0["disponibilizado_em"]) if p0 else None,
+    )
+    # Ciclos complementares: escritório = (disponibilização anterior -> nova solicitação); operador = (nova solicitação -> nova disponibilização)
+    anterior = p0["disponibilizado_em"] if p0 else None
+    esc, ope = [], []
+    for c in compls:
+        sol = c["nova_solicitacao_em"] or c["cadastro_em"]
+        esc.append(dias_uteis(anterior, sol))
+        ope.append(dias_uteis(sol, c["disponibilizado_em"]))
+        anterior = c["disponibilizado_em"] or anterior
+    out["dias_escritorio_du"] = esc
+    out["dias_operador_du"] = ope
+    return out
+
+
+def linha_subsidio(r):
+    """r: linha crua de ai_deployment.nio_subsidios -> dict tipado."""
+    return dict(
+        id_subsidio=r["id_subsidio"], id_processo=r["id_processo"], tipo=r["tipo_subsidio"], status=r["status_subsidio"],
+        disponibilizado=(r["subsidio_disponibilizado"] or "").strip().lower() in ("sim", "s", "true"),
+        cadastro_em=parse_ts(r["data_de_cadastro"]), nova_solicitacao_em=parse_ts(r["data_nova_solicitacao"]),
+        disponibilizado_em=parse_ts(r["data_de_disponibilizacao_do_subsidio"]), encerrado_em=parse_ts(r["data_encerramento"]),
+        operador=r["responsavel_djur"], celula=r["celula"], causa_real=r["causa_real"], objeto=r["objeto"], subobjeto=r["subobjeto"],
+    )
