@@ -7,9 +7,12 @@ FASES = ["Revisão de elegibilidade", "Apto para acordo", "Em contato", "Em nego
          "Em formalização", "Em protocolo", "Em cumprimento", "Encerrado com acordo", "Encerrado sem acordo"]
 ORDEM = {f: i + 1 for i, f in enumerate(FASES)}
 
-# REGRA A CONFIRMAR COM A GABRIELI: "submetido para negociação" = primeiro evento em que o caso fica apto para acordo
-# (task_concluida de elegibilidade com para='Apto para acordo'). Alternativa: evento 'criado'.
-EVENTO_SUBMISSAO = ("task_concluida", "Apto para acordo")
+# Decisão da Gabrieli (08/12/2026): "submetido" = primeira ação de negociação depois de elegível (contato, tentativa, proposta,
+# contraproposta, negociação, audiência etc.), isto é, qualquer cenário intermediário que não seja desfecho.
+# "Apto para acordo" mede elegibilidade e fica em apto_em.
+FASES_NEGOCIACAO = {"Em contato", "Em negociação", "Aguardando audiência", "Em formalização", "Em protocolo", "Em cumprimento"}
+TIPOS_NEGOCIACAO = {"tentativa", "proposta", "contraproposta"}
+EVENTO_APTO = ("task_concluida", "Apto para acordo")
 
 
 def num(v):
@@ -59,8 +62,24 @@ def evento_row(e):
     )
 
 
-def enriquece_caso(eventos):
-    """Datas derivadas do histórico: submetido_em (regra acima) e apto_em (mesma data; campo separado para trocar a regra sem migrar)."""
-    ev, para = EVENTO_SUBMISSAO
-    datas = sorted(e["ts"] for e in eventos if e["evento"] == ev and e["para_fase"] == para and e["ts"])
-    return {"submetido_em": datas[0] if datas else None, "apto_em": datas[0] if datas else None}
+def _acao_negociacao(e):
+    if e.get("tipo") == "elegibilidade":
+        return False
+    return e.get("tipo") in TIPOS_NEGOCIACAO or e.get("para_fase") in FASES_NEGOCIACAO
+
+
+def enriquece_caso(eventos, caso=None):
+    """Datas derivadas do histórico (submetido_em, apto_em) e marcas de apresentação (tem_proposta, sem_acao_registrada)."""
+    ev, para = EVENTO_APTO
+    aptos = sorted(e["ts"] for e in eventos if e["evento"] == ev and e["para_fase"] == para and e["ts"])
+    subs = sorted(e["ts"] for e in eventos if e["ts"] and _acao_negociacao(e))
+    out = {"submetido_em": subs[0] if subs else None, "apto_em": aptos[0] if aptos else None}
+    if caso is not None:
+        # qualquer proposta conta, não só a primeira (proposta_1, última, contraproposta, valor final, eventos de proposta)
+        ev_prop = any(e.get("tipo") in ("proposta", "contraproposta") and e.get("valor") for e in eventos)
+        tem = any(caso.get(k) for k in ("proposta_1", "proposta_ultima", "contra_ultima", "valor_final")) or ev_prop
+        out["tem_proposta"] = bool(tem)
+        # encerrado sem acordo sem tentativa, proposta nem motivo: a Central não registrou nenhuma ação (não é recusa)
+        out["sem_acao_registrada"] = bool(caso.get("fase") == "Encerrado sem acordo" and not (caso.get("tentativas") or 0)
+                                          and not tem and not caso.get("motivo_recusa"))
+    return out

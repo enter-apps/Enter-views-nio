@@ -5,23 +5,62 @@ window.NioAco = class extends DCLogic {
     const st=this.state;
     const fmt=n=>n.toLocaleString('pt-BR');
     const pct=(a,b)=>(a/b*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
-    const TOTAL=676;
+    const API=(typeof window!=='undefined'&&window.__ACO__)||null;
+    const buildAco=A=>{
+      const C=A.casos,n=C.acordo_id.length,D0=Date.UTC(2026,9,1),T0=v=>Date.UTC(+v.slice(0,4),+v.slice(5,7)-1,+v.slice(8,10));
+      const day=v=>v?Math.floor((T0(v)-D0)/864e5):-1;
+      const off=k=>{k=(k||'').toLowerCase();return k.indexOf('frag')>=0?'Fragata':k.indexOf('malta')>=0?'Malta':k.indexOf('miranda')>=0?'Miranda Mafra':'Outro';};
+      const cn={e:n,sa:0,at:0,of:0,in:0,ou:0,sr:0,sw:0,ac:0,ng:0,au:0,re:0,fe:0,fo:0,ra:0,A:0,S:0,N:0,I:0};
+      const evo=[],qz=[0,1,2,3,4].map(()=>({f:0,sub:0,tk:0,nt:0,eco:0,tm:0,nm:0,p15:0,n15:0}));
+      const qi=d=>d<15?0:d<31?1:d<46?2:d<61?3:4;
+      let tkS=0,tkN=0,ecoS=0,tmS=0,tmN=0,p15=0,n15=0;
+      for(let i=0;i<n;i++){
+        const el=C.elegivel[i],sub=!!C.submetido_em[i],fase=C.fase[i],des=C.desfecho[i],e=day(C.entrada_em[i].slice(0,10)),sd=C.subsidio_disp_em[i]?day(C.subsidio_disp_em[i].slice(0,10)):-1;
+        const b=el===null?'A':el===false?'I':sub?'S':'N';cn[b]++;
+        evo.push({b:b,e:Math.max(e,0),s:sd,o:off(C.escritorio[i])});
+        if(el===null){cn.sa++;continue;}
+        cn.at++;
+        if(el===false){cn.in++;continue;}
+        if(!sub){ if(C.sem_acao_registrada[i])cn.sr++;else if(fase==='Encerrado sem acordo')cn.ou++;else cn.sw++; continue; }
+        cn.of++;
+        const g=qi(Math.max(e,0));
+        if(des==='aceite'){cn.ac++; if(fase==='Encerrado com acordo')cn.fe++;else if(fase==='Encerrado sem acordo')cn.ra++;else cn.fo++;}
+        else if(fase==='Aguardando audiência')cn.au++;
+        else if(fase==='Encerrado sem acordo'||des==='recusa')cn.re++;
+        else cn.ng++;
+        qz[g].sub++;
+        if(fase==='Encerrado com acordo'){
+          qz[g].f++;const vf=C.valor_final[i];
+          if(vf){qz[g].tk+=vf;qz[g].nt++;tkS+=vf;tkN++;const al=C.alcada_efetiva[i];if(al){qz[g].eco+=al-vf;ecoS+=al-vf;}}
+          if(C.encerrado_em[i]){const dd=(T0(C.encerrado_em[i].slice(0,10))-T0(C.entrada_em[i].slice(0,10)))/864e5;qz[g].tm+=dd;qz[g].nm++;tmS+=dd;tmN++;}
+        }
+        if(C.subsidio_disp_em[i]&&C.submetido_em[i]){const dd=(T0(C.submetido_em[i].slice(0,10))-T0(C.subsidio_disp_em[i].slice(0,10)))/864e5;qz[g].n15++;n15++;if(dd<=15){qz[g].p15++;p15++;}}
+      }
+      const defs=[['e','Entrada na Central',cn.e,0,'base'],['at','Primeira atuação',cn.at,1,'base'],['sa','Sem análise de elegibilidade',cn.sa,1,'neu'],['of','Oferta / negociação',cn.of,2,'base'],['in','Sem oferta · inelegíveis',cn.in,2,'loss'],['ou','Sem oferta · encerrado sem acordo',cn.ou,2,'loss'],['sr','Encerrado sem ação registrada na Central',cn.sr,2,'neu'],['sw','Sem oferta · em andamento',cn.sw,2,'wip'],['ac','Aceite',cn.ac,3,'ok'],['ng','Em negociação',cn.ng,3,'wip'],['au','Recusado · vai para audiência',cn.au,3,'aud'],['re','Recusado · encerrado sem acordo',cn.re,3,'loss'],['fe','Acordo encerrado',cn.fe,4,'ok'],['fo','Formalização e cumprimento',cn.fo,4,'ok2'],['ra','Sem acordo após aceite',cn.ra,4,'loss']].filter(d=>d[2]>0);
+      const ok=new Set(defs.map(d=>d[0]));
+      const lk=[['e','at',cn.at],['e','sa',cn.sa],['at','of',cn.of],['at','in',cn.in],['at','ou',cn.ou],['at','sr',cn.sr],['at','sw',cn.sw],['of','ac',cn.ac],['of','ng',cn.ng],['of','au',cn.au],['of','re',cn.re],['ac','fe',cn.fe],['ac','fo',cn.fo],['ac','ra',cn.ra]].filter(l=>l[2]>0&&ok.has(l[0])&&ok.has(l[1]));
+      const sm=a=>a.map(x=>x);
+      const kp={fech:cn.fe,neg:cn.of,tk:tkN?tkS/tkN:0,tkTot:tkS,eco:ecoS,tm:tmN?tmS/tmN:0,p15:n15?p15/n15:0,p15n:p15,p15d:n15,
+        yF:qz.map(g=>g.f),yC:qz.map(g=>g.sub?g.f/g.sub:0),yT:qz.map(g=>g.nt?g.tk/g.nt:0),yE:(()=>{let c=0;return qz.map(g=>(c+=g.eco/1000));})(),yM:qz.map(g=>g.nm?g.tm/g.nm:0),yP:qz.map(g=>g.n15?g.p15/g.n15:0)};
+      return {N:n,cn:cn,defs:defs,lk:lk,evo:evo,kp:kp};
+    };
+    const AX=API?(this._ax&&this._ax.src===API?this._ax.v:(this._ax={src:API,v:buildAco(API)}).v):null;
+    const TOTAL=AX?AX.N:676;
     const filtros=[{l:'UF',v:'Todas'},{l:'Assunto',v:'Todos'}];
-    const tabDefs=[[1,'Visão geral'],[2,'Prazos e atendimento'],[3,'Performance e conversão'],[4,'Recusas e motivos'],[5,'Resultado financeiro'],[6,'Fontes e definições']];
+    const tabDefs=[[1,'Visão geral'],[2,'Prazos e atendimento'],[3,'Performance e conversão'],[4,'Recusas e motivos'],[5,'Resultado financeiro']];
     const tabs=tabDefs.map(d=>{const on=st.tab===d[0];return{label:d[1],n:String(d[0]),pick:()=>this.setState({tab:d[0]}),
       style:'display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:9px 18px 9px 10px;font-weight:700;font-size:14px;cursor:pointer;border:1px solid '+(on?'#192B1C':'rgba(25,43,28,.2)')+';background:'+(on?'#192B1C':'#fff')+';color:'+(on?'#fff':'#192B1C'),
       nstyle:'width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;background:'+(on?'#32E000':'#D6E3D8')+';color:#192B1C'};});
-    const heads={1:['Visão geral','Dos 676 casos que entraram, 337 receberam oferta e 112 aceitaram. A maior perda acontece antes da oferta.'],
+    const heads={1:['Visão geral',AX?('Dos '+fmt(AX.N)+' casos que entraram, '+fmt(AX.cn.of)+' foram submetidos para negociação e '+fmt(AX.cn.ac)+' aceitaram.'):'Dos 676 casos que entraram, 337 receberam oferta e 112 aceitaram. A maior perda acontece antes da oferta.'],
       2:['Prazos e atendimento','32 dos 166 casos em aberto estão atrasados, e 30 deles dependem do escritório ou do cliente.'],
       3:['Performance e conversão','Compare grupos pelo escopo e pela métrica que importar: onde se fecha mais acordo, onde se atrasa mais, onde se economiza mais.'],
       4:['Recusas e motivos','Metade das recusas é pelo valor oferecido, e um caso recusado pode seguir para audiência em vez de encerrar.'],
-      5:['Resultado financeiro','Pagar acordo compensa quando o ticket fica abaixo da condenação média do mesmo UF e subobjeto.'],
-      6:['Fontes e definições','Como cada número desta aba é calculado e de onde vem.']};
+      5:['Resultado financeiro','Pagar acordo compensa quando o ticket fica abaixo da condenação média do mesmo UF e subobjeto.']};
 
     // Sankey
-    const K={base:'#192B1C',ok:'#1A7200',ok2:'#93DACF',wip:'#A7AC98',loss:'#6B8F71',neu:'#CFCFC4',aud:'#FDE737'};
-    const defs=[['e','Entrada na Central',676,0,'base'],['at','Primeira atuação',671,1,'base'],['sa','Sem atuação registrada',5,1,'neu'],['of','Oferta / negociação',337,2,'base'],['in','Sem oferta · inelegíveis',185,2,'loss'],['ou','Sem oferta · outros motivos',112,2,'loss'],['sw','Sem oferta · em andamento',37,2,'wip'],['ac','Aceite',112,3,'ok'],['ng','Em negociação',88,3,'wip'],['au','Recusado · vai para audiência',60,3,'aud'],['re','Recusado · encerrado sem acordo',77,3,'loss'],['fe','Acordo encerrado',73,4,'ok'],['fo','Formalização e cumprimento',36,4,'ok2'],['ra','Sem acordo após aceite',3,4,'loss']];
-    const lk=[['e','at',671],['e','sa',5],['at','of',337],['at','in',185],['at','ou',112],['at','sw',37],['of','ac',112],['of','ng',88],['of','au',60],['of','re',77],['ac','fe',73],['ac','fo',36],['ac','ra',3]];
+    const K={base:'#192B1C',ok:'#1A7200',ok2:'#32E000',wip:'#A7AC98',loss:'#192B1C',neu:'#D6E3D8',aud:'#C3FF05'};
+    const defs=AX?AX.defs:[['e','Entrada na Central',676,0,'base'],['at','Primeira atuação',671,1,'base'],['sa','Sem atuação registrada',5,1,'neu'],['of','Oferta / negociação',337,2,'base'],['in','Sem oferta · inelegíveis',185,2,'loss'],['ou','Sem oferta · outros motivos',112,2,'loss'],['sw','Sem oferta · em andamento',37,2,'wip'],['ac','Aceite',112,3,'ok'],['ng','Em negociação',88,3,'wip'],['au','Recusado · vai para audiência',60,3,'aud'],['re','Recusado · encerrado sem acordo',77,3,'loss'],['fe','Acordo encerrado',73,4,'ok'],['fo','Formalização e cumprimento',36,4,'ok2'],['ra','Sem acordo após aceite',3,4,'loss']];
+    const lk=AX?AX.lk:[['e','at',671],['e','sa',5],['at','of',337],['at','in',185],['at','ou',112],['at','sw',37],['of','ac',112],['of','ng',88],['of','au',60],['of','re',77],['ac','fe',73],['ac','fo',36],['ac','ra',3]];
     const colX=[10,270,530,790,1050],GAP=14,TOP=26,H=436,scale=(H-3*GAP)/TOTAL;
     const N={},cy=[TOP,TOP,TOP,TOP,TOP];
     defs.forEach(d=>{const h=Math.max(3,d[2]*scale);N[d[0]]={label:d[1],v:d[2],col:d[3],kind:d[4],x:colX[d[3]],y:cy[d[3]],h:h};cy[d[3]]+=h+GAP;});
@@ -41,7 +80,7 @@ window.NioAco = class extends DCLogic {
     links.forEach((o,i)=>{ const l=L[i]; o.hS='position:absolute;pointer-events:none;white-space:nowrap;left:'+(o.lx/1340*100)+'%;top:'+((o.ly-3.5)/490*100)+'%;transform:translate(-50%,-50%);font-weight:700;font-size:max(8.5px,.784cqw);line-height:1;color:#192B1C;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;opacity:'+((hl===null||l.s===hl||l.t===hl)?1:0.2); });
     const nodes=Object.keys(N).map(k=>{const n=N[k];return{x:n.x,y:n.y,h:n.h,color:K[n.kind],boxS:'position:absolute;pointer-events:none;white-space:nowrap;left:'+((n.x+22)/1340*100)+'%;top:'+((n.y+n.h/2-11.5)/490*100)+'%;color:#192B1C;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff',lx:n.x+22,ly:n.y+n.h/2-1,ly2:n.y+n.h/2+13,label:n.label,
       val:fmt(n.v)+' · '+pct(n.v,TOTAL),enter:()=>this.setState({hl:k}),leave:()=>this.setState({hl:null})};});
-    const readout=hl===null?'A largura do fluxo é o número de casos. Em cada etapa: casos, % da coluna e % das 676 entradas. Rótulo em cada ramo: casos · % da coluna de destino · % do total.':(N[hl].label+' · '+fmt(N[hl].v)+' casos · '+pct(N[hl].v,colTot[N[hl].col])+' da coluna · '+pct(N[hl].v,TOTAL)+' do total');
+    const readout=hl===null?'A largura do fluxo é o número de casos. Em cada etapa: casos, % da coluna e % das entradas. Rótulo em cada ramo: casos · % da coluna de destino · % do total.':(N[hl].label+' · '+fmt(N[hl].v)+' casos · '+pct(N[hl].v,colTot[N[hl].col])+' da coluna · '+pct(N[hl].v,TOTAL)+' do total');
     let tipOn=false,tipStyle='',tipTitle='',tipRows=[],tipNarr='';
     if(hl!==null){const n=N[hl];tipOn=true;tipTitle=n.label;
       const ch=[];let cur=hl;while(bt[cur]&&bt[cur].length){const l=bt[cur][0];ch.unshift(l);cur=l.s;}
@@ -55,10 +94,10 @@ window.NioAco = class extends DCLogic {
       tipStyle='position:absolute;z-index:20;pointer-events:none;width:340px;background:#192B1C;color:#F8F7F0;border-radius:14px;padding:12px 14px;font:500 12px/1.45 \'Plus Jakarta Sans\',Arial,sans-serif;box-shadow:0 14px 32px rgba(25,43,28,.32);left:'+left+'%;top:'+top+'%;'+(n.col<3?'':'transform:translateX(-100%);');}
 
     // entradas por elegibilidade
-    const eg=[['Elegíveis submetidos',337,'#1A7200','#fff'],['Elegíveis não submetidos',149,'#93DACF','#192B1C'],['Não elegíveis',185,'#6B8F71','#fff'],['Não analisados (elegibilidade)',5,'#CFCFC4','#192B1C']];
+    const CN=AX?AX.cn:{S:337,N:149,I:185,A:5};const eg=[['Elegíveis submetidos',CN.S,'#1A7200','#fff'],['Elegíveis não submetidos',CN.N,'#32E000','#192B1C'],['Não elegíveis',CN.I,'#192B1C','#fff'],['Não analisados (elegibilidade)',CN.A,'#D6E3D8','#192B1C']];
     const egSum=eg.reduce((a,e)=>a+e[1],0);
     const entSegs=eg.map(e=>({label:e[0],n:fmt(e[1]),p:pct(e[1],TOTAL),title:e[0]+': '+fmt(e[1])+' casos',style:'height:100%;display:flex;align-items:center;justify-content:center;background:'+e[2]+';width:'+(e[1]/TOTAL*100)+'%;color:'+(e[1]/TOTAL<0.06?'transparent':e[3]),dot:'width:12px;height:12px;border-radius:3px;background:'+e[2]}));
-    const entHead='Dos '+fmt(TOTAL)+' casos que entraram na Central, '+fmt(337)+' são elegíveis e já foram submetidos; '+fmt(149)+' são elegíveis e ainda não foram; '+fmt(185)+' não são elegíveis; '+fmt(5)+' ainda não tiveram a elegibilidade analisada.';
+    const entHead='Dos '+fmt(TOTAL)+' casos que entraram na Central, '+fmt(CN.S)+' são elegíveis e já foram submetidos; '+fmt(CN.N)+' são elegíveis e ainda não foram; '+fmt(CN.I)+' não são elegíveis; '+fmt(CN.A)+' ainda não tiveram a elegibilidade analisada.';
     const entCheck='As quatro faixas somam '+fmt(egSum)+' de '+fmt(TOTAL)+' entradas ('+pct(egSum,TOTAL)+'): nenhum caso fica fora nem aparece duas vezes.';
     // evolução por período (datas simuladas até chegarem as datas por caso)
     const build=()=>{let a=20261207;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
@@ -67,14 +106,14 @@ window.NioAco = class extends DCLogic {
       const bands=[];[['S',337],['N',149],['I',185],['A',5]].forEach(b=>{for(let i=0;i<b[1];i++)bands.push(b[0]);});
       for(let i=bands.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=bands[i];bands[i]=bands[j];bands[j]=t;}
       return bands.map(b=>{const r=rnd()*cum;let d=0;while(cw[d]<r)d++;const none=rnd()<(b==='I'?0.2:0.06);const sd=d+1+Math.floor(rnd()*10);return{b:b,e:d,s:(none||sd>=DAYS)?-1:sd};});};
-    const evo=this._evo||(this._evo=build());
+    const evo=AX?AX.evo:(this._evo||(this._evo=build()));
     const escL=['Todos','Fragata','Malta','Miranda Mafra'];
     const perL=[['all','Todo o período'],['out','Outubro'],['nov','Novembro'],['dez','Dezembro (até 07/12)'],['30','Últimos 30 dias'],['14','Últimos 14 dias']];
-    const offOf=c=>{const h=(c.e*7+c.b.charCodeAt(0))%10;return h<4?'Fragata':h<7?'Malta':'Miranda Mafra';};
+    const offOf=c=>{if(c.o)return c.o;const h=(c.e*7+c.b.charCodeAt(0))%10;return h<4?'Fragata':h<7?'Malta':'Miranda Mafra';};
     const perOk=(p,d)=>p==='all'||(d>=0&&(p==='out'?d<=30:p==='nov'?(d>=31&&d<=60):p==='dez'?d>=61:p==='30'?d>=38:d>=54));
     const sEsc=st.esc||'Todos',sPe=st.pe||'all',sPs=st.ps||'all';
     const ofOk=c=>(sEsc==='Todos'||offOf(c)===sEsc)&&perOk(sPe,c.e)&&perOk(sPs,c.s);
-    const fls=[['esc','Escritório:',escL.map(x=>[x,x]),sEsc],['pe','Entrada na Central:',perL,sPe],['ps','Subsídio disponibilizado:',perL,sPs]].map(d=>{const cur=d[3],on=st.menu===d[0],act=cur!=='Todos'&&cur!=='all';return{label:d[1],value:(d[2].find(o=>o[0]===cur)||[])[1],menuS:'position:absolute;top:calc(100% + 6px);left:0;min-width:210px;background:#fff;border-radius:14px;box-shadow:0 14px 34px rgba(25,43,28,.22);border:1px solid rgba(25,43,28,.1);padding:6px;z-index:40;flex-direction:column;display:'+(on?'flex':'none'),toggle:()=>this.setState({menu:on?null:d[0]}),btnS:'border:1px solid '+(act?'#1A7200':'rgba(25,43,28,.2)')+';background:'+(act?'#EEF2EA':'#fff')+';color:#192B1C;border-radius:999px;padding:6px 14px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit',opts:d[2].map(o=>({label:o[1],style:'text-align:left;border:0;background:'+(o[0]===cur?'#D6E3D8':'transparent')+';padding:8px 12px;border-radius:8px;font-weight:'+(o[0]===cur?800:600)+';font-size:12.5px;cursor:pointer;font-family:inherit;color:#192B1C',pick:()=>this.setState({[d[0]]:o[0],menu:null,fq:null})}))};});
+    const fls=[['esc','Escritório:',escL.map(x=>[x,x]),sEsc],['pe','Entrada na Central:',perL,sPe],['ps','Subsídio disponibilizado:',perL,sPs]].map(d=>{const cur=d[3],on=st.menu===d[0],act=cur!=='Todos'&&cur!=='all';return{label:d[1],value:(d[2].find(o=>o[0]===cur)||[])[1],menuS:'position:absolute;top:calc(100% + 6px);left:0;min-width:210px;background:#fff;border-radius:14px;box-shadow:0 14px 34px rgba(25,43,28,.22);border:1px solid rgba(25,43,28,.1);padding:6px;z-index:40;flex-direction:column;display:'+(on?'flex':'none'),toggle:()=>this.setState({menu:on?null:d[0]}),btnS:'border:1px solid '+(act?'#1A7200':'rgba(25,43,28,.2)')+';background:'+(act?'rgba(25,43,28,.07)':'#fff')+';color:#192B1C;border-radius:999px;padding:6px 14px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit',opts:d[2].map(o=>({label:o[1],style:'text-align:left;border:0;background:'+(o[0]===cur?'#D6E3D8':'transparent')+';padding:8px 12px;border-radius:8px;font-weight:'+(o[0]===cur?800:600)+';font-size:12.5px;cursor:pointer;font-family:inherit;color:#192B1C',pick:()=>this.setState({[d[0]]:o[0],menu:null,fq:null})}))};});
     const ED0=Date.UTC(2026,9,1);const MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];const p2=n=>String(n).padStart(2,'0');
     const bucket=(day,g)=>{const dt=new Date(ED0+day*864e5);const y=dt.getUTCFullYear(),m=dt.getUTCMonth(),dd=dt.getUTCDate();const idx=(yy,mm,d)=>Math.round((Date.UTC(yy,mm,d)-ED0)/864e5);let s0,label,title;
       if(g==='sem'){s0=day-((dt.getUTCDay()+6)%7);const s=new Date(ED0+s0*864e5),e=new Date(ED0+(s0+6)*864e5);label=p2(s.getUTCDate())+'/'+p2(s.getUTCMonth()+1);title='Semana de '+label+' a '+p2(e.getUTCDate())+'/'+p2(e.getUTCMonth()+1);}
@@ -82,7 +121,7 @@ window.NioAco = class extends DCLogic {
       else if(g==='mes'){s0=idx(y,m,1);label=MN[m]+'/'+String(y).slice(2);title=label;}
       else{const q=Math.floor(m/3);s0=idx(y,q*3,1);label=(q+1)+'º tri '+String(y).slice(2);title=(q+1)+'º trimestre de '+y;}
       return{st:s0,label:label,title:title};};
-    const BK=['S','N','I','A'];const bandMeta={S:['Elegíveis submetidos','#1A7200','#fff'],N:['Elegíveis não submetidos','#93DACF','#192B1C'],I:['Não elegíveis','#6B8F71','#fff'],A:['Não analisados','#CFCFC4','#192B1C']};
+    const BK=['S','N','I','A'];const bandMeta={S:['Elegíveis submetidos','#1A7200','#fff'],N:['Elegíveis não submetidos','#32E000','#192B1C'],I:['Não elegíveis','#192B1C','#fff'],A:['Não analisados','#D6E3D8','#192B1C']};
     const fq=st.fq;
     const inQ=c=>{ if(!ofOk(c)) return false; if(!fq) return true; const day=st.base==='ent'?c.e:c.s; if(day<0) return false; return bucket(day,fq.g).st===fq.st&&(fq.k==null||c.b===fq.k); };
     const fe={S:0,N:0,I:0,A:0}; let fN=0; evo.forEach(c=>{ if(inQ(c)){ fe[c.b]++; fN++; } });
@@ -93,7 +132,7 @@ window.NioAco = class extends DCLogic {
     const bks=Object.keys(bm).map(k=>bm[k]).sort((a,b)=>a.st-b.st);const emx=Math.max.apply(null,bks.map(b=>b.t)),BH=190;
     const evoCols=bks.map((b,i)=>({label:b.label,title:b.title,pick:()=>this.setState({fq:(fq&&fq.st===b.st&&fq.k==null)?null:{st:b.st,g:st.gran,k:null,t:b.label}}),colS:'position:relative;flex:1 1 0;max-width:92px;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .2s;opacity:'+(fq&&fq.st!==b.st?.35:1),total:fmt(b.t),tipTotal:fmt(b.t)+' casos · '+pct(b.t,nIn)+' do gráfico',
       barS:'height:'+(st.scale==='pct'?BH:b.t/emx*BH)+'px;display:flex;flex-direction:column-reverse;border-radius:8px 8px 0 0;overflow:hidden',
-      segs:BK.filter(k=>b.n[k]>0).map(k=>{const h=st.scale==='pct'?b.n[k]/b.t*BH:b.n[k]/emx*BH;return{style:'height:'+h+'px;background:'+bandMeta[k][1]+';color:'+bandMeta[k][2]+';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;overflow:hidden;cursor:pointer'+(fq&&fq.st===b.st&&fq.k===k?';box-shadow:inset 0 0 0 3px #FDE737':''),pick:()=>this.setState({fq:(fq&&fq.st===b.st&&fq.k===k)?null:{st:b.st,g:st.gran,k:k,t:b.label,kl:bandMeta[k][0]}}),n:h>=16?(st.scale==='pct'?Math.round(b.n[k]/b.t*100)+'%':String(b.n[k])):''};}),
+      segs:BK.filter(k=>b.n[k]>0).map(k=>{const h=st.scale==='pct'?b.n[k]/b.t*BH:b.n[k]/emx*BH;return{style:'height:'+h+'px;background:'+bandMeta[k][1]+';color:'+bandMeta[k][2]+';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;overflow:hidden;cursor:pointer'+(fq&&fq.st===b.st&&fq.k===k?';box-shadow:inset 0 0 0 3px #C3FF05':''),pick:()=>this.setState({fq:(fq&&fq.st===b.st&&fq.k===k)?null:{st:b.st,g:st.gran,k:k,t:b.label,kl:bandMeta[k][0]}}),n:h>=16?(st.scale==='pct'?Math.round(b.n[k]/b.t*100)+'%':String(b.n[k])):''};}),
       rows:BK.map(k=>({dot:'width:10px;height:10px;border-radius:3px;background:'+bandMeta[k][1],label:bandMeta[k][0],v:fmt(b.n[k])+' · '+pct(b.n[k],b.t)})),
       tipPos:i<bks.length/3?'left:0':(i>=bks.length*2/3?'right:0':'left:50%;transform:translateX(-50%)')}));
     const pill=on=>'border-radius:999px;padding:6px 14px;font-weight:700;font-size:12.5px;cursor:pointer;border:1px solid '+(on?'#192B1C':'rgba(25,43,28,.2)')+';background:'+(on?'#192B1C':'#fff')+';color:'+(on?'#fff':'#192B1C');
@@ -105,18 +144,18 @@ window.NioAco = class extends DCLogic {
 
     // motivos
     const mot=[['Valor recusado pela parte contrária',69],['Sem resposta após três tentativas',29],['Prefere aguardar sentença',17],['Contato inviável',6],['Não haverá audiência',5],['Audiência não designada',5],['Parte contrária não quer acordo',4],['Informação de contato não encontrada',3],['Contraparte não assinou',2]];
-    const mk=(m,i)=>({label:m[0],n:String(m[1]),p:pct(m[1],140),bar:'height:100%;border-radius:6px;width:'+(m[1]/69*100)+'%;background:'+(i===0?'#192B1C':'#6B8F71')});
-    const motAll=mot.map((m,i)=>{const o=mk(m,i),on=st.mot===i;o.pick=()=>this.setState({mot:i});o.rowS='grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) 74px;cursor:pointer;padding:6px 8px;margin:0 -8px;border-radius:10px;border:1.5px solid '+(on?'#192B1C':'transparent')+';background:'+(on?'#F4F7F1':'transparent');return o;});
+    const mk=(m,i)=>({label:m[0],n:String(m[1]),p:pct(m[1],140),bar:'height:100%;border-radius:6px;width:'+(m[1]/69*100)+'%;background:'+(i===0?'#192B1C':'#1A7200')});
+    const motAll=mot.map((m,i)=>{const o=mk(m,i),on=st.mot===i;o.pick=()=>this.setState({mot:i});o.rowS='grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) 74px;cursor:pointer;padding:6px 8px;margin:0 -8px;border-radius:10px;border:1.5px solid '+(on?'#192B1C':'transparent')+';background:'+(on?'rgba(25,43,28,.07)':'transparent');return o;});
     const mi=st.mot||0,mseed={v:11+mi*17},mr=()=>{mseed.v=(mseed.v*9301+49297)%233280;return mseed.v/233280;},r50=v=>Math.round(v/50)*50,rs=v=>'R$ '+fmt(v);
     const semResp=mi===1||mi===3||mi===7,UFS=['SP','RJ','BA','MG','PE','CE'],nH=Math.min(6,mot[mi][1]);
     const hist=[];for(let k=0;k<nH;k++){const o1=r50(800+mr()*1200),pr=semResp?0:Math.round((o1*(2.2+mr()*2.4))/100)*100,ct=semResp?0:Math.round(pr*(0.9+mr()*0.1)/50)*50,o2=semResp?(mr()<0.5?r50(o1*1.2):0):r50(o1+(ct-o1)*(0.15+mr()*0.25)),ar=mr(),alc=semResp?0:(ar<0.35?2:ar<0.6?1:0),base=o2||o1,ul=alc===2?r50(base*1.2):base,au=mi===5?'sem':mi===4?'nao':(mr()<0.55?'sim':'nao');hist.push({caso:'Caso exemplo '+(k+1),uf:UFS[(k+mi)%6],o1:o1,ct:ct,o2:o2,alc:alc,ul:ul,pr:pr,du:semResp?Math.round(10+mr()*15):Math.round(6+mr()*30),au:au});}
-    const motHist=hist.map(h=>{const dist=h.pr?h.pr-h.ul:0,dp=h.pr?dist/h.pr*100:0;return{caso:h.caso,uf:h.uf,o1:rs(h.o1),ct:h.ct?rs(h.ct):'—',o2:h.o2?rs(h.o2):'—',al:h.alc===2?'Solicitada e aprovada':h.alc===1?'Solicitada':'—',alS:'display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;'+(h.alc===2?'background:#E3F1DC;color:#1A7200':h.alc===1?'background:#FDE737;color:#192B1C':'color:rgba(25,43,28,.5)'),ul:rs(h.ul),pr:h.pr?rs(h.pr):'—',di:h.pr?rs(dist)+' ('+Math.round(dp)+'%)':'—',dS:'font-weight:800;color:'+(!h.pr?'rgba(25,43,28,.5)':dp<25?'#1A7200':dp<45?'#192B1C':'#8A5A00'),du:h.du+' DU',au:h.au==='sim'?'Será tentado em audiência':h.au==='nao'?'Não será tentado':'Sem audiência designada',auS:'display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;'+(h.au==='sim'?'background:#192B1C;color:#C3FF05':'background:#EEF2EE;color:rgba(25,43,28,.65)')};});
+    const motHist=hist.map(h=>{const dist=h.pr?h.pr-h.ul:0,dp=h.pr?dist/h.pr*100:0;return{caso:h.caso,uf:h.uf,o1:rs(h.o1),ct:h.ct?rs(h.ct):'—',o2:h.o2?rs(h.o2):'—',al:h.alc===2?'Solicitada e aprovada':h.alc===1?'Solicitada':'—',alS:'display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;'+(h.alc===2?'background:#D6E3D8;color:#1A7200':h.alc===1?'background:#C3FF05;color:#192B1C':'color:rgba(25,43,28,.5)'),ul:rs(h.ul),pr:h.pr?rs(h.pr):'—',di:h.pr?rs(dist)+' ('+Math.round(dp)+'%)':'—',dS:'font-weight:800;color:'+(!h.pr?'rgba(25,43,28,.5)':dp<25?'#1A7200':dp<45?'#192B1C':'#192B1C'),du:h.du+' DU',au:h.au==='sim'?'Será tentado em audiência':h.au==='nao'?'Não será tentado':'Sem audiência designada',auS:'display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;'+(h.au==='sim'?'background:#192B1C;color:#C3FF05':'background:rgba(25,43,28,.07);color:rgba(25,43,28,.65)')};});
     const hp=hist.filter(h=>h.pr),hd=hp.length?Math.round(hp.reduce((a,h)=>a+(h.pr-h.ul)/h.pr*100,0)/hp.length):0,hdu=Math.round(hist.reduce((a,h)=>a+h.du,0)/hist.length),hau=hist.filter(h=>h.au==='sim').length;
     const motSelNome=mot[mi][0],motHistSub='Amostra de '+nH+' dos '+mot[mi][1]+' casos deste motivo. '+(hp.length?'O último valor ficou em média '+hd+'% abaixo da pretensão da parte. ':'A parte não chegou a informar pretensão. ')+'Do primeiro contato ao último registro foram '+hdu+' DU em média; '+hau+' de '+nH+' ainda serão tentados em audiência. Clique em outro motivo na lista para trocar.';
     const motTop=mot.slice(0,4).concat([['Outros motivos',mot.slice(4).reduce((a,m)=>a+m[1],0)]]).map(mk);
 
     // prazos
-    const stk=a=>{const seg=(v,bg,fg)=>'height:100%;display:'+(v===0?'none':'flex')+';align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:'+fg+';background:'+bg+';width:'+(v/69*100)+'%';return{label:a[0],okS:seg(a[1],'#32E000','#192B1C'),lateS:seg(a[2],'#192B1C','#fff'),noneS:seg(a[3],'#CFCFC4','#192B1C'),ok:a[1]||'',late:a[2]||'',none:a[3]||'',total:String(a[1]+a[2]+a[3])};};
+    const stk=a=>{const seg=(v,bg,fg)=>'height:100%;display:'+(v===0?'none':'flex')+';align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:'+fg+';background:'+bg+';width:'+(v/69*100)+'%';return{label:a[0],okS:seg(a[1],'#32E000','#192B1C'),lateS:seg(a[2],'#192B1C','#fff'),noneS:seg(a[3],'#D6E3D8','#192B1C'),ok:a[1]||'',late:a[2]||'',none:a[3]||'',total:String(a[1]+a[2]+a[3])};};
     const fases=[['Revisão de elegibilidade',0,1,0],['Apto para acordo',0,3,0],['Em contato',12,1,0],['Em negociação',39,1,4],['Aguardando audiência',55,14,0],['Em formalização',2,0,0],['Em cumprimento',22,12,0]].map(stk);
     const bloq=[['Escritório',43,18,0],['Contraparte',45,0,0],['Cliente',22,12,0],['Tribunal',19,1,0],['Alçada',1,1,0],['Não informado',0,0,4]].map(stk);
     const w=v=>'height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;width:'+(v/166*100)+'%;';
@@ -139,7 +178,7 @@ window.NioAco = class extends DCLogic {
     const vals=rows.map(r=>r[ci]);const mx=Math.max.apply(null,vals);const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
     const sorted=rows.slice().sort((a,b)=>mm[4]?b[ci]-a[ci]:a[ci]-b[ci]);
     const rank=sorted.map(r=>{const small=r[1]<10;return{label:r[0],n:String(r[1]),val:mm[3](r[ci]),
-      bar:'height:100%;border-radius:6px;width:'+(r[ci]/mx*100)+'%;background:'+(small?'#CFCFC4':(mm[0]==='at'?'#6B8F71':'#1A7200')),
+      bar:'height:100%;border-radius:6px;width:'+(r[ci]/mx*100)+'%;background:'+(small?'#D6E3D8':(mm[0]==='at'?'#32E000':'#1A7200')),
       avg:'position:absolute;top:-3px;bottom:-3px;left:'+(avg/mx*100)+'%;border-left:2px dashed #192B1C'};});
     const rankTitle=mm[1]+' por '+escDefs.find(d=>d[0]===st.escopo)[1].toLowerCase();
     const best=sorted[0][0];
@@ -152,9 +191,9 @@ window.NioAco = class extends DCLogic {
     const vel=[{l:'Entrada → primeira atuação',d:'2 dias'},{l:'Primeira atuação → oferta',d:'6 dias'},{l:'Oferta → aceite',d:'9 dias'},{l:'Aceite → pagamento',d:'21 dias'}];
 
     // recusas
-    const sd=[['Inelegíveis',185,'#192B1C'],['Sem oferta · outros motivos',112,'#6B8F71'],['Recusado · encerrado',77,'#A7AC98'],['Recusado · vai para audiência',60,'#FDE737'],['Sem acordo após aceite',3,'#CFCFC4']];
+    const sd=[['Inelegíveis',185,'#192B1C'],['Sem oferta · outros motivos',112,'#1A7200'],['Recusado · encerrado',77,'#A7AC98'],['Recusado · vai para audiência',60,'#C3FF05'],['Sem acordo após aceite',3,'#D6E3D8']];
     const stot=sd.reduce((a,s)=>a+s[1],0);
-    const saidas=sd.map(s=>({label:s[0],n:String(s[1]),style:'height:100%;display:flex;align-items:center;justify-content:center;background:'+s[2]+';width:'+(s[1]/stot*100)+'%;color:'+(s[1]<20?'transparent':(s[2]==='#FDE737'||s[2]==='#CFCFC4'?'#192B1C':'#fff')),dot:'width:12px;height:12px;border-radius:3px;background:'+s[2]}));
+    const saidas=sd.map(s=>({label:s[0],n:String(s[1]),style:'height:100%;display:flex;align-items:center;justify-content:center;background:'+s[2]+';width:'+(s[1]/stot*100)+'%;color:'+(s[1]<20?'transparent':(s[2]==='#C3FF05'||s[2]==='#D6E3D8'||s[2]==='#A7AC98'?'#192B1C':'#fff')),dot:'width:12px;height:12px;border-radius:3px;background:'+s[2]}));
     const mu=[['SP',.55,.22,.15,.08],['RJ',.48,.30,.12,.10],['BA',.40,.35,.15,.10],['MG',.60,.18,.14,.08]];
     const muc=[{style:hc,t:''}].concat(['Valor','Sem resposta','Aguardar sentença','Outros'].map(t=>({style:hc+'justify-content:center;text-align:center;font-size:10.5px',t:t})));
     mu.forEach(r=>{muc.push({style:'padding:11px 8px;font-weight:700',t:r[0]});for(let i=1;i<5;i++){const t=r[i];muc.push({style:'padding:11px 8px;text-align:center;font-weight:700;border-radius:6px;background:rgba(25,43,28,'+(0.08+t*1.1)+');color:'+(t>0.3?'#fff':'#192B1C'),t:Math.round(t*100)+'%'});}});
@@ -197,8 +236,24 @@ window.NioAco = class extends DCLogic {
       {l:'Tempo médio para fechar acordo',v:'17 dias',s:'da entrada na Central ao aceite',y:[21,19,17,15,14]},
       {l:'Submetidos em até 15 dias',v:'62%',s:'após o último subsídio · 113 de 182 casos',y:[.55,.58,.62,.66,.70]}
     ];
-    const kpA=kpD.map(d=>{const y=d.y,n=y.length,lo=Math.min.apply(null,y),hi=Math.max.apply(null,y),r=(hi-lo)||1;const P=y.map((v,i)=>[(i*120/(n-1)).toFixed(1),(27-(v-lo)/r*24).toFixed(1)]);const line='M'+P.map(p=>p.join(',')).join(' L');return{label:d.l,value:d.v,sub:d.s,line:line,area:line+' L120,30 L0,30 Z'};});
-    const bandD=[['0-5 dias','#1A7200','#fff'],['6-10','#6B8F71','#fff'],['11-15','#93DACF','#192B1C'],['16-30','#CFCFC4','#192B1C'],['31-45','#FDE737','#192B1C'],['45+','#192B1C','#fff']];
+    const kpF=[
+      {l:'Acordos fechados',v:'73',s:'de 191 negociados',y:[12,19,21,15,6]},
+      {l:'Ticket médio de acordo',v:'R$ 3.150',s:'73 acordos pagos · R$ 230 mil no total',y:[3300,3200,3100,3050,3150]},
+      {l:'Ticket médio de condenação',v:'R$ 4.800',s:'mesmo UF e subobjeto',y:[4600,4700,4800,4900,4800]},
+      {l:'Economia por acordo',v:'34%',s:'mediana R$ 1.380',y:[.31,.33,.34,.35,.34]},
+      {l:'Economia total',v:'R$ 312 mil',s:'acordos pagos vs condenação média',y:[40,110,190,260,312]},
+      {l:'Economia acumulada vs alçada',v:'R$ 218 mil',s:'alçada menos valor do acordo, somados',y:[22,63,111,168,218]}
+    ];
+    if(AX){const k=AX.kp,R=v=>'R$ '+Math.round(v).toLocaleString('pt-BR'),P=v=>Math.round(v*100)+'%';
+      kpD[0].v=fmt(k.fech);kpD[0].s='de '+fmt(k.neg)+' submetidos para negociação';kpD[0].y=k.yF;
+      kpD[1].v=k.neg?P(k.fech/k.neg):'—';kpD[1].s='acordos fechados ÷ submetidos';kpD[1].y=k.yC;
+      kpD[2].v=k.tk?R(k.tk):'sem base';kpD[2].s=R(k.tkTot)+' em acordos fechados';kpD[2].y=k.yT;
+      kpD[3].v=k.eco?R(k.eco):'sem base';kpD[3].s='alçada menos valor do acordo, somados';kpD[3].y=k.yE;
+      kpD[4].v=k.tm?Math.round(k.tm)+' dias':'—';kpD[4].s='da entrada na Central ao encerramento do acordo';kpD[4].y=k.yM;
+      kpD[5].v=k.p15d?P(k.p15):'—';kpD[5].s='após o último subsídio · '+fmt(k.p15n)+' de '+fmt(k.p15d)+' casos';kpD[5].y=k.yP;
+    }
+    const kpA=(st.tab===5?kpF:kpD).map(d=>{const y=d.y,n=y.length,lo=Math.min.apply(null,y),hi=Math.max.apply(null,y),r=(hi-lo)||1;const P=y.map((v,i)=>[i*120/(n-1),27-(v-lo)/r*24]),q=a=>a.map(x=>x.toFixed(1)).join(',');let line='M'+q(P[0]);for(let i=0;i<n-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;line+=' C'+q([p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6])+' '+q([p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6])+' '+q(p2);}return{label:d.l,value:d.v,sub:d.s,line:line,area:line+' L120,30 L0,30 Z'};});
+    const bandD=[['0-5 dias','#1A7200','#fff'],['6-10','#32E000','#192B1C'],['11-15','#C3FF05','#192B1C'],['16-30','#D6E3D8','#192B1C'],['31-45','#A7AC98','#192B1C'],['45+','#192B1C','#fff']];
     const subD=[['Out/26',88,[34,26,16,14,6,4]],['Nov/26',73,[38,27,15,12,5,3]],['Dez/26 (até 07/12)',30,[47,30,14,7,2,0]]];
     const subCols=subD.map(m=>({label:m[0],n:fmt(m[1])+' casos',segs:m[2].map((v,i)=>({style:'height:'+v+'%;background:'+bandD[i][1]+';color:'+bandD[i][2]+';display:'+(v===0?'none':'flex')+';align-items:center;justify-content:center;font-size:11.5px;font-weight:800',t:v>=5?v+'%':''}))}));
     const subLeg=bandD.map(b=>({label:b[0],bg:'background:'+b[1]}));
@@ -211,10 +266,10 @@ window.NioAco = class extends DCLogic {
     const vb=c=>c.ac===0?'Sem acordo':c.ac<2000?'Até R$ 2 mil':c.ac<4000?'R$ 2–4 mil':c.ac<6000?'R$ 4–6 mil':'Acima de R$ 6 mil';
     const qbD={uf:['UF',['SP','RJ','BA','MG','Outros'],c=>c.uf],sub:['Subobjeto',['Ausência de interrupção','Cobrança em duplicidade','Negativação indevida','Instalação não realizada'],c=>c.sub],esc:['Escritório',['Fragata','Malta','Miranda Mafra'],c=>c.off],val:['Faixa de valor do acordo',['Sem acordo','Até R$ 2 mil','R$ 2–4 mil','R$ 4–6 mil','Acima de R$ 6 mil'],vb]};
     const qbBtns=Object.keys(qbD).map(k=>({label:qbD[k][0],pick:()=>this.setState({qb:k}),style:pill(qb===k)}));
-    const eCol=['#1A7200','#32E000','#93DACF','#6B8F71','#CFCFC4','#FDE737'];
+    const eCol=['#1A7200','#32E000','#A7AC98','#192B1C','#D6E3D8','#C3FF05'];
     const eCats=qbD[qb][1],eKey=qbD[qb][2];
-    const colOf=i=>qb==='val'?['#CFCFC4','#93DACF','#32E000','#1A7200','#192B1C'][i]:eCol[i%eCol.length];
-    const txtOf=i=>{const c=colOf(i);return (c==='#CFCFC4'||c==='#93DACF'||c==='#32E000'||c==='#FDE737')?'#192B1C':'#fff';};
+    const colOf=i=>qb==='val'?['#D6E3D8','#C3FF05','#32E000','#1A7200','#192B1C'][i]:eCol[i%eCol.length];
+    const txtOf=i=>{const c=colOf(i);return (c==='#D6E3D8'||c==='#A7AC98'||c==='#32E000'||c==='#C3FF05')?'#192B1C':'#fff';};
     const eb={};let eTot=0,eAc=0;
     encD.forEach(c=>{if(sEsc!=='Todos'&&c.off!==sEsc)return;const k=bucket(c.d,st.gran);const o=eb[k.st]||(eb[k.st]={st:k.st,label:k.label,title:k.title,n:{},t:0});const cat=eKey(c);o.n[cat]=(o.n[cat]||0)+1;o.t++;eTot++;if(c.ac>0)eAc++;});
     const ebs=Object.keys(eb).map(k=>eb[k]).sort((a,b)=>a.st-b.st);const eMx=Math.max.apply(null,ebs.map(b=>b.t).concat([1])),eBH=190;
@@ -238,15 +293,15 @@ window.NioAco = class extends DCLogic {
     const cuXL=[0,15,30,45,60].map(d=>({t:d+(d===0?'':' dias'),s:'position:absolute;left:'+cuX(d)+'%;transform:translateX(-50%);font-size:11px;font-weight:600;color:rgba(25,43,28,.55)'}));
     const cuLeg=cuD.map(s=>({label:s[0]+' · em 15 dias: '+cuP(s[2][1][1]),bg:'background:'+s[1]}));
     const cuW=[.24,.21,.16,.12,.09,.07,.06,.05];
-    const cuWB=cuW.map((v,i)=>({t:cuP(v),l:'Sem '+(i+1),bar:'width:100%;border-radius:8px 8px 0 0;background:'+(i<2?'#1A7200':'#6B8F71')+';height:'+(v/.3*100).toFixed(1)+'%'}));
+    const cuWB=cuW.map((v,i)=>({t:cuP(v),l:'Sem '+(i+1),bar:'width:100%;border-radius:8px 8px 0 0;background:'+(i<2?'#1A7200':'#192B1C')+';height:'+(v/.3*100).toFixed(1)+'%'}));
     const cuAD='display:'+(cu==='acum'?'block':'none'),cuSD='display:'+(cu==='sem'?'block':'none');
     const cuSub=cu==='acum'?'% de casos negociados com acordo fechado, por dias desde a submissão. Uma linha por quinzena de submissão.':'45% dos acordos fecham em até 14 dias da submissão e 73% em até 28. % dos acordos fechados, por semana desde a submissão.';
     const cuTip=cu==='acum'?'Cada linha é uma quinzena de submissão e mostra a % acumulada de casos com acordo fechado a cada dia. A linha só vai até a idade da quinzena; as mais recentes entram quando completam 15 dias. A linha tracejada marca 15 dias.':'Dos acordos fechados, em que semana depois da submissão cada um fechou. As duas primeiras semanas, em verde-escuro, somam 45%. Soma 100%.';
-    return{vwBtns:vwBtns,qbBtns:qbBtns,encCols:encCols,encLeg:encLeg,encTitle:encTitle,encSub:encSub,entDisp:entDisp,encDisp:encDisp,entDisp2:entDisp2,cmBtns:cmBtns,cohSub:cohSub,cuBtns:cuBtns,cuSub:cuSub,cuTip:cuTip,cuAD:cuAD,cuSD:cuSD,cuLines:cuLines,cuEnds:cuEnds,cuYL:cuYL,cuGrid:cuGrid,cuXL:cuXL,cuLeg:cuLeg,cuWB:cuWB,cohGS:cohGS,fls:fls,subCols:subCols,subLeg:subLeg,cohC:cohOut,kpA:kpA,evoCols:evoCols,baseBtns:baseBtns,granBtns:granBtns,scaleBtns:scaleBtns,evoTitle:evoTitle,evoSub:evoSub,entSegs:entSegs2,entHead:entHead2,fcount:fmt(fN),entCheck:entCheck,
+    return{posData:API&&API.atualizado_em?new Date(API.atualizado_em).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):'07/12/2026',ilS:AX?'display:none':'',vwBtns:vwBtns,qbBtns:qbBtns,encCols:encCols,encLeg:encLeg,encTitle:encTitle,encSub:encSub,entDisp:entDisp,encDisp:encDisp,entDisp2:entDisp2,cmBtns:cmBtns,cohSub:cohSub,cuBtns:cuBtns,cuSub:cuSub,cuTip:cuTip,cuAD:cuAD,cuSD:cuSD,cuLines:cuLines,cuEnds:cuEnds,cuYL:cuYL,cuGrid:cuGrid,cuXL:cuXL,cuLeg:cuLeg,cuWB:cuWB,cohGS:cohGS,fls:fls,subCols:subCols,subLeg:subLeg,cohC:cohOut,kpA:kpA,evoCols:evoCols,baseBtns:baseBtns,granBtns:granBtns,scaleBtns:scaleBtns,evoTitle:evoTitle,evoSub:evoSub,entSegs:entSegs2,entHead:entHead2,fcount:fmt(fN),entCheck:entCheck,
       tipOn:tipOn,tipStyle:tipStyle,tipTitle:tipTitle,tipNarr:tipNarr,tipRows:tipRows,filtros:filtros,chips:filtros.filter(f=>!/^Tod/.test(f.v)).map(f=>({label:f.l+': '+f.v,chipS:'background:#D6E3D8;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:700;display:inline-flex;gap:8px;align-items:center;border:0;font-family:inherit;color:#192B1C;'+'cursor:default',pick:()=>{}})).concat(fq?[{label:(st.base==='ent'?'Entrada: ':'Subsídio: ')+fq.t+(fq.kl?' · '+fq.kl:'')+'  ×',chipS:'background:#192B1C;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:700;display:inline-flex;gap:8px;align-items:center;border:0;font-family:inherit;color:#fff;'+'cursor:pointer',pick:()=>this.setState({fq:null})}]:[]),tabs:tabs,eyebrow:heads[st.tab][0],headline:heads[st.tab][1],
-      t1:st.tab===1,t2:st.tab===2,t3:st.tab===3,t4:st.tab===4,t5:st.tab===5,t6:st.tab===6,
+      t1:st.tab===1,t2:st.tab===2,t3:st.tab===3,t4:st.tab===4,t5:st.tab===5,
       links:links,nodes:nodes,readout:readout,motTop:motTop,motAll:motAll,fases:fases,bloq:bloq,safras:safras,
-      s1:w(130)+'background:#32E000;color:#192B1C',s2:w(32)+'background:#192B1C;color:#fff',s3:w(4)+'background:#CFCFC4',
+      s1:w(130)+'background:#32E000;color:#192B1C',s2:w(32)+'background:#192B1C;color:#fff',s3:w(4)+'background:#D6E3D8',
       go2:()=>this.setState({tab:2}),go4:()=>this.setState({tab:4}),
       escopos:escopos,metricas:metricas,rank:rank,rankTitle:rankTitle,rankSub:rankSub,avgTxt:avgTxt,matriz:mat,fech:fech,vel:vel,
       saidas:saidas,motUf:muc,motSelNome:motSelNome,motHistSub:motHistSub,motHist:motHist,finK:finK,evoA:evoA,evoC:evoC,pts:pts,grid:grid,tgBtns:tgBtns,tpBtns:tpBtns,finTab:finTab,defs:defsT};

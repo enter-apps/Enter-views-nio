@@ -65,5 +65,11 @@ def test_acordos_caso_e_submissao():
     ev = [A.evento_row(dict(id="1", acordo_id="10", ts="2026-10-08T10:00:00+00:00", evento="criado", para="Revisão de elegibilidade")),
           A.evento_row(dict(id="2", acordo_id="10", ts="2026-10-09T10:00:00+00:00", evento="task_concluida", para="Apto para acordo", tipo="elegibilidade")),
           A.evento_row(dict(id="3", acordo_id="10", ts="2026-10-12T10:00:00+00:00", evento="task_concluida", para="Apto para acordo", tipo="elegibilidade"))]
-    assert A.enriquece_caso(ev)["submetido_em"].day == 9
+    r0 = A.enriquece_caso(ev, c)
+    assert r0["apto_em"].day == 9 and r0["submetido_em"] is None      # só elegibilidade: ainda não submetido
+    ev.append(A.evento_row(dict(id="4", acordo_id="10", ts="2026-10-15T10:00:00+00:00", evento="update", para="Em contato", tipo="tentativa")))
+    r1 = A.enriquece_caso(ev, c)
+    assert r1["submetido_em"].day == 15 and r1["tem_proposta"] is True and r1["sem_acao_registrada"] is False
+    vazio = dict(fase="Encerrado sem acordo", tentativas=0, motivo_recusa=None)
+    assert A.enriquece_caso([], vazio)["sem_acao_registrada"] is True
     assert A.enriquece_caso([])["submetido_em"] is None

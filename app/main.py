@@ -107,7 +107,7 @@ def home(user=Depends(require_user)):
 import csv, io
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from etl.dates import dias_uteis
+from etl.dates import dias_uteis, FERIADOS
 
 _cache2 = {}
 
@@ -143,7 +143,8 @@ def _servir(request, job, chave, montar):
 
 SUB_CASOS_COLS = ["id_processo","cnj","categoria","n_principal","n_complementar","pendente","pendente_tipo","pendente_desde",
                   "operador","principal_cadastro_em","principal_disponibilizado_em","dias_principal_du",
-                  "dias_escritorio_du","dias_operador_du","elegivel","celula","uf","objeto","sub_objeto"]
+                  "dias_escritorio_du","dias_operador_du","principal_status","compl_status","n_compl_validos","compl_primeira_em",
+                  "conclusao","causa_real","escritorio","elegivel","celula","uf","objeto","sub_objeto"]
 TAREFA_COLS = ["task_id","cnj","id_processo","tipo","status","prazo"]
 
 
@@ -151,10 +152,11 @@ def _montar_subsidios(cur):
     # casos já unidos ao snapshot de Entradas (elegibilidade, célula, UF, objeto): o filtro roda no navegador
     casos, n = _colunar(cur, """select s.id_processo, s.cnj, s.categoria, s.n_principal, s.n_complementar, s.pendente, s.pendente_tipo,
                   s.pendente_desde, s.operador, s.principal_cadastro_em, s.principal_disponibilizado_em, s.dias_principal_du,
-                  s.dias_escritorio_du, s.dias_operador_du, coalesce(e.elegivel, false), e.celula, e.uf, e.objeto, e.sub_objeto
+                  s.dias_escritorio_du, s.dias_operador_du, s.principal_status, s.compl_status, s.n_compl_validos, s.compl_primeira_em,
+                  s.conclusao, s.causa_real, s.escritorio, coalesce(e.elegivel, false), e.celula, e.uf, e.objeto, e.sub_objeto
                   from subsidios_casos_snapshot s left join entradas_snapshot e using (id_processo) order by s.id_processo""", SUB_CASOS_COLS)
     tarefas, nt = _colunar(cur, "select task_id, cnj, id_processo, tipo, status, prazo from tarefas_snapshot order by prazo", TAREFA_COLS)
-    return {"n": n, "casos": casos, "n_tarefas": nt, "tarefas": tarefas}
+    return {"n": n, "casos": casos, "n_tarefas": nt, "tarefas": tarefas, "feriados": sorted(d.isoformat() for d in FERIADOS)}
 
 
 @app.get("/api/subsidios")
@@ -164,16 +166,17 @@ def subsidios(request: Request, user=Depends(require_user)):
 
 AC_COLS = ["acordo_id","cnj","escritorio","fase","fase_ordem","rito","uf","assunto","origem","entrada_em","encerrado_em",
            "desfecho","motivo_recusa","tentativas","proposta_1","proposta_ultima","contra_ultima","valor_final","alcada_efetiva",
-           "alcada_aprovada","audiencia_em","arquivado","submetido_em","elegivel","sub_objeto"]
+           "alcada_aprovada","audiencia_em","arquivado","submetido_em","apto_em","tem_proposta","sem_acao_registrada","elegivel","sub_objeto","valor_pago","subsidio_disp_em"]
 EV_COLS_API = ["acordo_id","ts","evento","de_fase","para_fase","tipo","valor","resultado","motivo","tentativa_n"]
 
 
 def _montar_acordos(cur):
     casos, n = _colunar(cur, """select a.acordo_id, a.cnj, a.escritorio, a.fase, a.fase_ordem, a.rito, coalesce(a.uf, e.uf), a.assunto, a.origem,
                   a.entrada_em, a.encerrado_em, a.desfecho, a.motivo_recusa, a.tentativas, a.proposta_1, a.proposta_ultima,
-                  a.contra_ultima, a.valor_final, a.alcada_efetiva, a.alcada_aprovada, a.audiencia_em, a.arquivado, a.submetido_em,
-                  e.elegivel, e.sub_objeto
+                  a.contra_ultima, a.valor_final, a.alcada_efetiva, a.alcada_aprovada, a.audiencia_em, a.arquivado, a.submetido_em, a.apto_em, a.tem_proposta, a.sem_acao_registrada,
+                  e.elegivel, e.sub_objeto, e.valor_pago, sd.principal_disponibilizado_em
                   from acordos_casos_snapshot a left join lateral (select * from entradas_snapshot x where regexp_replace(x.cnj,'\\D','','g') = a.cnj_digitos limit 1) e on true
+                  left join lateral (select principal_disponibilizado_em from subsidios_casos_snapshot z where regexp_replace(z.cnj,'\\D','','g') = a.cnj_digitos limit 1) sd on true
                   where not a.excluido order by a.entrada_em""", AC_COLS)
     eventos, ne = _colunar(cur, """select v.acordo_id, v.ts, v.evento, v.de_fase, v.para_fase, v.tipo, v.valor, v.resultado, v.motivo, v.tentativa_n
                   from acordos_eventos_snapshot v join acordos_casos_snapshot a using (acordo_id) where not a.excluido

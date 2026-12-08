@@ -32,3 +32,6 @@ button:focus-visible,a:focus-visible{outline:2px solid #32E000;outline-offset:2p
 .ilus{display:inline-flex;align-items:center;margin-left:10px;background:#D6E3D8;color:#192B1C;border:1px solid #6B8F71;border-radius:999px;padding:2px 9px;font:800 10px/1.4 'Plus Jakarta Sans',Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
 .lnk{margin-top:16px;border:0;background:none;padding:0;font-weight:800;font-size:13px;color:#1A7200;cursor:pointer;text-decoration:underline}
 .nio-col .nio-tip{position:absolute;top:0;width:236px;background:#192B1C;color:#F8F7F0;border-radius:12px;padding:10px 12px;font:500 12px/1.45 'Plus Jakarta Sans',Arial,sans-serif;box-shadow:0 12px 28px rgba(25,43,28,.3);z-index:30;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .1s}
+.ilus{display:inline-flex;align-items:center;margin-left:10px;background:#D6E3D8;color:#192B1C;border:1px solid #1A7200;border-radius:999px;padding:2px 9px;font:800 10px/1.4 'Plus Jakarta Sans',Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
+.avisoilus{margin-top:20px;background:#D6E3D8;border:1px solid #1A7200;border-radius:16px;padding:14px 18px;color:#192B1C;font-size:14px;line-height:1.5}
+

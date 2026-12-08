@@ -28,10 +28,10 @@ REQUIRED_BASE_COLS = {
     "produto", "objeto", "sub_objeto", "tipo_de_acao", "rito", "valor_causa",
     "advogado_adverso", "data_input", "data_do_fato_gerador", "juiz",
 }
-OPTIONAL_BASE_COLS = {"tipo_encerramento"}   # entra quando a coluna for carregada
+OPTIONAL_BASE_COLS = {"tipo_encerramento", "valor_pago"}   # entra quando a coluna for carregada
 REQUIRED_SUBS_COLS = {"id_processo", "causa_real", "data_de_disponibilizacao_do_subsidio"}
 
-CODE_VERSION = "v6"   # muda quando a transformação muda: força recarga mesmo sem carga nova na origem
+CODE_VERSION = "v7"   # muda quando a transformação muda: força recarga mesmo sem carga nova na origem
 
 # Extrator da petição inicial (documents_service). Cada campo vira um bit no mesmo índice que o front usa (pedDef.L / pedDef.ASS).
 PETICAO_SLUG = "analise_de_peticao_nio"
