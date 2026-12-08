@@ -10,8 +10,8 @@ SUBS_COLS = ["id_subsidio","id_processo","cnj","tipo","status","disponibilizado"
              "disponibilizado_em","encerrado_em","operador","celula","causa_real","objeto","subobjeto","status_norm","conclusao","escritorio","row_hash"]
 CASOS_COLS = ["id_processo","cnj","categoria","n_principal","n_complementar","pendente","pendente_tipo","pendente_desde",
               "operador","principal_cadastro_em","principal_disponibilizado_em","dias_principal_du",
-              "dias_escritorio_du","dias_operador_du","principal_status","compl_status","n_compl_validos","compl_primeira_em",
-              "conclusao","causa_real","escritorio","row_hash"]
+              "dias_escritorio_du","dias_operador_du","principal_status","compl_status","n_compl_validos","compl_primeira_em","compl_disponibilizado_em",
+              "conclusao","causa_real","escritorio","sp_disp","sp_pend","sp_ind","sp_canc","sc_disp","sc_pend","sc_ind","sc_canc","row_hash"]
 TAREFAS_COLS = ["task_id","cnj","cnj_digitos","id_processo","tipo","status","prazo","row_hash"]
 TZ = ZoneInfo("America/Sao_Paulo")
 

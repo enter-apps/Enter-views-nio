@@ -65,6 +65,7 @@ def resumo_caso(subs):
         compl_status=_status_grupo(compls),
         n_compl_validos=len(nao_canc),
         compl_primeira_em=min((c["cadastro_em"] for c in nao_canc if c["cadastro_em"]), default=None),
+        compl_disponibilizado_em=max((c["disponibilizado_em"] for c in nao_canc if c["disponibilizado_em"]), default=None),
         conclusao=(ref or {}).get("conclusao"), causa_real=(ref or {}).get("causa_real"),
         escritorio=(ref or {}).get("escritorio"),
         n_principal=len(principais), n_complementar=len(compls),
@@ -76,6 +77,10 @@ def resumo_caso(subs):
         principal_disponibilizado_em=p0["disponibilizado_em"] if p0 else None,
         dias_principal_du=dias_uteis(p0["cadastro_em"], p0["disponibilizado_em"]) if p0 else None,
     )
+    # Subsídios por tipo e status (contagem de subsídios, não de casos)
+    for pref, grupo in (("sp", principais), ("sc", compls)):
+        for k, nome in (("disp", "disponibilizado"), ("pend", "pendente"), ("ind", "indisponivel"), ("canc", "cancelado")):
+            out[f"{pref}_{k}"] = sum(1 for x in grupo if x["status_norm"] == nome)
     # Ciclos complementares: escritório = (disponibilização anterior -> nova solicitação); operador = (nova solicitação -> nova disponibilização)
     anterior = p0["disponibilizado_em"] if p0 else None
     esc, ope = [], []

@@ -95,7 +95,15 @@ def entradas(request: Request, user=Depends(require_user)):
 
 
 _STATIC = pathlib.Path(__file__).parent / "static"
-app.mount("/static", StaticFiles(directory=_STATIC), name="static")
+class _StaticSemCache(StaticFiles):
+    """Arquivos do front sempre revalidam (ETag): quem já abriu o app não fica com JS antigo misturado ao index novo."""
+    async def get_response(self, path, scope):
+        resp = await super().get_response(path, scope)
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
+
+
+app.mount("/static", _StaticSemCache(directory=_STATIC), name="static")
 
 
 @app.get("/")
@@ -143,8 +151,8 @@ def _servir(request, job, chave, montar):
 
 SUB_CASOS_COLS = ["id_processo","cnj","categoria","n_principal","n_complementar","pendente","pendente_tipo","pendente_desde",
                   "operador","principal_cadastro_em","principal_disponibilizado_em","dias_principal_du",
-                  "dias_escritorio_du","dias_operador_du","principal_status","compl_status","n_compl_validos","compl_primeira_em",
-                  "conclusao","causa_real","escritorio","elegivel","celula","uf","objeto","sub_objeto"]
+                  "dias_escritorio_du","dias_operador_du","principal_status","compl_status","n_compl_validos","compl_primeira_em","compl_disponibilizado_em",
+                  "conclusao","causa_real","escritorio","sp_disp","sp_pend","sp_ind","sp_canc","sc_disp","sc_pend","sc_ind","sc_canc","elegivel","celula","uf","objeto","sub_objeto","data_entrada","valor_pago"]
 TAREFA_COLS = ["task_id","cnj","id_processo","tipo","status","prazo"]
 
 
@@ -152,8 +160,8 @@ def _montar_subsidios(cur):
     # casos já unidos ao snapshot de Entradas (elegibilidade, célula, UF, objeto): o filtro roda no navegador
     casos, n = _colunar(cur, """select s.id_processo, s.cnj, s.categoria, s.n_principal, s.n_complementar, s.pendente, s.pendente_tipo,
                   s.pendente_desde, s.operador, s.principal_cadastro_em, s.principal_disponibilizado_em, s.dias_principal_du,
-                  s.dias_escritorio_du, s.dias_operador_du, s.principal_status, s.compl_status, s.n_compl_validos, s.compl_primeira_em,
-                  s.conclusao, s.causa_real, s.escritorio, coalesce(e.elegivel, false), e.celula, e.uf, e.objeto, e.sub_objeto
+                  s.dias_escritorio_du, s.dias_operador_du, s.principal_status, s.compl_status, s.n_compl_validos, s.compl_primeira_em, s.compl_disponibilizado_em,
+                  s.conclusao, s.causa_real, s.escritorio, s.sp_disp, s.sp_pend, s.sp_ind, s.sp_canc, s.sc_disp, s.sc_pend, s.sc_ind, s.sc_canc, coalesce(e.elegivel, false), e.celula, e.uf, e.objeto, e.sub_objeto, e.data_entrada, e.valor_pago
                   from subsidios_casos_snapshot s left join entradas_snapshot e using (id_processo) order by s.id_processo""", SUB_CASOS_COLS)
     tarefas, nt = _colunar(cur, "select task_id, cnj, id_processo, tipo, status, prazo from tarefas_snapshot order by prazo", TAREFA_COLS)
     return {"n": n, "casos": casos, "n_tarefas": nt, "tarefas": tarefas, "feriados": sorted(d.isoformat() for d in FERIADOS)}
