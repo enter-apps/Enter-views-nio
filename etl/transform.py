@@ -86,6 +86,17 @@ def alegacoes_subobjetos(conteudo):
     return alg, sob, bool(sob >> ix[config.SUBOBJETO_RISCO] & 1)
 
 
+def trecho_risco(conteudo, limite=1200):
+    """Trecho da petição inicial sobre área de risco (subobjeto area-de-risco do nio_subobjetos), com espaços normalizados.
+    None se o documento não é só a petição ou se o extrator não trouxe trecho para esse subobjeto."""
+    if not conteudo or conteudo.get("estritamente_peticao_inicial") is not True:
+        return None
+    t = " ".join(str(conteudo.get("trecho_risco") or "").split())
+    if not t:
+        return None
+    return t if len(t) <= limite else t[:limite].rsplit(" ", 1)[0] + "…"
+
+
 def eh_elegivel(tipo_encerramento, orgao):
     """Remove só: tipo FALHA/RECURSO ou órgão contendo PROCON. Status atual vale."""
     if norm(tipo_encerramento) in config.TIPOS_NAO_ELEGIVEIS:

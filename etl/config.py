@@ -31,7 +31,7 @@ REQUIRED_BASE_COLS = {
 OPTIONAL_BASE_COLS = {"tipo_encerramento", "valor_pago"}   # entra quando a coluna for carregada
 REQUIRED_SUBS_COLS = {"id_processo", "causa_real", "data_de_disponibilizacao_do_subsidio"}
 
-CODE_VERSION = "v8"   # muda quando a transformação muda: força recarga mesmo sem carga nova na origem
+CODE_VERSION = "v9"   # muda quando a transformação muda: força recarga mesmo sem carga nova na origem
 
 # Extrator da petição inicial (documents_service). Cada campo vira um bit no mesmo índice que o front usa (pedDef.L / pedDef.ASS).
 PETICAO_SLUG = "analise_de_peticao_nio"

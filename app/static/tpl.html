@@ -45,6 +45,7 @@
  <div style="font-weight:800;font-size:15px;white-space:nowrap">{{countText}} <span style="font-weight:500;font-size:12px;color:rgba(25,43,28,.6)">processos</span></div>
  <div style="width:1px;height:24px;background:rgba(25,43,28,.14)"></div>
  <button onClick="{{riskPick}}" role="switch" title="Filtra todos os gráficos e cards: processos em que os subsídios ou o autor alegam área de risco" style="{{riskBtn}}"><span style="{{riskTrack}}"><span style="{{riskKnob}}"></span></span>{{riskLbl}}</button><template data-if="showRk"><span style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center"><template data-for="rkOpts" data-as="l"><button onClick="{{l.pick}}" style="{{l.style}}"><span style="{{l.dot}}"></span>{{l.label}}</button></template></span></template>
+ <select onchange="{{subPick}}" aria-label="Filtrar por subobjeto" title="Escolha um ou mais subobjetos; cada escolha entra ou sai do filtro" style="border:1px solid rgba(25,43,28,.2);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;background:#fff;color:#192B1C;font-family:inherit;cursor:pointer;max-width:260px"><template data-for="subOpts" data-as="o"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></template></select>
  <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;align-items:center;min-width:240px">
   <template data-for="chips" data-as="c">
    <span style="background:#D6E3D8;border-radius:999px;padding:5px 6px 5px 14px;font-size:12px;font-weight:700;display:inline-flex;gap:8px;align-items:center">{{c.label}}<button aria-label="Remover filtro" onClick="{{c.remove}}" style="border:0;background:rgba(25,43,28,.15);width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:12px;line-height:1;padding:0">×</button></span>
@@ -355,11 +356,12 @@
    </section>
    <template data-if="dwExShow">
    <section style="background:#fff;border-radius:18px;border:1px solid rgba(25,43,28,.08);box-shadow:0 1px 2px rgba(25,43,28,.05);padding:18px 20px;margin-top:14px">
-    <h3 style="margin:0;font-size:16px;font-weight:800;letter-spacing:-0.01em;display:flex;align-items:center"><span style="width:5px;height:16px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200);margin-right:10px"></span>Exemplo de petição<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Aparece quando uma mesma narrativa se repete em muitos processos da seleção atual. Muda conforme os filtros.</span></span></h3>
+    <h3 style="margin:0;font-size:16px;font-weight:800;letter-spacing:-0.01em;display:flex;align-items:center"><span style="width:5px;height:16px;border-radius:4px;background:linear-gradient(180deg,#32E000,#1A7200);margin-right:10px"></span>Trecho da petição · área de risco<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Aparece só quando a seleção atual tem processos com área de risco alegada na petição inicial. Mostra o trecho da própria petição que trata do tema, para entender que tipo de caso é. O botão abre a aba de subsídios do caso na plataforma, onde está o dossiê de fogo cruzado. Muda conforme os filtros.</span></span></h3>
     <div style="background:#F8F7F0;border-radius:14px;padding:14px 16px;margin-top:12px">
      <div style="font-size:13px;font-weight:800">{{dwExTitle}}</div>
      <div style="font-size:11.5px;color:rgba(25,43,28,.6);margin-top:2px">{{dwExMeta}}</div>
      <div style="margin-top:10px;padding:2px 0 2px 14px;border-left:4px solid #32E000;font-size:13px;line-height:1.6;font-style:italic">{{dwExText}}</div>
+     <template data-if="dwExLinkShow"><a href="{{dwExLink}}" target="_blank" rel="noopener" style="margin-top:12px;margin-right:8px;border:1.5px solid #1A7200;color:#1A7200;background:#fff;border-radius:999px;padding:7px 16px;font-weight:800;font-size:12.5px;text-decoration:none;display:inline-flex;align-items:center;gap:8px">Abrir subsídios do caso na plataforma<span aria-hidden="true">↗</span></a></template>
      <button onClick="{{exportPick}}" style="margin-top:12px;border:0;background:#192B1C;color:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:8px"><span aria-hidden="true" style="color:#32E000">↓</span>Baixar os CNJs da seleção (xlsx)</button>
     </div>
    </section>

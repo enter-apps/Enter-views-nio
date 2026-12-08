@@ -3,7 +3,7 @@ Filtros rodam no navegador; o servidor só serve dados já prontos (consulta bar
 import hashlib, json, os
 import psycopg
 from psycopg_pool import ConnectionPool
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Body, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -92,6 +92,19 @@ def entradas(request: Request, user=Depends(require_user)):
         return Response(status_code=304, headers={"ETag": _cache["etag"]})
     return Response(_cache["body"], media_type="application/json",
                     headers={"ETag": _cache["etag"], "Cache-Control": "private, max-age=60"})
+
+
+@app.post("/api/entradas/trechos-risco")
+def trechos_risco(body: dict = Body(...), user=Depends(require_user)):
+    """Trecho da petição inicial sobre área de risco para alguns CNJs da seleção (o texto não vai no snapshot completo:
+    pesaria vários MB). Devolve até 5 trechos, dos CNJs pedidos (no máximo 200) que têm o subobjeto area-de-risco."""
+    cnjs = [str(x) for x in (body.get("cnjs") or [])][:200]
+    if not cnjs:
+        return {"itens": []}
+    with pool.connection() as c, c.cursor() as cur:
+        cur.execute("""select cnj, risco_trecho from entradas_snapshot
+                       where cnj = any(%s) and risco_trecho is not null order by data_entrada desc limit 5""", (cnjs,))
+        return {"itens": [{"cnj": a, "trecho": b} for a, b in cur.fetchall()]}
 
 
 _STATIC = pathlib.Path(__file__).parent / "static"

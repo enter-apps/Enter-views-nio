@@ -7,7 +7,7 @@ from . import config, sources, transform as T, cep as cepmod
 COLS = ["id_processo","cnj","data_entrada","data_distribuicao","data_citacao","celula","status","tipo_encerramento",
         "orgao","uf","uf_cep","cep_status","data_fato_gerador","juiz","comarca","municipio_ibge","municipio","regiao","cep","produto","objeto","sub_objeto",
         "tipo_de_acao","rito","valor_causa","valor_pago","adverso_escritorio","elegivel","risco_subsidios","risco_autor",
-        "risco","causa_real","tem_extracao","ped_mask","ass_mask","tem_alegacao","alegacao_mask","sob_mask","row_hash"]
+        "risco","causa_real","tem_extracao","ped_mask","ass_mask","tem_alegacao","alegacao_mask","sob_mask","risco_trecho","row_hash"]
 
 
 def build_rows(base, subs, enderecos, ceps, peticoes=None, subobjetos=None, globais=None):
@@ -40,6 +40,7 @@ def build_rows(base, subs, enderecos, ceps, peticoes=None, subobjetos=None, glob
             ped_mask=T.mascara(peticoes.get(cnj), config.PEDIDOS_BIT) | T.mascara(globais.get(cnj), config.PEDIDOS_GLOBAL_BIT),
             ass_mask=T.mascara(peticoes.get(cnj), config.ASSUNTOS_BIT),
             tem_alegacao=al is not None, alegacao_mask=al[0] if al else 0, sob_mask=al[1] if al else 0,
+            risco_trecho=T.trecho_risco(subobjetos.get(cnj)) if autor else None,
         )
         r["row_hash"] = T.row_hash(r)
         rows.append(r)
