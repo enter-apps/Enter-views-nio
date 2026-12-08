@@ -5,7 +5,7 @@ Os oficializados e os dossiês são carga manual (ofensores_oficializados / ofen
 import json, os, sys
 from datetime import date
 from . import config, common, sources
-from .ofensores_rules import (oab_key, lawyer_key_of, primary_oab, group_case_lawyers, cases_of_lawyer, lawyer_signals,
+from .ofensores_rules import (casos_por_resultado, oab_key, lawyer_key_of, primary_oab, group_case_lawyers, cases_of_lawyer, lawyer_signals,
                               is_active_case, monthly_series, dismissal_trend, concentration, coauthor_ties, _uf)
 
 NETWORK_MAX_NODES = 300  # como o task-manager (LAWYER_NETWORK_MAX_NODES)
@@ -157,6 +157,10 @@ def main(force=False):
                             json.dumps(r["reasons"]), r["possible"], json.dumps(tend_adv.get(r["lawyer_key"]))) for r in keep])
             c.execute("delete from ofensores_concentracao")
             c.execute("insert into ofensores_concentracao (id, dados, tendencia_nio, rede) values (1, %s, %s, %s)", (json.dumps(conc), json.dumps(nio_tend), json.dumps(rede)))
+            c.execute("delete from ofensores_casos_desfecho")
+            c.executemany("""insert into ofensores_casos_desfecho (cnj,lawyer_keys,resultado,decidido_em,valor,trecho,tipo_decisao) values (%s,%s,%s,%s,%s,%s,%s)""",
+                          [(d["cnj"], json.dumps(d["keys"]), d["outcome"], d["decided_on"], d["claim"], d["excerpt"], d["kind"])
+                           for d in casos_por_resultado(ref, {r["lawyer_key"] for r in keep} | set(aceitos), japi_casos)])
             c.execute("delete from ofensores_serie_mensal")
             c.executemany("insert into ofensores_serie_mensal (mes,documentado,possivel,demais,total,advogados_documentados) values (%s,%s,%s,%s,%s,%s)",
                           [(p["month"], p["documentado"], p["possivel"], p["demais"], p["total"], p["advogados_documentados"]) for p in serie])

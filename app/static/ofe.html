@@ -155,6 +155,19 @@
  </div>
 </section>
 
+<!-- Casos por resultado da sentença -->
+<section class="card" style="margin-top:16px">
+ <div class="vtag">Casos por resultado da sentença</div>
+ <h2 style="margin-top:10px">Casos improcedentes e extintos<span style="font-weight:600;font-size:13px;color:rgba(25,43,28,.6);margin-left:12px">{{dcTitle}}</span></h2>
+ <p class="sub">Só o realizado: casos com sentença registrada. Por padrão, improcedência e extinção; escolha outro resultado para ver também procedência e acordos. A lista acompanha o filtro da rede e o advogado selecionado.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px"><template data-for="dcChips" data-as="c"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></template></div>
+ <div style="display:flex;align-items:center;gap:12px;font-size:12.5px;color:rgba(25,43,28,.65);margin-bottom:10px"><span>{{dcScopeTxt}}</span><template data-if="dcSelOn"><button onClick="{{dcClear}}" style="background:transparent;border:1px solid #D6E3D8;border-radius:999px;padding:3px 12px;font:700 12px Arial,sans-serif;cursor:pointer;color:#1A7200">Ver todos do filtro</button></template></div>
+ <div class="thd" style="display:grid;grid-template-columns:20px 2.2fr 2fr 1.4fr 1fr 1.2fr;gap:10px"><div></div><div>Processo</div><div>Advogado</div><div>Resultado</div><div>Sentença</div><div style="text-align:right">Valor da causa</div></div>
+ <template data-for="dcRows" data-as="r"><div style="border-top:1px solid #D6E3D8"><button onClick="{{r.toggle}}" class="trow" style="display:grid;grid-template-columns:20px 2.2fr 2fr 1.4fr 1fr 1.2fr;gap:10px;width:100%;background:transparent;border:0;text-align:left;cursor:pointer;align-items:center;padding:10px 6px;font:500 13px Arial,sans-serif;color:#192B1C"><span style="color:rgba(25,43,28,.5)">{{r.caret}}</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px">{{r.cnj}}</span><span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{r.adv}}</span><span><span style="{{r.resStyle}}">{{r.res}}</span></span><span>{{r.data}}</span><span style="text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:12.5px">{{r.valor}}</span></button><template data-if="r.open"><blockquote style="margin:0 6px 12px 34px;padding:10px 14px;border-left:3px solid #32E000;background:#F8F7F0;border-radius:0 10px 10px 0;font-size:13px;line-height:1.5"><div style="font:800 11px Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:rgba(25,43,28,.55);margin-bottom:4px">Trecho da sentença</div><div>{{r.trecho}}</div></blockquote></template></div></template>
+ <template data-if="dcVazio"><div style="padding:14px 6px;font-size:13.5px;color:rgba(25,43,28,.65)">Nenhum caso com esse resultado no filtro atual.</div></template>
+ <template data-if="dcMoreOn"><div style="padding:10px 6px 0"><button onClick="{{dcMore}}" style="background:transparent;border:1px solid #1A7200;color:#1A7200;border-radius:999px;padding:6px 16px;font:800 12.5px Arial,sans-serif;cursor:pointer">{{dcMoreLabel}}</button></div></template>
+</section>
+
 <!-- V4 -->
 <section class="card" style="margin-top:16px">
  <div class="vtag">Candidatos a dossiê</div>

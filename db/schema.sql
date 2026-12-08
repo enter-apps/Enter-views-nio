@@ -217,6 +217,8 @@ CREATE TABLE IF NOT EXISTS ofensores_advogados (
 ALTER TABLE ofensores_advogados ADD COLUMN IF NOT EXISTS tendencia jsonb;
 CREATE TABLE IF NOT EXISTS ofensores_concentracao (id int PRIMARY KEY, dados jsonb NOT NULL, tendencia_nio jsonb, rede jsonb, carga_em timestamptz NOT NULL DEFAULT now());
 ALTER TABLE ofensores_concentracao ADD COLUMN IF NOT EXISTS rede jsonb;
+CREATE TABLE IF NOT EXISTS ofensores_casos_desfecho (
+  cnj text PRIMARY KEY, lawyer_keys jsonb NOT NULL, resultado text NOT NULL, decidido_em date, valor numeric, trecho text, tipo_decisao text);
 CREATE TABLE IF NOT EXISTS ofensores_serie_mensal (
   mes text PRIMARY KEY, documentado int, possivel int, demais int, total int, advogados_documentados int);
 -- Carga manual (cópia do task-manager): advogados já oficializados com a Nio e seus dossiês.

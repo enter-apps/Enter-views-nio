@@ -305,3 +305,33 @@ def coauthor_ties(lawyers, min_shared=COAUTHOR_MIN_SHARED):
         out.append(dict(a=a, b=b, shared=n, strong=strong))
     out.sort(key=lambda e: (-e["shared"], e["a"], e["b"]))
     return out
+
+
+# ── Casos por resultado da sentença (tabela "Casos improcedentes e extintos" do task-manager, ampliada) ──
+OUTCOMES = ("procedente", "parcialmente_procedente", "improcedente", "extincao_sem_resolucao", "homologacao_de_acordo")
+
+
+def casos_por_resultado(ref, keys, japi_casos):
+    """Um item por CNJ com desfecho em 1ª instância, dos advogados em `keys`. Só o realizado. O trecho da decisão só vem na extração
+    para improcedente e extinção (como no task-manager); nos demais resultados fica nulo."""
+    jc = {r["cnj"]: r for r in japi_casos}
+    by_cnj = {}
+    for k in keys:
+        for cs in (ref.get(k) or {}).get("cases", []):
+            by_cnj.setdefault(cs["cnj"], []).append(k)
+    rows = []
+    for cnj, ks in by_cnj.items():
+        j = jc.get(cnj)
+        o = ((j or {}).get("resultado_primeira_instancia") or "").strip().lower()
+        if o not in OUTCOMES:
+            continue
+        v = j.get("valor_causa")
+        rows.append(dict(cnj=cnj, keys=sorted(set(ks)), outcome=o, decided_on=j.get("data_decisao") or None,
+                         claim=float(v) if v not in (None, "") else None, kind=j.get("tipo_decisao") or None,
+                         excerpt=((j.get("trecho") or "").strip() or None) if o in DISMISSAL else None))
+    rows.sort(key=lambda r: (r["decided_on"] is None, "" if r["decided_on"] is None else _neg(r["decided_on"]), r["cnj"]))
+    return rows
+
+
+def _neg(iso):
+    return "".join(str(9 - int(c)) if c.isdigit() else c for c in iso)  # data decrescente com sort ascendente

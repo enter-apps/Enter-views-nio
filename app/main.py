@@ -281,6 +281,8 @@ def _montar_ofensores(cur):
     contagem = {}
     for a in advs:
         contagem[a["estagio"]] = contagem.get(a["estagio"], 0) + 1
+    cur.execute("select cnj, lawyer_keys, resultado, decidido_em, valor, trecho from ofensores_casos_desfecho order by decidido_em desc nulls last, cnj")
+    desfechos = [dict(cnj=r[0], keys=r[1], r=r[2], d=_val(r[3]), v=float(r[4]) if r[4] is not None else None, t=r[5]) for r in cur.fetchall()]
     cur.execute("select dados, tendencia_nio, rede from ofensores_concentracao where id=1")
     cr = cur.fetchone()
     conc = (cr[0] if cr else None) or None
@@ -294,7 +296,7 @@ def _montar_ofensores(cur):
         for n in rede["nodes"]:
             n["estagio"] = est.get(n["key"], "sem_indicio")
     return {"advogados": advs, "serie": serie, "dossies": dossies, "contagem": contagem,
-            "concentracao": conc, "tendencia_nio": cr[1] if cr else None, "rede": rede,
+            "concentracao": conc, "tendencia_nio": cr[1] if cr else None, "rede": rede, "desfechos": desfechos,
             "ativos_com_ofensor": sum(a.get("casos_ativos") or 0 for a in advs if a["estagio"] == "documentado")}
 
 

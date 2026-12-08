@@ -1,6 +1,6 @@
 
 window.NioOfe = class extends DCLogic {
-  constructor(p){ super(p); this.state={sel:'',grp:'',q:'',pdf:'',upKey:'',upNome:'',upOab:'',upUf:'',upTipo:'nova',upNota:'',upFile:null,upMsg:'',upBusy:false,delId:''}; }
+  constructor(p){ super(p); this.state={sel:'',grp:'',q:'',pdf:'',upKey:'',upNome:'',upOab:'',upUf:'',upTipo:'nova',upNota:'',upFile:null,upMsg:'',upBusy:false,delId:'',dcF:'ie',dcAll:false,dcOpen:''}; }
   renderVals(){
     const st=this.state;
     const D=(typeof window!=='undefined'&&window.__OFE__)||{advogados:[],serie:[],contagem:{},concentracao:null,rede:null};
@@ -108,6 +108,28 @@ window.NioOfe = class extends DCLogic {
     const kb=n=>n==null?'':n>=1048576?(n/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(n/1024))+' KB';
     const dt=v=>v?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):'–';
     
+    // ---------- casos por resultado da sentença ----------
+    const DF=D.desfechos||[];
+    const OUTL={improcedente:'Improcedente',extincao_sem_resolucao:'Extinto sem mérito',procedente:'Procedente',parcialmente_procedente:'Parcialmente procedente',homologacao_de_acordo:'Acordo homologado'};
+    const OUTC={improcedente:'background:#D6E3D8;color:#1A7200',extincao_sem_resolucao:'background:#D6E3D8;color:#1A7200',procedente:'background:#FDE3EA;color:#B3003A',parcialmente_procedente:'background:#FDE3EA;color:#B3003A',homologacao_de_acordo:'background:#EDEBDD;color:#192B1C'};
+    const dcSelK=st.sel&&byKey[st.sel]?st.sel:'';
+    const dcScope=new Set(dcSelK?[dcSelK]:A.filter(a=>grp==='all'||grpOf(a.estagio)===grp).map(a=>a.lawyer_key));
+    const dcIn=DF.filter(r=>r.keys.some(k=>dcScope.has(k)));
+    const dcDef={ie:r=>r.r==='improcedente'||r.r==='extincao_sem_resolucao',imp:r=>r.r==='improcedente',ext:r=>r.r==='extincao_sem_resolucao',pro:r=>r.r==='procedente'||r.r==='parcialmente_procedente',all:()=>true};
+    const dcN=k=>dcIn.filter(dcDef[k]).length;
+    const dcChips=[['ie','Improcedentes e extintos'],['imp','Improcedentes'],['ext','Extintos'],['pro','Procedentes'],['all','Todos os resultados']].map(c=>{const on=(st.dcF||'ie')===c[0];return{label:c[1]+' · '+dcN(c[0]),pick:()=>this.setState({dcF:c[0],dcAll:false,dcOpen:''}),style:'border-radius:999px;padding:7px 14px;font:700 12.5px Arial,sans-serif;cursor:pointer;border:1px solid '+(on?'#192B1C':'rgba(25,43,28,.2)')+';background:'+(on?'#192B1C':'#fff')+';color:'+(on?'#C3FF05':'#192B1C')};});
+    const dcAllRows=dcIn.filter(dcDef[st.dcF||'ie']);
+    const dcRows=(st.dcAll?dcAllRows:dcAllRows.slice(0,8)).map(r=>{const open=st.dcOpen===r.cnj;const ns=r.keys.filter(k=>dcScope.has(k)).map(k=>(byKey[k]||{}).nome||k);
+      return{cnj:r.cnj,adv:(ns[0]||'')+(ns.length>1?' +'+(ns.length-1):''),res:OUTL[r.r]||r.r,resStyle:'display:inline-block;border-radius:999px;padding:3px 10px;font:800 11.5px Arial,sans-serif;'+(OUTC[r.r]||''),
+        data:r.d?r.d.slice(8,10)+'/'+r.d.slice(5,7)+'/'+r.d.slice(0,4):'–',valor:r.v==null?'–':'R$ '+r.v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),
+        toggle:()=>this.setState({dcOpen:open?'':r.cnj}),caret:open?'▾':'▸',open,trecho:r.t?'“'+r.t+'”':(r.r==='improcedente'||r.r==='extincao_sem_resolucao'?'Sem trecho da sentença na base.':'O trecho da sentença só está disponível para improcedência e extinção.')};});
+    const dcTot=(a,b)=>dcIn.filter(r=>r.r===a).length;
+    const dcTitle=dcN('imp')+' improcedentes · '+dcN('ext')+' extintos'+(dcN('pro')?' · '+dcN('pro')+' procedentes':'');
+    const dcScopeTxt=dcSelK?('Casos de '+((byKey[dcSelK]||{}).nome||dcSelK)+', o advogado selecionado na rede.'):('Casos dos advogados do filtro da rede: '+(grp==='d'?'documentados':grp==='p'?'possíveis ofensores':grp==='n'?'sem indícios':'todos')+'.');
+    const dcClear=()=>this.setState({sel:'',dcAll:false,dcOpen:''});
+    const dcMore=()=>this.setState({dcAll:!st.dcAll});
+    const dcMoreOn=dcAllRows.length>8,dcMoreLabel=st.dcAll?'Mostrar menos':'Mostrar todos ('+dcAllRows.length+')';
+    const dcVazio=dcAllRows.length===0,dcSelOn=!!dcSelK;
     // ---------- envio de dossiê (só Enter) ----------
     const PODE=!!D.pode_subir,NOVO='__novo';
     const _ups=A.filter(a=>a.estagio!=='retirado').sort((x,y)=>(x.nome||'').localeCompare(y.nome||'','pt-BR'));
@@ -153,7 +175,7 @@ window.NioOfe = class extends DCLogic {
     const _sd=(D.dossies||[]).find(d=>String(d.id)===_pdf),_sa=_sd?(byKey[_sd.lawyer_key]||{}):{};
     const pdfOn=!!_sd,pdfSrc=_sd?'/api/ofensores/dossies/'+_sd.id+'?inline=1':'',pdfTitle=_sd?((_sa.nome||_sd.lawyer_key)+' · versão '+_sd.versao):'',pdfDown=_sd?'/api/ofensores/dossies/'+_sd.id:'#',fechaPdf=()=>this.setState({pdf:''});
     const upd=D.atualizado_em?new Date(D.atualizado_em):null;
-    return{q:st.q,setQ,clearQ,qHas,qNone,qRes,conc,concAtivos,concPct,cols,mgrid,legend,kp,funil,netEdges,netNodes,netBtns,selPill,selStage:PILL[sEst]||'Advogado sem indícios',selName:SN.name||SA.nome||'(sem nome)',selOab:'OAB '+oabT(sOab),selC90,selKpis,selIrr,selIrrNone,selLinkN,selLinks,cand,dos,PODE,upOpts,upNovo,upInpStyle,upSelStyle,upSetKey,upSetTipo,upSetNota,upSetNome,upSetOab,upSetUf,upSetFile,upFileName,upDisabled,upLabel,upMsg,upMsgOn,upSend,upNota:st.upNota,upNome:st.upNome,upOab:st.upOab,upUf:st.upUf,upTipoNova:st.upTipo==='nova',upTipoAntiga:st.upTipo!=='nova',pdfOn,pdfSrc,pdfTitle,pdfDown,fechaPdf,dosVazio:dos.length===0,vazio:N.length===0&&A.length===0,
+    return{q:st.q,setQ,clearQ,qHas,qNone,qRes,conc,concAtivos,concPct,cols,mgrid,legend,kp,funil,netEdges,netNodes,netBtns,selPill,selStage:PILL[sEst]||'Advogado sem indícios',selName:SN.name||SA.nome||'(sem nome)',selOab:'OAB '+oabT(sOab),selC90,selKpis,selIrr,selIrrNone,selLinkN,selLinks,cand,dcChips,dcRows,dcTitle,dcScopeTxt,dcClear,dcMore,dcMoreOn,dcMoreLabel,dcVazio,dcSelOn,dos,PODE,upOpts,upNovo,upInpStyle,upSelStyle,upSetKey,upSetTipo,upSetNota,upSetNome,upSetOab,upSetUf,upSetFile,upFileName,upDisabled,upLabel,upMsg,upMsgOn,upSend,upNota:st.upNota,upNome:st.upNome,upOab:st.upOab,upUf:st.upUf,upTipoNova:st.upTipo==='nova',upTipoAntiga:st.upTipo!=='nova',pdfOn,pdfSrc,pdfTitle,pdfDown,fechaPdf,dosVazio:dos.length===0,vazio:N.length===0&&A.length===0,
       atualizado:upd?'Posição de '+upd.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):'Sem carga ainda'};
   }
 };

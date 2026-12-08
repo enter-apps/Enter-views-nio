@@ -118,3 +118,16 @@ def test_coauthor_ties_min3_e_forte():
          "c": dict(cases=[dict(cnj="0"), dict(cnj="1")] + [dict(cnj="z%d" % i) for i in range(20)])}
     e = coauthor_ties(L)
     assert [(x["a"], x["b"], x["shared"], x["strong"]) for x in e] == [("a", "b", 5, True)]  # a-c só têm 2 em comum
+
+
+def test_casos_por_resultado_so_realizado():
+    from etl.ofensores_rules import casos_por_resultado
+    ref = {"a": dict(cases=[dict(cnj="1"), dict(cnj="2"), dict(cnj="3")]), "b": dict(cases=[dict(cnj="1"), dict(cnj="9")])}
+    jc = [dict(cnj="1", resultado_primeira_instancia="extincao_sem_resolucao", data_decisao="2026-09-29", valor_causa="10678.30", tipo_decisao="sentenca", trecho=" JULGO EXTINTO "),
+          dict(cnj="2", resultado_primeira_instancia="procedente", data_decisao="2026-10-01", valor_causa=None, tipo_decisao="sentenca", trecho="não deve sair"),
+          dict(cnj="3", resultado_primeira_instancia=None, data_decisao=None, valor_causa="5", tipo_decisao=None, trecho=None)]
+    rows = casos_por_resultado(ref, {"a", "b"}, jc)
+    assert [r["cnj"] for r in rows] == ["2", "1"]  # decisão mais recente primeiro; sem desfecho (3) e fora dos japi (9) não entram
+    um = next(r for r in rows if r["cnj"] == "1")
+    assert um["keys"] == ["a", "b"] and um["claim"] == 10678.30 and um["excerpt"] == "JULGO EXTINTO"
+    assert next(r for r in rows if r["cnj"] == "2")["excerpt"] is None  # trecho só para improcedente/extinção
