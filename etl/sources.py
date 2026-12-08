@@ -32,7 +32,12 @@ def source_version(cur):
     cur.execute("""select max(de.created_at) from documents_service.document_extraction de
                    join documents_service.document_extraction_schema s on s.id = de.schema_id
                    where s.slug = %s and s.realm_id = %s and de.deleted_at is null""", (config.SUBOBJETOS_SLUG, config.NIO_REALM_ID))
-    return f"{base}|{pet}|{cur.fetchone()[0]}"
+    sub = cur.fetchone()[0]
+    # dossiê de Fogo Cruzado novo também muda o snapshot (flag tem_dossie_fc)
+    cur.execute("""select max(created_at), count(*) from documents_service.documents
+                   where label = %s and realm_id = %s and deleted_at is null""", (config.DOSSIE_FC_LABEL, config.NIO_REALM_ID))
+    dos = cur.fetchone()
+    return f"{base}|{pet}|{sub}|{dos[0]}|{dos[1]}"
 
 
 def fetch_base(cur, optional_cols):
@@ -125,6 +130,18 @@ def fetch_subobjetos(cur, cnjs):
     cur.execute("""select uid::text, unique_identifier_value from black_pearl.document_group
                    where unique_identifier_value = any(%s) and deleted_at is null""", (list(cnjs),))
     return {cnj: por_grupo[uid] for uid, cnj in cur.fetchall() if uid in por_grupo}
+
+
+def fetch_dossies_fc(cur, cnjs):
+    """CNJs que têm documento com o label do dossiê de Fogo Cruzado (poucos: a consulta por label é estreita)."""
+    cur.execute("""select distinct document_group_id::text from documents_service.documents
+                   where label = %s and realm_id = %s and deleted_at is null""", (config.DOSSIE_FC_LABEL, config.NIO_REALM_ID))
+    uids = [r[0] for r in cur.fetchall()]
+    if not uids:
+        return set()
+    cur.execute("""select unique_identifier_value from black_pearl.document_group
+                   where uid::text = any(%s) and deleted_at is null""", (uids,))
+    return {r[0] for r in cur.fetchall()} & set(cnjs)
 
 
 def fetch_pedidos_globais(cur, cnjs, lote=1000):

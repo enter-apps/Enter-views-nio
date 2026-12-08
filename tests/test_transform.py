@@ -40,6 +40,9 @@ def test_build_rows_e_hash_estavel():
     r2 = build_rows(base, subs, {"0001": "CEP 60000-000"}, {"60000000": ("2304400", "Fortaleza", "CE")})
     assert r1[0]["risco"] == "s" and r1[0]["municipio"] == "Fortaleza" and r1[0]["regiao"] == "Nordeste"
     assert r1[0]["row_hash"] == r2[0]["row_hash"]
+    # dossiê de Fogo Cruzado: flag só para o CNJ que tem o documento, e entra no hash
+    r3 = build_rows(base, subs, {"0001": "CEP 60000-000"}, {"60000000": ("2304400", "Fortaleza", "CE")}, dossies={"0001"})
+    assert r1[0]["tem_dossie_fc"] is False and r3[0]["tem_dossie_fc"] is True and r3[0]["row_hash"] != r1[0]["row_hash"]
 
 
 def test_juizes_unificados():

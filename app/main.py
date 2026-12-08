@@ -97,14 +97,20 @@ def entradas(request: Request, user=Depends(require_user)):
 @app.post("/api/entradas/trechos-risco")
 def trechos_risco(body: dict = Body(...), user=Depends(require_user)):
     """Trecho da petição inicial sobre área de risco para alguns CNJs da seleção (o texto não vai no snapshot completo:
-    pesaria vários MB). Devolve até 5 trechos, dos CNJs pedidos (no máximo 200) que têm o subobjeto area-de-risco."""
+    pesaria vários MB). Devolve, dos CNJs pedidos (no máximo 200), os que têm trecho (subobjeto area-de-risco) ou o dossiê
+    de Fogo Cruzado; `limite` (padrão 5, máximo 200) corta a lista. `dossie` = o caso tem o documento do dossiê."""
     cnjs = [str(x) for x in (body.get("cnjs") or [])][:200]
     if not cnjs:
         return {"itens": []}
+    try:
+        limite = max(1, min(200, int(body.get("limite", 5))))
+    except (TypeError, ValueError):
+        limite = 5
     with pool.connection() as c, c.cursor() as cur:
-        cur.execute("""select cnj, risco_trecho from entradas_snapshot
-                       where cnj = any(%s) and risco_trecho is not null order by data_entrada desc limit 5""", (cnjs,))
-        return {"itens": [{"cnj": a, "trecho": b} for a, b in cur.fetchall()]}
+        cur.execute("""select cnj, risco_trecho, tem_dossie_fc from entradas_snapshot
+                       where cnj = any(%s) and (risco_trecho is not null or tem_dossie_fc)
+                       order by data_entrada desc limit %s""", (cnjs, limite))
+        return {"itens": [{"cnj": a, "trecho": b, "dossie": bool(d)} for a, b, d in cur.fetchall()]}
 
 
 _STATIC = pathlib.Path(__file__).parent / "static"
