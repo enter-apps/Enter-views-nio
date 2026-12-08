@@ -65,6 +65,7 @@ ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS sob_mask integer NOT NULL
 
 -- v5: trecho da petição sobre área de risco (só para quem tem o subobjeto area-de-risco)
 ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS risco_trecho text;
+ALTER TABLE entradas_snapshot ADD COLUMN IF NOT EXISTS tem_dossie_fc boolean NOT NULL DEFAULT false;
 
 -- ===== Jobs de ETL (entradas | subsidios | acordos) =====
 ALTER TABLE etl_runs ADD COLUMN IF NOT EXISTS job text NOT NULL DEFAULT 'entradas';

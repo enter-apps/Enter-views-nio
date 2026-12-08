@@ -6,6 +6,7 @@ SOURCE_DATABASE_URL = (os.environ.get("SOURCE_DATABASE_URL") or os.environ.get("
                        or os.environ.get("ENTER_POSTGRES_REPORTING_URL") or "")
 DATABASE_URL = os.environ.get("DATABASE_URL", "")                # Postgres do app
 NIO_REALM_ID = "0bffd228-6a33-4452-aae1-333b9c18caa9"
+DOSSIE_FC_LABEL = "dossie_area_risco_fogo_cruzado"   # label do dossiê de Fogo Cruzado anexado ao caso
 NIO_CUSTOMER_ID = 10007
 
 # Só estas células entram no filtro de Célula do dashboard.
@@ -31,7 +32,7 @@ REQUIRED_BASE_COLS = {
 OPTIONAL_BASE_COLS = {"tipo_encerramento", "valor_pago"}   # entra quando a coluna for carregada
 REQUIRED_SUBS_COLS = {"id_processo", "causa_real", "data_de_disponibilizacao_do_subsidio"}
 
-CODE_VERSION = "v9"   # muda quando a transformação muda: força recarga mesmo sem carga nova na origem
+CODE_VERSION = "v10"   # muda quando a transformação muda: força recarga mesmo sem carga nova na origem
 
 # Extrator da petição inicial (documents_service). Cada campo vira um bit no mesmo índice que o front usa (pedDef.L / pedDef.ASS).
 PETICAO_SLUG = "analise_de_peticao_nio"

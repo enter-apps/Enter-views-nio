@@ -7,10 +7,11 @@ from . import config, sources, transform as T, cep as cepmod
 COLS = ["id_processo","cnj","data_entrada","data_distribuicao","data_citacao","celula","status","tipo_encerramento",
         "orgao","uf","uf_cep","cep_status","data_fato_gerador","juiz","comarca","municipio_ibge","municipio","regiao","cep","produto","objeto","sub_objeto",
         "tipo_de_acao","rito","valor_causa","valor_pago","adverso_escritorio","elegivel","risco_subsidios","risco_autor",
-        "risco","causa_real","tem_extracao","ped_mask","ass_mask","tem_alegacao","alegacao_mask","sob_mask","risco_trecho","row_hash"]
+        "risco","causa_real","tem_extracao","ped_mask","ass_mask","tem_alegacao","alegacao_mask","sob_mask","risco_trecho","tem_dossie_fc","row_hash"]
 
 
-def build_rows(base, subs, enderecos, ceps, peticoes=None, subobjetos=None, globais=None):
+def build_rows(base, subs, enderecos, ceps, peticoes=None, subobjetos=None, globais=None, dossies=None):
+    dossies = dossies or set()
     peticoes = peticoes or {}
     globais = globais or {}
     subobjetos = subobjetos or {}
@@ -41,6 +42,7 @@ def build_rows(base, subs, enderecos, ceps, peticoes=None, subobjetos=None, glob
             ass_mask=T.mascara(peticoes.get(cnj), config.ASSUNTOS_BIT),
             tem_alegacao=al is not None, alegacao_mask=al[0] if al else 0, sob_mask=al[1] if al else 0,
             risco_trecho=T.trecho_risco(subobjetos.get(cnj)) if autor else None,
+            tem_dossie_fc=cnj in dossies,
         )
         r["row_hash"] = T.row_hash(r)
         rows.append(r)
@@ -74,8 +76,9 @@ def main(force=False):
             peticoes = sources.fetch_peticoes(cur, cnjs)
             subobj = sources.fetch_subobjetos(cur, cnjs)
             globais = sources.fetch_pedidos_globais(cur, cnjs)
+            dossies = sources.fetch_dossies_fc(cur, cnjs)
         ceps = cepmod.resolve(app, {T.extrai_cep(e) for e in ender.values()})
-        rows = build_rows(base, subs, ender, ceps, peticoes, subobj, globais)
+        rows = build_rows(base, subs, ender, ceps, peticoes, subobj, globais, dossies)
         if not rows:
             raise RuntimeError("Origem devolveu 0 processos: carga abortada para não apagar o snapshot")
         with app.cursor() as c:
