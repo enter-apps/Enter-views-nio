@@ -6,8 +6,9 @@ import json, os, sys
 from datetime import date
 from . import config, common, sources
 from .ofensores_rules import (oab_key, lawyer_key_of, primary_oab, group_case_lawyers, cases_of_lawyer, lawyer_signals,
-                              is_active_case, monthly_series, dismissal_trend, concentration, _uf)
+                              is_active_case, monthly_series, dismissal_trend, concentration, coauthor_ties, _uf)
 
+NETWORK_MAX_NODES = 300  # como o task-manager (LAWYER_NETWORK_MAX_NODES)
 SQL_DIR = os.path.join(os.path.dirname(__file__), "sql")
 
 
@@ -95,7 +96,16 @@ def build_extras(ref, elaw, japi_casos, today):
     facts = lambda cnjs: [dict(outcome=first(c), decided_on=(out.get(c) or (None, None, None))[1]) for c in cnjs]
     nio = dismissal_trend(facts(all_cnjs), today)
     per = {k: dismissal_trend(facts([c["cnj"] for c in l["cases"]]), today) for k, l in ref.items()}
-    return conc, nio, per
+    # rede: advogados com caso nos últimos 90 dias (os 300 maiores); ligações com 3+ processos em comum entre eles
+    d90 = date.fromordinal(today.toordinal() - 90).isoformat()
+    c90 = {k: len({c["cnj"] for c in l["cases"] if c["d"] and c["d"] > d90}) for k, l in ref.items()}
+    ativos = sorted((k for k in ref if c90[k] > 0), key=lambda k: (-c90[k], k))
+    shown = set(ativos[:NETWORK_MAX_NODES])
+    p0 = lambda l: next(iter(l["oabs"]), None)
+    nodes = [dict(key=k, name=ref[k]["name"], oab=(p0(ref[k]) or {}).get("number"), uf=(p0(ref[k]) or {}).get("uf"), cases90d=c90[k]) for k in ativos[:NETWORK_MAX_NODES]]
+    edges = [e for e in coauthor_ties(ref) if e["a"] in shown and e["b"] in shown]
+    rede = dict(nodes=nodes, edges=edges, hidden=max(0, len(ativos) - NETWORK_MAX_NODES))
+    return conc, nio, per, rede
 
 
 def main(force=False):
@@ -115,7 +125,15 @@ def main(force=False):
             if not elaw and not japi:
                 raise RuntimeError("Origem devolveu 0 casos: carga abortada para não apagar o snapshot")
             result, ref = build(elaw, japi, japi_casos, lambda pairs: fetch_enter_volume(cur, pairs), today)
-            conc, nio_tend, tend_adv = build_extras(ref, elaw, japi_casos, today)
+            conc, nio_tend, tend_adv, rede = build_extras(ref, elaw, japi_casos, today)
+            d90, d180 = (date.fromordinal(today.toordinal() - n).isoformat() for n in (90, 180))
+            dist = {}
+            for l in ref.values():
+                for cs in l["cases"]:
+                    dist.setdefault(cs["cnj"], cs["d"])
+            conc["totais"] = dict(carteira=len(result), possiveis=sum(1 for r in result if r["possible"]),
+                                  processos_90d=sum(1 for d in dist.values() if d and d > d90),
+                                  processos_90d_ant=sum(1 for d in dist.values() if d and d180 < d <= d90))
         with app.cursor() as c:
             c.execute("select lawyer_key, aceito_em from ofensores_oficializados")
             aceitos = {k: (a.isoformat() if a else None) for k, a in c.fetchall()}
@@ -136,7 +154,7 @@ def main(force=False):
                             r["enter_casos_90d"], r["enter_clientes"], json.dumps(r["kpis"]), json.dumps(r["irregularidades"]),
                             json.dumps(r["reasons"]), r["possible"], json.dumps(tend_adv.get(r["lawyer_key"]))) for r in keep])
             c.execute("delete from ofensores_concentracao")
-            c.execute("insert into ofensores_concentracao (id, dados, tendencia_nio) values (1, %s, %s)", (json.dumps(conc), json.dumps(nio_tend)))
+            c.execute("insert into ofensores_concentracao (id, dados, tendencia_nio, rede) values (1, %s, %s, %s)", (json.dumps(conc), json.dumps(nio_tend), json.dumps(rede)))
             c.execute("delete from ofensores_serie_mensal")
             c.executemany("insert into ofensores_serie_mensal (mes,documentado,possivel,demais,total,advogados_documentados) values (%s,%s,%s,%s,%s,%s)",
                           [(p["month"], p["documentado"], p["possivel"], p["demais"], p["total"], p["advogados_documentados"]) for p in serie])

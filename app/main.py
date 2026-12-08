@@ -281,15 +281,20 @@ def _montar_ofensores(cur):
     contagem = {}
     for a in advs:
         contagem[a["estagio"]] = contagem.get(a["estagio"], 0) + 1
-    cur.execute("select dados, tendencia_nio from ofensores_concentracao where id=1")
+    cur.execute("select dados, tendencia_nio, rede from ofensores_concentracao where id=1")
     cr = cur.fetchone()
     conc = (cr[0] if cr else None) or None
     if conc:
         est = {a["lawyer_key"]: a["estagio"] for a in advs}
         for row in conc.get("rows", []):
             row["documentado"] = est.get(row["lawyer_key"]) in ("aguardando_nio", "documentado")
+    rede = (cr[2] if cr else None) or None
+    if rede:
+        est = {a["lawyer_key"]: a["estagio"] for a in advs}
+        for n in rede["nodes"]:
+            n["estagio"] = est.get(n["key"], "sem_indicio")
     return {"advogados": advs, "serie": serie, "dossies": dossies, "contagem": contagem,
-            "concentracao": conc, "tendencia_nio": cr[1] if cr else None,
+            "concentracao": conc, "tendencia_nio": cr[1] if cr else None, "rede": rede,
             "ativos_com_ofensor": sum(a.get("casos_ativos") or 0 for a in advs if a["estagio"] == "documentado")}
 
 

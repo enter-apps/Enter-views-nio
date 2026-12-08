@@ -275,3 +275,33 @@ def concentration(lawyers, active_cnjs, outcome_of, limit=10):
                          com_sentenca=len(outs), extintos=e, improcedentes=d,
                          extintos_pct=pct(e, len(outs)) if outs else None, improcedentes_pct=pct(d, len(outs)) if outs else None))
     return dict(rows=rows, ativos_ofensores=len(union), ativos_nio=len(active_cnjs), pct=pct(len(union), len(active_cnjs)) if active_cnjs else None)
+
+
+# ── Rede de coautoria (coauthorship.ts): pares com 3+ processos em comum; forte = 5+ e 20%+ dos casos de cada um ──
+COAUTHOR_MIN_SHARED, COAUTHOR_STRONG_SHARED, COAUTHOR_STRONG_SHARE = 3, 5, 0.2
+
+
+def coauthor_ties(lawyers, min_shared=COAUTHOR_MIN_SHARED):
+    """lawyers: {chave: {cases:[{cnj}]}}. Devolve [{a,b,shared,strong}] ordenado por processos em comum."""
+    keys_by_cnj, cases_of = {}, {}
+    for k, l in lawyers.items():
+        cnjs = {c["cnj"] for c in l["cases"]}
+        cases_of[k] = len(cnjs)
+        for c in cnjs:
+            keys_by_cnj.setdefault(c, set()).add(k)
+    shared = {}
+    for ks in keys_by_cnj.values():
+        if len(ks) < 2:
+            continue
+        lst = sorted(ks)
+        for i in range(len(lst)):
+            for j in range(i + 1, len(lst)):
+                shared[(lst[i], lst[j])] = shared.get((lst[i], lst[j]), 0) + 1
+    out = []
+    for (a, b), n in shared.items():
+        if n < min_shared:
+            continue
+        strong = n >= COAUTHOR_STRONG_SHARED and n >= COAUTHOR_STRONG_SHARE * cases_of[a] and n >= COAUTHOR_STRONG_SHARE * cases_of[b]
+        out.append(dict(a=a, b=b, shared=n, strong=strong))
+    out.sort(key=lambda e: (-e["shared"], e["a"], e["b"]))
+    return out

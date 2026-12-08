@@ -1,53 +1,113 @@
 
-
 window.NioOfe = class extends DCLogic {
-  constructor(p){ super(p); this.state={est:'possivel',mot:'todos'}; }
+  constructor(p){ super(p); this.state={sel:'',grp:'',q:''}; }
   renderVals(){
     const st=this.state;
-    const D=(typeof window!=='undefined'&&window.__OFE__)||{advogados:[],serie:[],dossies:[],contagem:{},atualizado_em:null};
+    const D=(typeof window!=='undefined'&&window.__OFE__)||{advogados:[],serie:[],contagem:{},concentracao:null,rede:null};
+    const A=D.advogados||[],cnt=D.contagem||{},C=D.concentracao||{},R=D.rede||{nodes:[],edges:[]},T=C.totais||{};
     const fmt=n=>n==null?'–':n.toLocaleString('pt-BR');
     const money=v=>v==null?'–':v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':'R$ '+Math.round(v/1000).toLocaleString('pt-BR')+' mil';
-    const dt=v=>v?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):'–';
+    const pctTxt=p=>p==null?'':(p>0?'+':'')+p+'%';
     const mon=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-    const A=D.advogados||[],cnt=D.contagem||{};
-    const MOT={enter_volume:'Volume na Enter (90 dias)',nio_volume:'Volume na Nio (90 dias)',cases_per_author:'Vários processos por autor',growth_30d:'Crescimento em 30 dias',irregularities:'Irregularidades'};
+    const MOT={enter_volume:'volume na Enter',nio_volume:'volume na Nio',cases_per_author:'casos por autor',growth_30d:'cresceu em 30 dias',irregularities:'irregularidades'};
     const IRR={fractioning:'Fracionamento',outside_uf:'Fora da UF da OAB',peak:'Pico de distribuição'};
-    const ETA=[['possivel','Possível ofensor','passa na regra de indícios'],['aguardando_analise','Em análise da Enter','oficializado, sem dossiê'],['aguardando_nio','Aguardando a Nio','dossiê anexado'],['documentado','Documentado','aceito pela Nio']];
-    const SIT={possivel:['Possível ofensor','#D6E3D8','#192B1C'],aguardando_analise:['Em análise da Enter','#C3FF05','#192B1C'],aguardando_nio:['Aguardando a Nio','#32E000','#192B1C'],documentado:['Documentado','#192B1C','#C3FF05'],retirado:['Retirado','#EEF3EE','rgba(25,43,28,.6)']};
-    const pill=k=>{const s=SIT[k]||SIT.possivel;return 'display:inline-block;background:'+s[1]+';color:'+s[2]+';border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800'};
-    const oabT=a=>{const o=(a.oabs||[])[0];return o?('OAB '+o.number+(o.uf?' · '+o.uf:'')):'sem OAB'};
-    const kp=[
-      {label:'Advogados documentados',value:fmt(cnt.documentado||0),sub:'aceitos pela Nio'},
-      {label:'Processos ativos com ofensor',value:fmt(D.ativos_com_ofensor||0),sub:'dos advogados documentados'},
-      {label:'Aguardando a Nio',value:fmt(cnt.aguardando_nio||0),sub:'dossiê anexado, sem aceite'},
-      {label:'Possíveis ofensores',value:fmt(cnt.possivel||0),sub:'passam na regra de indícios'}];
-    // série mensal
-    const S=D.serie||[],mx=Math.max(10,...S.map(p=>p.total)),H=250,Y0=270,bw=40,gap=(946-bw*Math.max(S.length,1))/Math.max(S.length,1);
-    const yy=v=>Y0-v/mx*H, xx=i=>44+gap/2+i*(bw+gap);
-    const mBars=[],mDots=[];const mxD=Math.max(1,...S.map(p=>p.advogados_documentados));
-    S.forEach((p,i)=>{let base=Y0;[['documentado','url(#bgD)'],['possivel','#1A7200'],['demais','#D6E3D8']].forEach(([k,f])=>{const h=p[k]/mx*H;if(h>0){base-=h;mBars.push({x:xx(i),y:base,w:bw,h:h,r:3,f:f,t:p.mes+' · '+k+': '+p[k]})}});
-      mDots.push({x:xx(i)+bw/2,y:Y0-p.advogados_documentados/mxD*(H*0.9),t:p.mes+' · advogados documentados: '+p.advogados_documentados,l:mon[+p.mes.slice(5,7)-1]+'/'+p.mes.slice(2,4)})});
-    const mGrid=[0,.25,.5,.75,1].map(f=>({y:Y0-f*H,ty:Y0-f*H+4,t:fmt(Math.round(mx*f))}));
-    const mLine=mDots.map(d=>d.x+','+d.y).join(' ');
-    // etapas
-    const etapas=ETA.map(([k,l,s])=>({label:l,n:fmt(cnt[k]||0),sub:s,pick:()=>this.setState({est:k}),style:'text-align:left;cursor:pointer;color:#fff;border-radius:18px;padding:18px 20px;border:1px solid '+(st.est===k?'#C3FF05':'rgba(214,227,216,.2)')+';background:'+(st.est===k?'linear-gradient(160deg,rgba(195,255,5,.22),rgba(50,224,0,.08))':'rgba(255,255,255,.05)')}));
-    // candidatos
-    const motBtns=[['todos','Todos']].concat(Object.keys(MOT).map(k=>[k,MOT[k]])).map(([k,l])=>({label:l,pick:()=>this.setState({mot:k}),style:'border-radius:999px;padding:8px 16px;font:700 13px "Plus Jakarta Sans",Arial,sans-serif;cursor:pointer;border:1px solid '+(st.mot===k?'#32E000':'rgba(25,43,28,.2)')+';background:'+(st.mot===k?'#32E000':'#fff')+';color:#192B1C'}));
-    const pool=A.filter(a=>a.estagio===st.est&&(st.mot==='todos'||(a.motivos||[]).indexOf(st.mot)>=0));
-    const cand=pool.slice(0,60).map(a=>{const k=a.kpis||{},p=k.processes||{},ch=p.changePct;
-      const chips=(a.motivos||[]).map(m=>({t:MOT[m]||m,style:'background:#EEF3EE;border:1px solid #D6E3D8;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700'})).concat((a.irregularidades||[]).map(i=>({t:(IRR[i.kind]||i.kind)+' ('+i.cases+')',style:'background:#192B1C;color:#C3FF05;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700'})));
-      return {nome:a.nome||'(sem nome)',oab:oabT(a),p:fmt(p.last90d),dpt:ch==null?'sem base anterior':(ch>0?'+':'')+ch+'% vs 90d ant.',dp:'font-size:11.5px;font-weight:800;margin-top:2px;color:'+(ch>0?'#1A7200':'rgba(25,43,28,.5)'),
-        tk:money((k.avgClaim||{}).last90d),soma:money((k.sumClaim||{}).last90d),pa:k.casesPerAuthor==null?'–':k.casesPerAuthor.toLocaleString('pt-BR'),aut:fmt(k.distinctAuthors),chips:chips}});
-    const candVazio=cand.length===0;
-    const candMsg=A.length===0?'Sem dados ainda: o ETL de ofensores ainda não rodou no app publicado.':'Nenhum advogado nesta etapa com este motivo.';
-    const candRodape=pool.length>60?'Mostrando 60 de '+fmt(pool.length)+' (os de mais processos).':pool.length?fmt(pool.length)+' advogado(s).':'';
-    // oficializados
-    const ofiL=A.filter(a=>a.oficializacao).sort((x,y)=>(y.oficializacao.aceito_em||y.oficializacao.enviado_em||y.oficializacao.indicado_em||'').localeCompare(x.oficializacao.aceito_em||x.oficializacao.enviado_em||x.oficializacao.indicado_em||''));
-    const ofi=ofiL.map(a=>{const o=a.oficializacao,s=SIT[a.estagio]||SIT.possivel;return {nome:a.nome,oab:oabT(a),sit:pill(a.estagio),sitt:s[0],ind:dt(o.indicado_em),env:dt(o.enviado_em),ace:dt(o.aceito_em||o.direto_em),ativos:a.casos_ativos==null?'–':fmt(a.casos_ativos)+' de '+fmt(a.casos_total)}});
+    const oabT=(o)=>o&&o.number?(o.number+(o.uf?' · '+o.uf:'')):'sem OAB';
     const byKey={};A.forEach(a=>byKey[a.lawyer_key]=a);
-    const dos=(D.dossies||[]).map(d=>{const a=byKey[d.lawyer_key]||{};return {nome:a.nome||d.lawyer_key,oab:oabT(a),v:d.versao,arq:d.arquivo,nota:d.nota||'',em:dt((d.criado_em||'').slice(0,10)),tam:d.tamanho?(d.tamanho/1048576>=1?(d.tamanho/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(d.tamanho/1024))+' KB'):'–',href:'/api/ofensores/dossies/'+d.id}});
+    // grupo na rede: d = documentado / aguardando a Nio; p = possível ofensor; n = sem indícios
+    const grpOf=e=>e==='documentado'||e==='aguardando_nio'?'d':(e==='possivel'||e==='aguardando_analise')?'p':'n';
+    const PILL={documentado:'Ofensor documentado',aguardando_nio:'Aguardando a Nio',aguardando_analise:'Possível ofensor',possivel:'Possível ofensor',sem_indicio:'Advogado sem indícios',retirado:'Advogado sem indícios'};
+    const G={d:{n:'Documentado',f:'url(#gD)',halo:1,sk:'#C3FF05'},p:{n:'Possível ofensor',f:'url(#gP)',halo:.25,sk:'#32E000'},n:{n:'Sem indícios',f:'url(#gN)',halo:0,sk:'#D6E3D8'}};
+    const pillBg={d:'#C3FF05',p:'#1A7200',n:'#D6E3D8'},dotc={d:'#C3FF05',p:'#1A7200',n:'#D6E3D8'};
+    // ---------- cabeçalho ----------
+    const p90=T.processos_90d,p90a=T.processos_90d_ant,ch90=p90a?Math.round((p90-p90a)/p90a*100):null;
+    const kp=[{label:'Advogados na carteira',value:fmt(T.carteira),sub:'com caso na Nio'},{label:'Possíveis ofensores',value:fmt(T.possiveis),sub:'passam na regra de indícios'},{label:'Ofensores documentados',value:fmt(cnt.documentado||0),sub:'com aceite da Nio'},{label:'Casos ativos com ofensores',value:fmt(D.ativos_com_ofensor||0),sub:'dos advogados documentados'},{label:'Processos em 90 dias',value:fmt(p90),sub:ch90==null?'sem base anterior':pctTxt(ch90)+' contra os 90 anteriores'}];
+    // ---------- 1. processos por mês de distribuição ----------
+    const S=D.serie||[];
+    const _rows=S.map(p=>({l:mon[+p.mes.slice(5,7)-1]+'/'+p.mes.slice(2,4),d:p.documentado,p:p.possivel,o:p.demais,t:p.total,a:p.advogados_documentados}));
+    const _mx=Math.max(8,..._rows.map(r=>r.t)),_ma=Math.max(1,..._rows.map(r=>r.a));
+    const _top=Math.ceil(_mx*1.08/4)*4,_ta=Math.max(4,Math.ceil(_ma/4)*4);
+    const _dot=c=>'width:9px;height:9px;border-radius:50%;background:'+c+';display:inline-block;flex:none';
+    const _cat=[['d','Advogado documentado','#32E000'],['p','Possível ofensor','#1A7200'],['o','Demais advogados','#D6E3D8']];
+    const mgrid=[0,.25,.5,.75,1].map(f=>({style:'position:absolute;left:0;right:0;bottom:'+(f*100)+'%;height:1px;background:#D6E3D8',lstyle:'position:absolute;left:-44px;width:38px;text-align:right;bottom:'+(f*100)+'%;transform:translateY(50%);font-size:11px;font-weight:600;color:rgba(25,43,28,.55)',left:String(Math.round(_top*f)),rstyle:'position:absolute;right:-48px;width:40px;bottom:'+(f*100)+'%;transform:translateY(50%);font-size:11px;font-weight:700;color:#1A7200',right:String(Math.round(_ta*f))}));
+    const cols=_rows.map(r=>({label:r.l,tot:String(r.t),
+      stackStyle:'width:100%;max-width:56px;height:'+(r.t/_top*100)+'%;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden;background:#D6E3D8',
+      segs:_cat.map(([k,n,c])=>({lbl:(r[k]/_top*300>=16?String(r[k]):''),style:'flex:'+r[k]+' 0 0;background:'+c+';min-height:'+(r[k]?'2px':'0')+';display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:10.5px;font-weight:800;color:'+(k==='p'?'#fff':'#192B1C')})),
+      totStyle:'position:absolute;bottom:calc('+(r.t/_top*100)+'% + 4px);font-size:11px;font-weight:700;color:rgba(25,43,28,.75)',
+      dotStyle:'position:absolute;bottom:calc('+(r.a/_ta*100)+'% - 5px);left:50%;margin-left:-5px;width:10px;height:10px;border-radius:50%;background:#32E000;border:2px solid #fff;box-shadow:0 1px 4px rgba(25,43,28,.35)',
+      tipStyle:'left:50%;margin-left:-118px;top:-6px',tipTitle:r.l,tipSub:r.t+' processos',
+      tipRows:_cat.map(([k,n,c])=>({dot:_dot(c),label:n,val:r[k]+' ('+(r.t?Math.round(r[k]/r.t*100):0)+'%)'})).concat([{dot:_dot('#32E000'),label:'Advogados documentados',val:String(r.a)}])}));
+    const legend=_cat.map(([k,n,c])=>({dot:_dot(c),label:n})).concat([{dot:_dot('#32E000'),label:'Advogados documentados (pontos, eixo à direita)'}]);
+    // ---------- 2. funil ----------
+    const fn=[['Advogados na carteira',T.carteira||0],['Passam na regra de volume',T.possiveis||0],['Documentados',cnt.documentado||0]];
+    const funil=fn.map((f,i)=>{const w=fn[0][1]?Math.max(f[1]/fn[0][1]*100,f[1]?2:0):0;return{label:f[0],n:fmt(f[1]),pct:i?(fn[i-1][1]?(f[1]/fn[i-1][1]*100).toLocaleString('pt-BR',{maximumFractionDigits:0}):'0')+'% da etapa anterior':'base atual',bar:'height:12px;border-radius:6px;width:'+w.toFixed(1)+'%;background:'+(i===0?'#A7AC98':i===1?'#1A7200':'#32E000')};});
+    // ---------- 3. rede ----------
+    const N=R.nodes||[];
+    const hash=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))%100003;return h;};
+    const CX=450,CY=280,rings={d:[70,125],p:[190,245],n:[262,292]};
+    const byG={d:[],p:[],n:[]};N.forEach(n=>byG[grpOf(n.estagio)].push(n));
+    const pos={};['d','p','n'].forEach((g,gi)=>{const arr=byG[g];arr.forEach((n,i)=>{const ang=(i/Math.max(arr.length,1))*Math.PI*2+gi*0.7+((hash(n.key)%100)/100-.5)*.35;const r=rings[g][0]+((hash(n.key+'r')%100)/100)*(rings[g][1]-rings[g][0]);pos[n.key]={x:CX+Math.cos(ang)*r*1.4,y:CY+Math.sin(ang)*r*.86};});});
+    {const ks=Object.keys(pos);if(ks.length){const mx=ks.reduce((a,k)=>a+pos[k].x,0)/ks.length-CX,my=ks.reduce((a,k)=>a+pos[k].y,0)/ks.length-CY;ks.forEach(k=>{pos[k].x-=mx;pos[k].y-=my;});}}
+    const nodeOf={};N.forEach(n=>nodeOf[n.key]=n);
+    const grp=st.grp||(byG.d.length?'d':'all');
+    const vis=n=>grp==='all'||grpOf(n.estagio)===grp;
+    const deg={};(R.edges||[]).forEach(e=>{deg[e.a]=(deg[e.a]||0)+e.shared;deg[e.b]=(deg[e.b]||0)+e.shared;});
+    const first=(byG.d.slice().sort((a,b)=>b.cases90d-a.cases90d)[0])||(N.slice().sort((a,b)=>b.cases90d-a.cases90d)[0]);
+    const selK=st.sel&&(nodeOf[st.sel]||byKey[st.sel])?st.sel:(first?first.key:'');
+    const netEdges=(R.edges||[]).filter(e=>pos[e.a]&&pos[e.b]&&vis(nodeOf[e.a])&&vis(nodeOf[e.b])).map(e=>{const a=pos[e.a],b=pos[e.b],hl=selK&&(e.a===selK||e.b===selK);return{x1:a.x.toFixed(1),y1:a.y.toFixed(1),x2:b.x.toFixed(1),y2:b.y.toFixed(1),c:hl?'#C3FF05':'#32E000',w:(e.strong?2.4:1.1).toFixed(1),o:hl?'.95':selK?'.14':'.32'};});
+    const netNodes=N.map(n=>{const P=pos[n.key],g=grpOf(n.estagio),gg=G[g],r=6+Math.sqrt(n.cases90d)*3,on=vis(n),sel=n.key===selK;
+      return{x:P.x.toFixed(1),y:P.y.toFixed(1),r:r.toFixed(1),hr:(r*2.6).toFixed(1),ho:on?String(gg.halo):'0',f:gg.f,sk:sel?'#FFFFFF':gg.sk,sw:sel?'3':'1.2',op:on?'1':'.12',t:(n.name||'(sem nome)')+' · '+(PILL[n.estagio]||gg.n)+' · '+n.cases90d+' casos na Nio em 90 dias',pick:()=>this.setState({sel:n.key})};});
+    const cn=g=>N.filter(n=>grpOf(n.estagio)===g).length;
+    const netBtns=[['all','Todos',N.length],['d','Documentados',cn('d')],['p','Possíveis ofensores',cn('p')],['n','Sem indícios',cn('n')]].map(b=>{const on=grp===b[0];return{label:b[1]+' · '+b[2],pick:()=>this.setState({grp:b[0]}),style:'border-radius:999px;padding:8px 16px;font:700 13px \'Plus Jakarta Sans\',Arial,sans-serif;cursor:pointer;border:1px solid '+(on?'#C3FF05':'rgba(214,227,216,.3)')+';background:'+(on?'#C3FF05':'transparent')+';color:'+(on?'#192B1C':'#D6E3D8')};});
+    // ---------- painel do advogado ----------
+    const SN=nodeOf[selK]||{},SA=byKey[selK]||{};
+    const sEst=SA.estagio||SN.estagio||'sem_indicio',sg=grpOf(sEst);
+    const sOab=(SA.oabs&&SA.oabs[0])||{number:SN.oab,uf:SN.uf};
+    const selPill='display:inline-block;margin-top:10px;border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:800;background:'+pillBg[sg]+';color:'+(sg==='p'?'#fff':'#192B1C');
+    const K=SA.kpis||null;
+    const dst=d=>'font-size:11px;font-weight:800;margin-top:2px;min-height:14px;color:'+(d>0?'#C3FF05':'#D6E3D8');
+    const kbox=hl=>'background:rgba(255,255,255,.07);border:1px solid '+(hl?'#C3FF05':'rgba(214,227,216,.14)')+';border-radius:12px;padding:10px 10px 8px;min-width:0';
+    const selKpis=K?[
+      {l:'Processos',v:fmt((K.processes||{}).last90d),d:pctTxt((K.processes||{}).changePct),hl:(K.processes||{}).last90d>=15,c:(K.processes||{}).changePct},
+      {l:'Ticket médio',v:money((K.avgClaim||{}).last90d),d:pctTxt((K.avgClaim||{}).changePct),c:(K.avgClaim||{}).changePct},
+      {l:'Soma das causas',v:money((K.sumClaim||{}).last90d),d:pctTxt((K.sumClaim||{}).changePct),c:(K.sumClaim||{}).changePct},
+      {l:'Casos por autor',v:K.casesPerAuthor==null?'–':K.casesPerAuthor.toLocaleString('pt-BR'),d:'',hl:K.casesPerAuthor>=2},
+      {l:'Autores distintos',v:fmt(K.distinctAuthors),d:''},
+      {l:'Autores com vários',v:fmt(K.authorsWithMultiple),d:''}].map(k=>({l:k.l,v:k.v,d:k.d,box:kbox(k.hl),dst:dst(k.c)})):[];
+    const sIrr=(SA.irregularidades||[]);
+    const selIrr=sIrr.map(x=>({l:IRR[x.kind]||x.kind,c:x.cases+' casos',bar:'height:100%;border-radius:999px;background:linear-gradient(90deg,#32E000,#C3FF05);width:'+Math.min(100,Math.round(x.cases/Math.max(1,SN.cases90d||(K&&K.processes.last90d)||x.cases)*100))+'%'}));
+    const selIrrNone=selIrr.length===0;
+    const links=(R.edges||[]).filter(e=>e.a===selK||e.b===selK).sort((a,b)=>b.shared-a.shared);
+    const selLinkN=links.length+(links.length===1?' advogado':' advogados');
+    const selLinks=links.slice(0,5).map(e=>{const o=nodeOf[e.a===selK?e.b:e.a]||{};return{name:o.name||'(sem nome)',n:e.shared+' em comum',dot:'width:9px;height:9px;border-radius:50%;flex:none;background:'+dotc[grpOf(o.estagio)],pick:()=>this.setState({sel:o.key})}});
+    const selC90=fmt(SN.cases90d!=null?SN.cases90d:K?(K.processes||{}).last90d:null);
+    // ---------- 3+. concentração ----------
+    const CR=C.rows||[],_mxc=Math.max(1,...CR.map(r=>r.ativos+r.encerrados));
+    const conc=CR.map(r=>{const w=((r.ativos+r.encerrados)/_mxc*100).toFixed(1);
+      return{name:r.nome||'(sem nome)',dot:r.documentado?'width:10px;height:10px;border-radius:50%;background:#32E000;flex:none':'width:10px;height:10px;border-radius:50%;border:2px solid #A7AC98;box-sizing:border-box;flex:none',
+        stack:'display:flex;height:100%;border-radius:6px;overflow:hidden;width:'+w+'%;min-width:6px',sa:'background:#32E000;flex:'+r.ativos+' 1 0',sc:'background:#1A7200;flex:'+r.encerrados+' 1 0',a:String(r.ativos),c:String(r.encerrados),
+        ext:fmt(r.extintos),extp:r.extintos_pct==null?'–':r.extintos_pct.toLocaleString('pt-BR',{maximumFractionDigits:0})+'%',imp:fmt(r.improcedentes),impp:r.improcedentes_pct==null?'–':r.improcedentes_pct.toLocaleString('pt-BR',{maximumFractionDigits:0})+'%',
+        tip:r.ativos+' ativos · '+r.encerrados+' encerrados · '+r.pct.toLocaleString('pt-BR')+'% dos casos ativos da Nio',tipAcc:'Acumulado: '+r.casos_acum+' casos · '+r.pct_acum.toLocaleString('pt-BR')+'%'}});
+    const concAtivos=fmt(C.ativos_ofensores),concPct=C.pct==null?'–':C.pct.toLocaleString('pt-BR')+'%';
+    // ---------- 4. candidatos a dossiê ----------
+    const dlt=p=>'font-size:11.5px;font-weight:800;margin-top:2px;color:'+(p>0?'#1A7200':'rgba(25,43,28,.5)');
+    const cand=A.filter(a=>a.estagio==='possivel'||a.estagio==='aguardando_analise').sort((a,b)=>((b.kpis||{}).processes||{}).last90d-((a.kpis||{}).processes||{}).last90d).slice(0,8).map(a=>{const k=a.kpis||{},p=k.processes||{},t=k.avgClaim||{},s=k.sumClaim||{};
+      return{name:a.nome||'(sem nome)',oab:'OAB '+oabT((a.oabs||[])[0]),p:fmt(p.last90d),dp:dlt(p.changePct),dpt:p.changePct==null?'sem base anterior':pctTxt(p.changePct)+' vs 90d ant.',tk:money(t.last90d),dt:dlt(t.changePct),dtt:pctTxt(t.changePct),sm:money(s.last90d),ds:dlt(s.changePct),dst:pctTxt(s.changePct),pa:k.casesPerAuthor==null?'–':k.casesPerAuthor.toLocaleString('pt-BR'),au:fmt(k.distinctAuthors),mu:fmt(k.authorsWithMultiple),
+        sit:'display:inline-block;border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:800;background:#1A7200;color:#fff',sitt:'Possível ofensor',why:(a.motivos||[]).slice(0,2).map(m=>MOT[m]||m).join(' · ')||'irregularidades'};});
+    // ---------- busca ----------
+    const nz=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+    const q=st.q.trim(),qd=q.replace(/\D/g,''),byOab=qd.length>0&&!/[a-zà-ú]{3,}/i.test(q),toks=nz(q).split(/\s+/).filter(Boolean);
+    const pool={};N.forEach(n=>pool[n.key]={key:n.key,name:n.name,oab:n.oab,uf:n.uf,est:n.estagio,c:n.cases90d});
+    A.forEach(a=>{if(!pool[a.lawyer_key]){const o=(a.oabs||[])[0]||{};pool[a.lawyer_key]={key:a.lawyer_key,name:a.nome,oab:o.number,uf:o.uf,est:a.estagio,c:((a.kpis||{}).processes||{}).last90d||0};}});
+    const qm=!q?[]:Object.values(pool).filter(l=>byOab?String(l.oab||'').replace(/\D/g,'').includes(qd):toks.every(t=>nz(l.name).includes(t))).sort((a,b)=>b.c-a.c).slice(0,6);
+    const qRes=qm.map(l=>({name:l.name||'(sem nome)',oab:oabT({number:l.oab,uf:l.uf}),stage:PILL[l.est]||'Advogado sem indícios',dot:'width:9px;height:9px;border-radius:50%;flex:none;background:'+dotc[grpOf(l.est)],pick:()=>this.setState({sel:l.key,q:'',grp:'all'})}));
+    const qHas=!!q,qNone=!!q&&qRes.length===0;
+    const setQ=e=>this.setState({q:e.target.value}),clearQ=()=>this.setState({q:''});
+    // ---------- repositório de dossiês (carga manual) ----------
+    const kb=n=>n==null?'':n>=1048576?(n/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(n/1024))+' KB';
+    const dt=v=>v?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):'–';
+    const dos=(D.dossies||[]).map(d=>{const a=byKey[d.lawyer_key]||{};return{nome:a.nome||d.lawyer_key,oab:'OAB '+oabT((a.oabs||[])[0]),v:'v'+d.versao,arq:d.arquivo,tam:kb(d.tamanho),em:dt((d.criado_em||'').slice(0,10)),nota:d.nota||'',href:'/api/ofensores/dossies/'+d.id};});
     const upd=D.atualizado_em?new Date(D.atualizado_em):null;
-    return {kp,mGrid,mBars,mLine,mDots,etapas,motBtns,cand,candVazio,candMsg,candRodape,ofi,ofiVazio:ofi.length===0,dos,dosVazio:dos.length===0,vazio:A.length===0,
-      atualizado:upd?'Atualizado em '+upd.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):'Sem carga ainda'};
+    return{q:st.q,setQ,clearQ,qHas,qNone,qRes,conc,concAtivos,concPct,cols,mgrid,legend,kp,funil,netEdges,netNodes,netBtns,selPill,selStage:PILL[sEst]||'Advogado sem indícios',selName:SN.name||SA.nome||'(sem nome)',selOab:'OAB '+oabT(sOab),selC90,selKpis,selIrr,selIrrNone,selLinkN,selLinks,cand,dos,dosVazio:dos.length===0,vazio:N.length===0&&A.length===0,
+      atualizado:upd?'Posição de '+upd.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):'Sem carga ainda'};
   }
 };

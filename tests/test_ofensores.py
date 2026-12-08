@@ -102,3 +102,11 @@ def test_concentracao_top_ativos_e_acumulado():
     a, b = c["rows"]
     assert (a["ativos"], a["encerrados"]) == (2, 1) and a["improcedentes"] == 1 and a["improcedentes_pct"] == 100.0
     assert b["casos_acum"] == 3 and c["ativos_nio"] == 4 and c["pct"] == 75.0  # coautoria (caso 2) conta uma vez
+
+
+def test_coauthor_ties_min3_e_forte():
+    from etl.ofensores_rules import coauthor_ties
+    L = {"a": dict(cases=[dict(cnj=str(i)) for i in range(5)]), "b": dict(cases=[dict(cnj=str(i)) for i in range(5)] + [dict(cnj="x")]),
+         "c": dict(cases=[dict(cnj="0"), dict(cnj="1")] + [dict(cnj="z%d" % i) for i in range(20)])}
+    e = coauthor_ties(L)
+    assert [(x["a"], x["b"], x["shared"], x["strong"]) for x in e] == [("a", "b", 5, True)]  # a-c só têm 2 em comum
