@@ -182,6 +182,12 @@ window.NioSubG = function (API, st, H) {
   const CYC = [];
   SLAG.slice(1).forEach(g => { for (let k = 1; k + 1 < g.st.length; k += 2) CYC.push([g.st[k][2], g.st[k][3], g.st[k + 1][2], g.st[k + 1][3]]); });
   const g1 = SLAG[1].st;
+  // série mensal do 1º ciclo de complemento (mês da nova solicitação): escritório × operador
+  const serM = campo => { const m = {}; S.forEach(i => { const v = arr(C[campo][i])[0], k = sl(C.compl_primeira_em[i]).slice(0, 7); if (v == null || !k) return; (m[k] = m[k] || []).push(v); }); return m; };
+  const sE = serM('dias_escritorio_du'), sO = serM('dias_operador_du');
+  const kM = Object.keys(sE).filter(k => sO[k]).sort().slice(-6);
+  const SERM = { MES: kM.map(k => MN[+k.slice(5, 7) - 1] + (k >= mesHoje ? '*' : '')), n: kM.map(k => sE[k].length),
+    avg: { e: kM.map(k => mean(sE[k])), o: kM.map(k => mean(sO[k])) }, med: { e: kM.map(k => median(sE[k])), o: kM.map(k => median(sO[k])) } };
 
   const nElegiveis = fmt(S.length) + (S.length !== elig.length ? ' de ' + fmt(elig.length) : '');
   const vp = S.reduce((a, i) => a + (+C.valor_pago[i] || 0), 0);
@@ -197,7 +203,7 @@ window.NioSubG = function (API, st, H) {
   const titulo = 'Em ' + fmt(S.length) + ' casos, ' + pct(nDisp, S.length) + ' já têm subsídio principal disponibilizado' + (cicl.length && dpv.length ? '. O complemento leva ' + f1(mean(cicl)) + ' dias úteis desde a nova solicitação, contra ' + f1(mean(dpv)) + ' do principal.' : '.');
 
   return {
-    SIT: SIT, MS: MS, CP: CP, PER: PER, SLAG: SLAG, CYC: CYC, e1: g1[1] ? [g1[1][2], g1[1][3]] : [0, 0], o1: g1[2] ? [g1[2][2], g1[2][3]] : [0, 0],
+    SIT: SIT, MS: MS, CP: CP, PER: PER, SLAG: SLAG, CYC: CYC, SERM: SERM, e1: g1[1] ? [g1[1][2], g1[1][3]] : [0, 0], o1: g1[2] ? [g1[2][2], g1[2][3]] : [0, 0],
     n1: g1[1] ? g1[1][4] : '0', kpis: kp,
     out: { filtros: filtros, nElegiveis: nElegiveis, faixas: faixas, faixaSub: faixaSub, mediaTxt: dpv.length ? f1(mean(dpv)) + ' dias úteis' : '—', medianaTxt: dpv.length ? f1(median(dpv)) + ' dias úteis' : '—',
       status: status, statusSub: statusSub, legStatus: legStatus, segNome: segNome, segResumo: segResumo, sitTitulo: sitTitulo, semData: semTxt, avisoIlus: false, geralTitulo: titulo,
