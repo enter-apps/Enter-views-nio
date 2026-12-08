@@ -35,3 +35,4 @@ button:focus-visible,a:focus-visible{outline:2px solid #32E000;outline-offset:2p
 .ilus{display:inline-flex;align-items:center;margin-left:10px;background:#D6E3D8;color:#192B1C;border:1px solid #1A7200;border-radius:999px;padding:2px 9px;font:800 10px/1.4 'Plus Jakarta Sans',Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
 .avisoilus{margin-top:20px;background:#D6E3D8;border:1px solid #1A7200;border-radius:16px;padding:14px 18px;color:#192B1C;font-size:14px;line-height:1.5}
 
+a:focus-visible{outline:2px solid #32E000;outline-offset:2px}
