@@ -114,7 +114,7 @@ window.NioOfe = class extends DCLogic {
     const cxComIrr=cxAll?cxAll.filter(x=>x.irr&&x.irr.length).length:0;
     const cxN=st.cxN||10;
     const _fd=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'–';
-    const cxRows=(cxAll||[]).slice(0,cxN).map(x=>({cnj:x.cnj,d:_fd(x.d),uf:x.uf||'–',irr:(x.irr||[]).length?x.irr.join(' · '):'Sem irregularidade apontada',irrSt:'font-size:12.5px;'+((x.irr||[]).length?'font-weight:700;color:#8A2A12':'color:rgba(25,43,28,.5)'),lk:'https://www.app.getenter.ai/cases/'+encodeURIComponent(x.cnj)+'?customer=nio&tab=irregularity-audit'}));
+    const cxRows=(cxAll||[]).slice(0,cxN).map(x=>({cnj:x.cnj,d:_fd(x.d),uf:x.uf||'–',irr:(x.irr||[]).length?x.irr.join(' · '):'Sem irregularidade apontada',irrSt:'font-size:11.5px;margin-top:2px;'+((x.irr||[]).length?'font-weight:700;color:#FFB4A0':'color:#D6E3D8;opacity:.7'),lk:'https://www.app.getenter.ai/cases/'+encodeURIComponent(x.cnj)+'?customer=nio&tab=irregularity-audit'}));
     const cxTitle=(SN.name||SA.nome||'')+' · '+(cxAll?cxAll.length:0)+' processos'+(cxComIrr?' · '+cxComIrr+' com irregularidade':'');
     const cxMoreOn=!!cxAll&&cxAll.length>cxN,cxMoreLabel='Mostrar mais 10 · '+Math.min(cxN,cxAll?cxAll.length:0)+' de '+(cxAll?cxAll.length:0);
     const cxMore=()=>this.setState({cxN:cxN+10}),cxAllBtn=()=>this.setState({cxN:cxAll.length});
