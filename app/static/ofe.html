@@ -78,6 +78,7 @@
 <section class="card" style="margin-top:16px;padding:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 400px;background:#192B1C;color:#fff;border-color:rgba(214,227,216,.15);position:relative">
  <div class="aur" style="width:520px;height:520px;left:20%;top:-200px;background:radial-gradient(circle,#1A7200 0%,rgba(26,114,0,0) 70%);opacity:.9"></div>
  <div style="display:flex;flex-direction:column;min-width:0;position:relative">
+<div style="position:absolute;right:18px;bottom:16px;z-index:5;display:flex;align-items:center;gap:6px;background:rgba(25,43,28,.72);border:1px solid rgba(214,227,216,.25);border-radius:999px;padding:4px 6px"><button onClick="{{zoomOut}}" aria-label="Diminuir zoom" style="border:0;background:rgba(255,255,255,.12);color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font:800 16px Arial">−</button><button onClick="{{zoomReset}}" aria-label="Zoom padrão" style="border:0;background:transparent;color:#D6E3D8;min-width:46px;cursor:pointer;font:700 12px 'Plus Jakarta Sans',Arial,sans-serif">{{zoomTxt}}</button><button onClick="{{zoomIn}}" aria-label="Aumentar zoom" style="border:0;background:rgba(255,255,255,.12);color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font:800 16px Arial">+</button></div>
  <div style="padding:26px 30px 6px;position:relative">
   <div class="vtag" style="color:#C3FF05"><b>3</b>Rede de advogados</div>
   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px"><h2 style="color:#fff">Quem divide processos com quem<span class="nio-i dk"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Cada círculo é um advogado, e o tamanho é o número de casos na Nio em 90 dias. Uma linha liga dois advogados que aparecem no mesmo processo. Clique num círculo para abrir o advogado.</span></span></h2><div style="display:flex;gap:6px;margin-left:auto"><template data-for="redeBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div></div>
@@ -97,7 +98,7 @@
   <div style="font-size:12px;color:#D6E3D8;opacity:.8;margin-top:8px">{{netNote}}</div>
  </div>
   </div>
-   <svg viewBox="0 0 900 560" style="{{netSvgStyle}}" role="img" aria-label="Rede de advogados com indício de litigância abusiva">
+   <svg viewBox="{{netVb}}" onWheel="{{zoomWheel}}" onMouseDown="{{panDown}}" onMouseMove="{{panMove}}" onMouseUp="{{panEnd}}" onMouseLeave="{{panEnd}}" style="{{netSvgStyle}}{{zoomSvgCursor}}" role="img" aria-label="Rede de advogados com indício de litigância abusiva">
    <defs>
     <radialGradient id="gD"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".35" stop-color="#C3FF05"></stop><stop offset="1" stop-color="#32E000"></stop></radialGradient>
     <radialGradient id="gA"><stop offset="0" stop-color="#C3FF05" stop-opacity=".9"></stop><stop offset="1" stop-color="#32E000"></stop></radialGradient>
@@ -116,7 +117,7 @@
      <div style="font-size:12px;color:#D6E3D8;opacity:.8;margin-top:8px">{{mktNote}}</div>
     </div>
     <template data-if="mktEmpty"><div style="padding:30px;text-align:center;color:#D6E3D8;font-size:14px">{{mktEmptyTxt}}</div></template>
-    <svg viewBox="0 0 900 560" style="{{mktSvgStyle}}" role="img" aria-label="Teia de advogados e operadoras de telecom">
+    <svg viewBox="{{netVb}}" onWheel="{{zoomWheel}}" onMouseDown="{{panDown}}" onMouseMove="{{panMove}}" onMouseUp="{{panEnd}}" onMouseLeave="{{panEnd}}" style="{{mktSvgStyle}}{{zoomSvgCursor}}" role="img" aria-label="Teia de advogados e operadoras de telecom">
      <defs>
       <radialGradient id="mD"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".35" stop-color="#C3FF05"></stop><stop offset="1" stop-color="#32E000"></stop></radialGradient>
       <radialGradient id="mP"><stop offset="0" stop-color="#32E000"></stop><stop offset="1" stop-color="#1A7200"></stop></radialGradient>
