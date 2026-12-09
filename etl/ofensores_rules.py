@@ -254,7 +254,7 @@ def dismissal_trend(facts, today, points=52, window=90):
     return out
 
 
-def concentration(lawyers, active_cnjs, outcome_of, limit=10):
+def concentration(lawyers, active_cnjs, outcome_of, limit=10, target_pct=50.0):
     """lawyers: {chave: {name, oabs, cases:[{cnj}]}}; active_cnjs: set; outcome_of(cnj) -> 1ª instância ou None.
     Os advogados com mais casos ativos na Nio; % sobre os ativos da Nio e acumulado (coautoria não conta duas vezes)."""
     pct = lambda n, tot: round(n / tot * 1000) / 10 if tot else 0
@@ -265,7 +265,9 @@ def concentration(lawyers, active_cnjs, outcome_of, limit=10):
             ranked.append((k, l, ac))
     ranked.sort(key=lambda x: (-len(x[2]), x[0]))
     union, rows = set(), []
-    for k, l, ac in ranked[:limit]:
+    for k, l, ac in ranked:
+        if len(rows) >= limit and active_cnjs and len(union) / len(active_cnjs) * 100 >= target_pct:
+            break
         union.update(ac)
         outs = [o for o in (outcome_of(c["cnj"]) for c in l["cases"]) if o]
         e = sum(1 for o in outs if o == "extincao_sem_resolucao")

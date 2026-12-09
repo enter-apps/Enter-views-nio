@@ -131,3 +131,11 @@ def test_casos_por_resultado_so_realizado():
     um = next(r for r in rows if r["cnj"] == "1")
     assert um["keys"] == ["a", "b"] and um["claim"] == 10678.30 and um["excerpt"] == "JULGO EXTINTO"
     assert next(r for r in rows if r["cnj"] == "2")["excerpt"] is None  # trecho só para improcedente/extinção
+
+
+def test_concentracao_vai_ate_50_pct_do_volume():
+    from etl.ofensores_rules import concentration
+    L = {f"l{i:02d}": dict(name=f"L{i}", oabs=[], cases=[dict(cnj=f"{i}-{j}") for j in range(3)]) for i in range(30)}
+    act = {c["cnj"] for l in L.values() for c in l["cases"]}
+    c = concentration(L, act, lambda x: None, limit=10)
+    assert len(c["rows"]) == 15 and c["rows"][-1]["pct_acum"] >= 50 > c["rows"][-2]["pct_acum"]
