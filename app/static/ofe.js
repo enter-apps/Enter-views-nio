@@ -46,24 +46,24 @@ window.NioOfe = class extends DCLogic {
     if(mktActive&&!_tg&&!window.__TEIA_LOAD__){window.__TEIA_LOAD__=1;fetch('/api/ofensores/teia',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{window.__TEIA__=j||{vazio:true};this.setState({teiaN:Date.now()});}).catch(()=>{window.__TEIA__={vazio:true};window.__TEIA_LOAD__=0;});}
     const _setF=(patch)=>this.setState({flt:Object.assign({},FL,patch)});
     const _tgl=(k,v)=>_setF({[k]:FL[k].includes(v)?FL[k].filter(x=>x!==v):FL[k].concat([v])});
-    const _chip=on=>"border-radius:999px;padding:6px 13px;font:700 12px 'Plus Jakarta Sans',Arial,sans-serif;cursor:pointer;border:1px solid "+(on?'#C3FF05':'rgba(214,227,216,.3)')+";background:"+(on?'#C3FF05':'transparent')+";color:"+(on?'#192B1C':'#D6E3D8');
+    const _chip=on=>"border-radius:999px;padding:4px 11px;font:700 11.5px 'Plus Jakarta Sans',Arial,sans-serif;cursor:pointer;border:1px solid "+(on?'#C3FF05':'rgba(214,227,216,.3)')+";background:"+(on?'#C3FF05':'transparent')+";color:"+(on?'#192B1C':'#D6E3D8');
     const _ruleCount={};A.forEach(a=>_irrOf(a).forEach(r=>{_ruleCount[r]=(_ruleCount[r]||0)+1;}));
     const _rules=Object.keys(_ruleCount).sort((x,y)=>_ruleCount[y]-_ruleCount[x]);
     const rfGroups=[
-      {t:'Perfil',n:'Oficializado, possível ofensor ou sem indícios',chips:[['d','Ofensor oficializado'],['p','Possível ofensor'],['n','Sem indícios']].map(c=>({label:c[1],style:_chip(FL.perfil.includes(c[0])),pick:()=>_tgl('perfil',c[0])}))},
-      {t:'Volume na Nio',n:'Período das faixas (a regra de volume da Nio é a partir de 15 casos em 90 dias)',chips:[['90','Últimos 90 dias'],['12','Últimos 12 meses']].map(c=>{const on=FL.per===c[0];return{label:c[1],style:"border-radius:999px;padding:6px 13px;font:800 12px 'Plus Jakarta Sans',Arial,sans-serif;cursor:pointer;border:1px solid "+(on?'#C3FF05':'rgba(214,227,216,.3)')+";background:"+(on?'rgba(195,255,5,.22)':'transparent')+";color:"+(on?'#C3FF05':'#D6E3D8')+";box-shadow:"+(on?'inset 0 0 0 1px #C3FF05':'none'),pick:()=>_setF({per:c[0]})};}).concat(VNIO.map(b=>({label:b[1],style:_chip(FL.volNio.includes(b[0])),pick:()=>_tgl('volNio',b[0])})))},
-      {t:'Irregularidades do Superhuman',n:'Regras com multisseleção; vale quem tem qualquer uma das marcadas',chips:[
-        {label:'Qualquer irregularidade',style:_chip(FL.irrMin===1),pick:()=>_setF({irrMin:FL.irrMin===1?0:1})},
+      {t:'Perfil',chips:[['d','Oficializado'],['p','Possível ofensor'],['n','Sem indícios']].map(c=>({label:c[1],style:_chip(FL.perfil.includes(c[0])),pick:()=>_tgl('perfil',c[0])}))},
+      {t:'Volume na Nio',chips:[['90','90 dias'],['12','12 meses']].map(c=>{const on=FL.per===c[0];return{label:c[1],style:"border-radius:999px;padding:4px 11px;font:800 11.5px 'Plus Jakarta Sans',Arial,sans-serif;cursor:pointer;border:1px solid "+(on?'#C3FF05':'rgba(214,227,216,.3)')+";background:"+(on?'rgba(195,255,5,.22)':'transparent')+";color:"+(on?'#C3FF05':'#D6E3D8')+";box-shadow:"+(on?'inset 0 0 0 1px #C3FF05':'none'),pick:()=>_setF({per:c[0]})};}).concat(VNIO.map(b=>({label:b[1],style:_chip(FL.volNio.includes(b[0])),pick:()=>_tgl('volNio',b[0])})))},
+      {t:'Irregularidades',chips:[
+        {label:'Qualquer',style:_chip(FL.irrMin===1),pick:()=>_setF({irrMin:FL.irrMin===1?0:1})},
         {label:'2+ regras',style:_chip(FL.irrMin===2),pick:()=>_setF({irrMin:FL.irrMin===2?0:2})},
         {label:'3+ regras',style:_chip(FL.irrMin===3),pick:()=>_setF({irrMin:FL.irrMin===3?0:3})}
       ].concat(_rules.map(r=>({label:r+' · '+_ruleCount[r],style:_chip(FL.irr.includes(r)),pick:()=>_tgl('irr',r)})))},
-      {t:'Rede',n:'Advogados que aparecem nos mesmos processos que outros',chips:[[1,'Atua com outros advogados'],[3,'3+ conexões']].map(c=>({label:c[1],style:_chip(FL.conj===c[0]),pick:()=>_setF({conj:FL.conj===c[0]?0:c[0]})}))},
-      {t:'Mercado telecom (12 meses)',n:'Depende da carga do mercado, que ainda pode estar em andamento',chips:[
+      {t:'Rede',chips:[[1,'Com outros advogados'],[3,'3+ conexões']].map(c=>({label:c[1],style:_chip(FL.conj===c[0]),pick:()=>_setF({conj:FL.conj===c[0]?0:c[0]})}))},
+      {t:'Operadoras',chips:[
         {label:'2+ operadoras',style:_chip(FL.nOp===2),pick:()=>_setF({nOp:FL.nOp===2?0:2})},
         {label:'3+ operadoras',style:_chip(FL.nOp===3),pick:()=>_setF({nOp:FL.nOp===3?0:3})},
-        {label:'Nas 4 operadoras',style:_chip(FL.nOp===4),pick:()=>_setF({nOp:FL.nOp===4?0:4})}
+        {label:'As 4',style:_chip(FL.nOp===4),pick:()=>_setF({nOp:FL.nOp===4?0:4})}
       ].concat([['claro','Claro'],['vivo','Vivo'],['tim','TIM']].map(c=>({label:c[1],style:_chip(FL.op.includes(c[0])),pick:()=>_tgl('op',c[0])})))},
-      {t:'Volume total no mercado (casos em 12 meses)',n:'Soma das quatro operadoras',chips:VMKT.map(b=>({label:b[1],style:_chip(FL.volMkt.includes(b[0])),pick:()=>_tgl('volMkt',b[0])}))}
+      {t:'Volume mercado',chips:VMKT.map(b=>({label:b[1],style:_chip(FL.volMkt.includes(b[0])),pick:()=>_tgl('volMkt',b[0])}))}
     ];
     const rfN=(FL.perfil.length?1:0)+(FL.volNio.length?1:0)+(FL.irrMin||FL.irr.length?1:0)+(FL.conj?1:0)+(FL.op.length||FL.nOp?1:0)+(FL.volMkt.length?1:0);
     const rfOpen=!!st.rfOpen,rfOpenStyle=rfOpen?'':'display:none';
@@ -73,7 +73,7 @@ window.NioOfe = class extends DCLogic {
     const F=st.sel&&byKey[st.sel]?st.sel:'',FA=F?byKey[F]:null,fltOn=!!FA;
     // grupo na rede: d = oficializado / aguardando a Nio; p = possível ofensor; n = sem indícios
     const grpOf=e=>e==='documentado'||e==='aguardando_nio'?'d':(e==='possivel'||e==='aguardando_analise')?'p':'n';
-    const PILL={documentado:'Ofensor oficializado',aguardando_nio:'Aguardando a Nio',aguardando_analise:'Possível ofensor',possivel:'Possível ofensor',sem_indicio:'Advogado sem indícios',retirado:'Advogado sem indícios'};
+    const PILL={documentado:'Oficializado',aguardando_nio:'Aguardando a Nio',aguardando_analise:'Possível ofensor',possivel:'Possível ofensor',sem_indicio:'Advogado sem indícios',retirado:'Advogado sem indícios'};
     const G={d:{n:'Oficializado',f:'url(#gD)',halo:1,sk:'#C3FF05'},p:{n:'Possível ofensor',f:'url(#gP)',halo:.25,sk:'#32E000'},n:{n:'Sem indícios',f:'url(#gN)',halo:0,sk:'#D6E3D8'}};
     const pillBg={d:'#C3FF05',p:'#1A7200',n:'#D6E3D8'},dotc={d:'#C3FF05',p:'#1A7200',n:'#D6E3D8'};
     // ---------- cabeçalho ----------

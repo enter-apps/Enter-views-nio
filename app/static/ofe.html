@@ -89,7 +89,7 @@
     <template data-if="rfClearOn"><button onClick="{{rfClear}}" style="border:0;background:transparent;color:#C3FF05;font:700 12px 'Plus Jakarta Sans',Arial,sans-serif;cursor:pointer;text-decoration:underline">Limpar filtros</button></template>
    </div>
    <div style="{{rfOpenStyle}}">
-    <template data-for="rfGroups" data-as="g"><div style="margin-top:12px"><div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#C3FF05">{{g.t}}</div><div style="font-size:12px;color:#D6E3D8;opacity:.75;margin:2px 0 6px">{{g.n}}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><template data-for="g.chips" data-as="c"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></template></div></div></template>
+    <template data-for="rfGroups" data-as="g"><div style="display:flex;gap:10px;align-items:baseline;margin-top:8px"><div style="flex:0 0 96px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#C3FF05">{{g.t}}</div><div style="display:flex;gap:5px;flex-wrap:wrap;flex:1;min-width:0"><template data-for="g.chips" data-as="c"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></template></div></div></template>
    </div>
   </div>
   <div style="height:12px"></div>
