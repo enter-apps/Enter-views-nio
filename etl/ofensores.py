@@ -126,7 +126,7 @@ def main(force=False):
         realm = {"realm": config.JAPI_NIO_REALM_ID}
         with sources.connect() as src, src.cursor() as cur:
             cur.execute("select max(data_input) from ai_deployment.base_elaw_nio")
-            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r5"  # r5 = nova regra de possível ofensor
+            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r6"  # r6 = casos por advogado
             if not force and common.last_version(app, "ofensores") == version:
                 common.skip(app, run_id, version); print("ofensores: sem carga nova"); return
             elaw = _rows(cur, "ofensores-casos.sql")
@@ -201,6 +201,10 @@ def main(force=False):
             c.executemany("""insert into ofensores_casos_desfecho (cnj,lawyer_keys,resultado,decidido_em,valor,trecho,tipo_decisao) values (%s,%s,%s,%s,%s,%s,%s)""",
                           [(d["cnj"], json.dumps(d["keys"]), d["outcome"], d["decided_on"], d["claim"], d["excerpt"], d["kind"])
                            for d in casos_por_resultado(ref, {r["lawyer_key"] for r in keep} | set(aceitos), japi_casos)])
+            c.execute("delete from ofensores_casos_advogado")
+            c.executemany("insert into ofensores_casos_advogado (lawyer_key,cnj,distribuido_em,uf,irregularidades) values (%s,%s,%s,%s,%s) on conflict do nothing",
+                          [(k, cs["cnj"], cs["d"] or None, cs.get("uf"), json.dumps(sorted(por_cnj.get(cs["cnj"], ()))))
+                           for k in ({r["lawyer_key"] for r in keep} | set(aceitos)) if k in ref for cs in ref[k]["cases"]])
             c.execute("delete from ofensores_serie_mensal")
             c.executemany("insert into ofensores_serie_mensal (mes,documentado,possivel,demais,total,advogados_documentados) values (%s,%s,%s,%s,%s,%s)",
                           [(p["month"], p["documentado"], p["possivel"], p["demais"], p["total"], p["advogados_documentados"]) for p in serie])

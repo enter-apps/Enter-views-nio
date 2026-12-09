@@ -219,6 +219,10 @@ CREATE TABLE IF NOT EXISTS ofensores_concentracao (id int PRIMARY KEY, dados jso
 ALTER TABLE ofensores_concentracao ADD COLUMN IF NOT EXISTS rede jsonb;
 CREATE TABLE IF NOT EXISTS ofensores_casos_desfecho (
   cnj text PRIMARY KEY, lawyer_keys jsonb NOT NULL, resultado text NOT NULL, decidido_em date, valor numeric, trecho text, tipo_decisao text);
+-- Processos de cada advogado em destaque (indício ou oficializado), com as irregularidades do Superhuman de cada um.
+CREATE TABLE IF NOT EXISTS ofensores_casos_advogado (
+  lawyer_key text NOT NULL, cnj text NOT NULL, distribuido_em date, uf text, irregularidades jsonb NOT NULL DEFAULT '[]',
+  PRIMARY KEY (lawyer_key, cnj));
 CREATE TABLE IF NOT EXISTS ofensores_serie_mensal (
   mes text PRIMARY KEY, documentado int, possivel int, demais int, total int, advogados_documentados int);
 -- Carga manual (cópia do task-manager): advogados já oficializados com a Nio e seus dossiês.

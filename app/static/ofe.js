@@ -1,6 +1,6 @@
 
 window.NioOfe = class extends DCLogic {
-  constructor(p){ super(p); this.state={sel:'',grp:'',q:'',pdf:'',upKey:'',upNome:'',upOab:'',upUf:'',upTipo:'nova',upNota:'',upFile:null,upMsg:'',upBusy:false,delId:'',dcF:'ie',dcAll:false,dcOpen:'',upQ:'',concN:60,dcSort:'d',dcDir:'desc',asNio:(()=>{try{return localStorage.getItem('nio_visao')==='nio'}catch(e){return false}})()}; }
+  constructor(p){ super(p); this.state={sel:'',grp:'',q:'',pdf:'',upKey:'',upNome:'',upOab:'',upUf:'',upTipo:'nova',upNota:'',upFile:null,upMsg:'',upBusy:false,delId:'',dcF:'ie',dcAll:false,dcOpen:'',upQ:'',concN:60,cxN:10,candAll:false,cx:null,dcSort:'d',dcDir:'desc',asNio:(()=>{try{return localStorage.getItem('nio_visao')==='nio'}catch(e){return false}})()}; }
   renderVals(){
     const st=this.state;
     const D=(typeof window!=='undefined'&&window.__OFE__)||{advogados:[],serie:[],contagem:{},concentracao:null,rede:null};
@@ -100,9 +100,25 @@ window.NioOfe = class extends DCLogic {
     const concAtivos=FA?fmt(CR[0].ativos):fmt(C.ativos_ofensores),concPct=FA?((C.ativos_nio?CR[0].ativos/C.ativos_nio*100:0).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%'):(C.pct==null?'–':C.pct.toLocaleString('pt-BR')+'%');
     // ---------- 4. candidatos a dossiê ----------
     const dlt=p=>'font-size:11.5px;font-weight:800;margin-top:2px;color:'+(p>0?'#1A7200':'rgba(25,43,28,.5)');
-    const cand=A.filter(a=>a.estagio==='possivel'||a.estagio==='aguardando_analise').sort((a,b)=>((b.kpis||{}).processes||{}).last90d-((a.kpis||{}).processes||{}).last90d).slice(0,8).map(a=>{const k=a.kpis||{},p=k.processes||{},t=k.avgClaim||{},s=k.sumClaim||{};
-      return{name:a.nome||'(sem nome)',oab:'OAB '+oabT((a.oabs||[])[0]),p:fmt(p.last90d),dp:dlt(p.changePct),dpt:p.changePct==null?'sem base anterior':pctTxt(p.changePct)+' vs 90d ant.',tk:money(t.last90d),dt:dlt(t.changePct),dtt:pctTxt(t.changePct),sm:money(s.last90d),ds:dlt(s.changePct),dst:pctTxt(s.changePct),pa:k.casesPerAuthor==null?'–':k.casesPerAuthor.toLocaleString('pt-BR'),au:fmt(k.distinctAuthors),mu:fmt(k.authorsWithMultiple),
+    const candAll=A.filter(a=>a.estagio==='possivel'||a.estagio==='aguardando_analise').sort((a,b)=>((b.kpis||{}).processes||{}).last90d-((a.kpis||{}).processes||{}).last90d);
+    const candAllN=candAll.length;
+    const cand=(st.candAll?candAll:candAll.slice(0,8)).map(a=>{const k=a.kpis||{},p=k.processes||{},t=k.avgClaim||{},s=k.sumClaim||{};const on=a.lawyer_key===selK&&!!st.sel;
+      return{pick:()=>{this.setState({sel:a.lawyer_key,grp:'all',dcAll:false,dcOpen:'',cxN:10});},rowSt:'grid-template-columns:2.2fr .9fr .9fr .9fr .8fr .8fr .8fr 1.3fr;cursor:pointer;'+(on?'background:#EEF9E2;box-shadow:inset 3px 0 0 #32E000;':''),name:a.nome||'(sem nome)',oab:'OAB '+oabT((a.oabs||[])[0]),p:fmt(p.last90d),dp:dlt(p.changePct),dpt:p.changePct==null?'sem base anterior':pctTxt(p.changePct)+' vs 90d ant.',tk:money(t.last90d),dt:dlt(t.changePct),dtt:pctTxt(t.changePct),sm:money(s.last90d),ds:dlt(s.changePct),dst:pctTxt(s.changePct),pa:k.casesPerAuthor==null?'–':k.casesPerAuthor.toLocaleString('pt-BR'),au:fmt(k.distinctAuthors),mu:fmt(k.authorsWithMultiple),
         sit:'display:inline-block;border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:800;background:#1A7200;color:#fff',sitt:'Possível ofensor',why:(a.motivos||[]).slice(0,2).map(m=>MOT[m]||m).join(' · ')||'irregularidades'};});
+    const candMoreOn=candAllN>8,candMoreLabel=st.candAll?'Mostrar menos':'Mostrar todos ('+candAllN+')',candMore=()=>this.setState({candAll:!st.candAll});
+    // ---------- casos do advogado selecionado (irregularidades do Superhuman primeiro) ----------
+    if(st.sel&&selK&&this._cxK!==selK){this._cxK=selK;const kk=selK;setTimeout(()=>{this.setState({cx:null});},0);fetch('/api/ofensores/casos?key='+encodeURIComponent(kk)).then(r=>r.ok?r.json():[]).then(rows=>{if(this._cxK===kk)this.setState({cx:{key:kk,rows:rows}});}).catch(()=>{if(this._cxK===kk)this.setState({cx:{key:kk,rows:[]}});});}
+    const cxAll=(st.cx&&st.cx.key===selK)?st.cx.rows:null;
+    const cxOn=!!st.sel&&!!selK&&!!(SA.lawyer_key||SN.key)&&cxAll!==null&&cxAll.length>0;
+    const cxLoading=!!st.sel&&!!selK&&cxAll===null;
+    const cxComIrr=cxAll?cxAll.filter(x=>x.irr&&x.irr.length).length:0;
+    const cxN=st.cxN||10;
+    const _fd=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'–';
+    const cxRows=(cxAll||[]).slice(0,cxN).map(x=>({cnj:x.cnj,d:_fd(x.d),uf:x.uf||'–',irr:(x.irr||[]).length?x.irr.join(' · '):'Sem irregularidade apontada',irrSt:'font-size:12.5px;'+((x.irr||[]).length?'font-weight:700;color:#8A2A12':'color:rgba(25,43,28,.5)'),lk:'https://www.app.getenter.ai/cases/'+encodeURIComponent(x.cnj)+'?customer=nio&tab=irregularity-audit'}));
+    const cxTitle=(SN.name||SA.nome||'')+' · '+(cxAll?cxAll.length:0)+' processos'+(cxComIrr?' · '+cxComIrr+' com irregularidade':'');
+    const cxMoreOn=!!cxAll&&cxAll.length>cxN,cxMoreLabel='Mostrar mais 10 · '+Math.min(cxN,cxAll?cxAll.length:0)+' de '+(cxAll?cxAll.length:0);
+    const cxMore=()=>this.setState({cxN:cxN+10}),cxAllBtn=()=>this.setState({cxN:cxAll.length});
+    const cxCsv=()=>{window.location.href='/api/ofensores/casos.csv?key='+encodeURIComponent(selK);};
     // ---------- busca ----------
     const nz=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
     const q=st.q.trim(),qd=q.replace(/\D/g,''),byOab=qd.length>0&&!/[a-zà-ú]{3,}/i.test(q),toks=nz(q).split(/\s+/).filter(Boolean);
@@ -202,7 +218,7 @@ window.NioOfe = class extends DCLogic {
     const pdfOn=!!_sd,pdfSrc=_sd?'/api/ofensores/dossies/'+_sd.id+'?inline=1':'',pdfTitle=_sd?((_sa.nome||_sd.lawyer_key)+' · versão '+_sd.versao):'',pdfDown=_sd?'/api/ofensores/dossies/'+_sd.id:'#',fechaPdf=()=>this.setState({pdf:''});
     const upd=D.atualizado_em?new Date(D.atualizado_em):null;
     const fltName=FA?(FA.nome||F):'',fltStage=FA?(PILL[FA.estagio]||''):'',fltClear=()=>this.setState({sel:'',dcAll:false,dcOpen:''}),fltInNet=!!(FA&&nodeOf[F]),fltNote=FA?('Painel filtrado por este advogado.'+(fltInNet?' A teia mostra ele em destaque entre os demais, com as ligações de coautoria.':' Ele não está entre os advogados desenhados na teia.')+' A série mensal e a tendência da Nio continuam com todos os advogados.'):'';
-    return{fltOn,fltName,fltStage,fltClear,fltNote,netNote,concMoreOn,concMoreLabel,concMore,concScroll,concCount,dcSortD,dcSortV,dcSortDLabel,dcSortVLabel,dcSortDStyle,dcSortVStyle,upRes,upResOn,upSearchOn,upPicked,upPickedLabel,upClear,upSetQ,upQ,visToggle,visEnter,visNio,visEnterStyle,visNioStyle,q:st.q,setQ,clearQ,qHas,qNone,qRes,conc,concAtivos,concPct,cols,mgrid,legend,kp,funil,netEdges,netNodes,netBtns,selPill,selStage:PILL[sEst]||'Advogado sem indícios',selName:SN.name||SA.nome||'(sem nome)',selOab:'OAB '+oabT(sOab),selC90,selKpis,selIrr,selIrrNone,selLinkN,selLinks,cand,dcChips,dcRows,dcTitle,dcScopeTxt,dcClear,dcMore,dcMoreOn,dcMoreLabel,dcVazio,dcSelOn,dos,PODE,upNovo,upInpStyle,upSelStyle,upSetKey,upSetTipo,upSetNota,upSetNome,upSetOab,upSetUf,upSetFile,upFileName,upDisabled,upLabel,upMsg,upMsgOn,upSend,upNota:st.upNota,upNome:st.upNome,upOab:st.upOab,upUf:st.upUf,upTipoNova:st.upTipo==='nova',upTipoAntiga:st.upTipo!=='nova',pdfOn,pdfSrc,pdfTitle,pdfDown,fechaPdf,dosVazio:dos.length===0,vazio:N.length===0&&A.length===0,
+    return{cxOn,cxLoading,cxRows,cxTitle,cxMoreOn,cxMoreLabel,cxMore,cxAllBtn,cxCsv,candMoreOn,candMoreLabel,candMore,fltOn,fltName,fltStage,fltClear,fltNote,netNote,concMoreOn,concMoreLabel,concMore,concScroll,concCount,dcSortD,dcSortV,dcSortDLabel,dcSortVLabel,dcSortDStyle,dcSortVStyle,upRes,upResOn,upSearchOn,upPicked,upPickedLabel,upClear,upSetQ,upQ,visToggle,visEnter,visNio,visEnterStyle,visNioStyle,q:st.q,setQ,clearQ,qHas,qNone,qRes,conc,concAtivos,concPct,cols,mgrid,legend,kp,funil,netEdges,netNodes,netBtns,selPill,selStage:PILL[sEst]||'Advogado sem indícios',selName:SN.name||SA.nome||'(sem nome)',selOab:'OAB '+oabT(sOab),selC90,selKpis,selIrr,selIrrNone,selLinkN,selLinks,cand,dcChips,dcRows,dcTitle,dcScopeTxt,dcClear,dcMore,dcMoreOn,dcMoreLabel,dcVazio,dcSelOn,dos,PODE,upNovo,upInpStyle,upSelStyle,upSetKey,upSetTipo,upSetNota,upSetNome,upSetOab,upSetUf,upSetFile,upFileName,upDisabled,upLabel,upMsg,upMsgOn,upSend,upNota:st.upNota,upNome:st.upNome,upOab:st.upOab,upUf:st.upUf,upTipoNova:st.upTipo==='nova',upTipoAntiga:st.upTipo!=='nova',pdfOn,pdfSrc,pdfTitle,pdfDown,fechaPdf,dosVazio:dos.length===0,vazio:N.length===0&&A.length===0,
       atualizado:upd?'Posição de '+upd.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):'Sem carga ainda'};
   }
 };

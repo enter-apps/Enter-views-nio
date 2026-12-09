@@ -321,6 +321,40 @@ def ofensores(request: Request, user=Depends(require_user)):
                     headers={"Cache-Control": "private, no-cache"})
 
 
+def _casos_do_advogado(key):
+    with pool.connection() as c, c.cursor() as cur:
+        cur.execute("""select cnj, distribuido_em, uf, irregularidades from ofensores_casos_advogado where lawyer_key=%s""", (key,))
+        rows = [dict(cnj=r[0], d=_val(r[1]), uf=r[2], irr=r[3] or []) for r in cur.fetchall()]
+    # prioriza quem tem irregularidade (mais regras primeiro) e, dentro do grupo, o mais recente
+    com = sorted([x for x in rows if x["irr"]], key=lambda x: (-len(x["irr"]), _neg(x["d"])))
+    sem = sorted([x for x in rows if not x["irr"]], key=lambda x: _neg(x["d"]))
+    return com + sem
+
+
+def _neg(d):
+    return tuple(-ord(ch) for ch in (d or ""))
+
+
+@app.get("/api/ofensores/casos")
+def ofensores_casos(key: str, user=Depends(require_user)):
+    return Response(json.dumps(_casos_do_advogado(key), separators=(",", ":")).encode(), media_type="application/json",
+                    headers={"Cache-Control": "private, no-cache"})
+
+
+@app.get("/api/ofensores/casos.csv")
+def ofensores_casos_csv(key: str, user=Depends(require_user)):
+    import csv, io
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter=";")
+    w.writerow(["CNJ", "Distribuído em", "UF", "Irregularidades", "Link na plataforma"])
+    for x in _casos_do_advogado(key):
+        w.writerow([x["cnj"], x["d"] or "", x["uf"] or "", " | ".join(x["irr"]),
+                    f"https://www.app.getenter.ai/cases/{x['cnj']}?customer=nio&tab=irregularity-audit"])
+    nome = re.sub(r"[^a-z0-9]+", "-", key.lower()).strip("-")[:40] or "advogado"
+    return Response(("\ufeff" + buf.getvalue()).encode("utf-8"), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="casos-{nome}.csv"'})
+
+
 def _eh_enter(user):
     """Quem pode subir/remover dossiês: e-mails dos domínios em ENTER_EMAIL_DOMAINS (vírgula). Sem a variável, vale getenter.ai (o ambiente do Enter Apps não repassa as variáveis do Railway)."""
     if user == "dev":
