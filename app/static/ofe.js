@@ -13,14 +13,14 @@ window.NioOfe = class extends DCLogic {
     const IRR={fractioning:'Fracionamento',outside_uf:'Fora da UF da OAB',peak:'Pico de distribuição'};
     const oabT=(o)=>o&&o.number?(o.number+(o.uf?' · '+o.uf:'')):'sem OAB';
     const byKey={};A.forEach(a=>byKey[a.lawyer_key]=a);
-    // grupo na rede: d = documentado / aguardando a Nio; p = possível ofensor; n = sem indícios
+    // grupo na rede: d = oficializado / aguardando a Nio; p = possível ofensor; n = sem indícios
     const grpOf=e=>e==='documentado'||e==='aguardando_nio'?'d':(e==='possivel'||e==='aguardando_analise')?'p':'n';
-    const PILL={documentado:'Ofensor documentado',aguardando_nio:'Aguardando a Nio',aguardando_analise:'Possível ofensor',possivel:'Possível ofensor',sem_indicio:'Advogado sem indícios',retirado:'Advogado sem indícios'};
-    const G={d:{n:'Documentado',f:'url(#gD)',halo:1,sk:'#C3FF05'},p:{n:'Possível ofensor',f:'url(#gP)',halo:.25,sk:'#32E000'},n:{n:'Sem indícios',f:'url(#gN)',halo:0,sk:'#D6E3D8'}};
+    const PILL={documentado:'Ofensor oficializado',aguardando_nio:'Aguardando a Nio',aguardando_analise:'Possível ofensor',possivel:'Possível ofensor',sem_indicio:'Advogado sem indícios',retirado:'Advogado sem indícios'};
+    const G={d:{n:'Oficializado',f:'url(#gD)',halo:1,sk:'#C3FF05'},p:{n:'Possível ofensor',f:'url(#gP)',halo:.25,sk:'#32E000'},n:{n:'Sem indícios',f:'url(#gN)',halo:0,sk:'#D6E3D8'}};
     const pillBg={d:'#C3FF05',p:'#1A7200',n:'#D6E3D8'},dotc={d:'#C3FF05',p:'#1A7200',n:'#D6E3D8'};
     // ---------- cabeçalho ----------
     const p90=T.processos_90d,p90a=T.processos_90d_ant,ch90=p90a?Math.round((p90-p90a)/p90a*100):null;
-    const kp=[{label:'Advogados na carteira',value:fmt(T.carteira),sub:'com caso na Nio'},{label:'Possíveis ofensores',value:fmt(T.possiveis),sub:'passam na regra de indícios'},{label:'Ofensores documentados',value:fmt(cnt.documentado||0),sub:'com aceite da Nio'},{label:'Casos ativos com ofensores',value:fmt(D.ativos_com_ofensor||0),sub:'dos advogados documentados'},{label:'Processos em 90 dias',value:fmt(p90),sub:ch90==null?'sem base anterior':pctTxt(ch90)+' contra os 90 anteriores'}];
+    const kp=[{label:'Advogados na carteira',value:fmt(T.carteira),sub:'com caso na Nio'},{label:'Possíveis ofensores',value:fmt(T.possiveis),sub:'passam na regra de indícios'},{label:'Ofensores oficializados',value:fmt(cnt.documentado||0),sub:'com aceite da Nio'},{label:'Casos ativos com ofensores',value:fmt(D.ativos_com_ofensor||0),sub:'dos advogados oficializados'},{label:'Processos em 90 dias',value:fmt(p90),sub:ch90==null?'sem base anterior':pctTxt(ch90)+' contra os 90 anteriores'}];
     // ---------- 1. processos por mês de distribuição ----------
     const S=D.serie||[];
     const _rows=S.map(p=>({l:mon[+p.mes.slice(5,7)-1]+'/'+p.mes.slice(2,4),d:p.documentado,p:p.possivel,o:p.demais,t:p.total,a:p.advogados_documentados}));
@@ -28,7 +28,7 @@ window.NioOfe = class extends DCLogic {
     const _top=Math.ceil(_mx*1.08/4)*4,_ta=Math.max(4,Math.ceil(_ma/4)*4);
     const _dot=c=>'width:9px;height:9px;border-radius:50%;background:'+c+';display:inline-block;flex:none';
     const _hasD=_ma>0&&_rows.some(r=>r.d>0);
-    const _cat=[['d','Advogado documentado','#32E000'],['p','Possível ofensor','#1A7200'],['o','Demais advogados','#D6E3D8']].filter(c=>c[0]!=='d'||_hasD);
+    const _cat=[['d','Advogado oficializado','#32E000'],['p','Possível ofensor','#1A7200'],['o','Demais advogados','#D6E3D8']].filter(c=>c[0]!=='d'||_hasD);
     const mgrid=[0,.25,.5,.75,1].map(f=>({style:'position:absolute;left:0;right:0;bottom:'+(f*100)+'%;height:1px;background:#D6E3D8',lstyle:'position:absolute;left:-44px;width:38px;text-align:right;bottom:'+(f*100)+'%;transform:translateY(50%);font-size:11px;font-weight:600;color:rgba(25,43,28,.55)',left:String(Math.round(_top*f)),rstyle:(_hasD?'':'display:none;')+'position:absolute;right:-48px;width:40px;bottom:'+(f*100)+'%;transform:translateY(50%);font-size:11px;font-weight:700;color:#1A7200',right:String(Math.round(_ta*f))}));
     const cols=_rows.map(r=>({label:r.l,tot:String(r.t),
       stackStyle:'width:100%;max-width:56px;height:'+(r.t/_top*100)+'%;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden;background:#D6E3D8',
@@ -36,10 +36,10 @@ window.NioOfe = class extends DCLogic {
       totStyle:'position:absolute;bottom:calc('+(r.t/_top*100)+'% + 4px);font-size:11px;font-weight:700;color:rgba(25,43,28,.75)',
       dotStyle:(_hasD?'':'display:none;')+'position:absolute;bottom:calc('+(r.a/_ta*100)+'% - 5px);left:50%;margin-left:-5px;width:10px;height:10px;border-radius:50%;background:#32E000;border:2px solid #fff;box-shadow:0 1px 4px rgba(25,43,28,.35)',
       tipStyle:'left:50%;margin-left:-118px;top:-6px',tipTitle:r.l,tipSub:r.t+' processos',
-      tipRows:_cat.map(([k,n,c])=>({dot:_dot(c),label:n,val:r[k]+' ('+(r.t?Math.round(r[k]/r.t*100):0)+'%)'})).concat(_hasD?[{dot:_dot('#32E000'),label:'Advogados documentados',val:String(r.a)}]:[])}));
-    const legend=_cat.map(([k,n,c])=>({dot:_dot(c),label:n})).concat(_hasD?[{dot:_dot('#32E000'),label:'Advogados documentados (pontos, eixo à direita)'}]:[]);
+      tipRows:_cat.map(([k,n,c])=>({dot:_dot(c),label:n,val:r[k]+' ('+(r.t?Math.round(r[k]/r.t*100):0)+'%)'})).concat(_hasD?[{dot:_dot('#32E000'),label:'Advogados oficializados',val:String(r.a)}]:[])}));
+    const legend=_cat.map(([k,n,c])=>({dot:_dot(c),label:n})).concat(_hasD?[{dot:_dot('#32E000'),label:'Advogados oficializados (pontos, eixo à direita)'}]:[]);
     // ---------- 2. funil ----------
-    const fn=[['Advogados na carteira',T.carteira||0],['Passam na regra de volume',T.possiveis||0],['Documentados',cnt.documentado||0]];
+    const fn=[['Advogados na carteira',T.carteira||0],['Passam na regra de volume',T.possiveis||0],['Oficializados',cnt.documentado||0]];
     const funil=fn.map((f,i)=>{const w=fn[0][1]?Math.max(f[1]/fn[0][1]*100,f[1]?2:0):0;return{label:f[0],n:fmt(f[1]),pct:i?(fn[i-1][1]?(f[1]/fn[i-1][1]*100).toLocaleString('pt-BR',{maximumFractionDigits:0}):'0')+'% da etapa anterior':'base atual',bar:'height:12px;border-radius:6px;width:'+w.toFixed(1)+'%;background:'+(i===0?'#A7AC98':i===1?'#1A7200':'#32E000')};});
     // ---------- 3. rede ----------
     const N=R.nodes||[];
@@ -58,7 +58,7 @@ window.NioOfe = class extends DCLogic {
     const netNodes=N.map(n=>{const P=pos[n.key],g=grpOf(n.estagio),gg=G[g],r=6+Math.sqrt(n.cases90d)*3,on=vis(n),sel=n.key===selK;
       return{x:P.x.toFixed(1),y:P.y.toFixed(1),r:r.toFixed(1),hr:(r*2.6).toFixed(1),ho:on?String(gg.halo):'0',f:gg.f,sk:sel?'#FFFFFF':gg.sk,sw:sel?'3':'1.2',op:on?'1':'.12',t:(n.name||'(sem nome)')+' · '+(PILL[n.estagio]||gg.n)+' · '+n.cases90d+' casos na Nio em 90 dias',pick:()=>this.setState({sel:n.key})};});
     const cn=g=>N.filter(n=>grpOf(n.estagio)===g).length;
-    const netBtns=[['all','Todos',N.length],['d','Documentados',cn('d')],['p','Possíveis ofensores',cn('p')],['n','Sem indícios',cn('n')]].map(b=>{const on=grp===b[0];return{label:b[1]+' · '+b[2],pick:()=>this.setState({grp:b[0]}),style:'border-radius:999px;padding:8px 16px;font:700 13px \'Plus Jakarta Sans\',Arial,sans-serif;cursor:pointer;border:1px solid '+(on?'#C3FF05':'rgba(214,227,216,.3)')+';background:'+(on?'#C3FF05':'transparent')+';color:'+(on?'#192B1C':'#D6E3D8')};});
+    const netBtns=[['all','Todos',N.length],['d','Oficializados',cn('d')],['p','Possíveis ofensores',cn('p')],['n','Sem indícios',cn('n')]].map(b=>{const on=grp===b[0];return{label:b[1]+' · '+b[2],pick:()=>this.setState({grp:b[0]}),style:'border-radius:999px;padding:8px 16px;font:700 13px \'Plus Jakarta Sans\',Arial,sans-serif;cursor:pointer;border:1px solid '+(on?'#C3FF05':'rgba(214,227,216,.3)')+';background:'+(on?'#C3FF05':'transparent')+';color:'+(on?'#192B1C':'#D6E3D8')};});
     // ---------- painel do advogado ----------
     const SN=nodeOf[selK]||{},SA=byKey[selK]||{};
     const sEst=SA.estagio||SN.estagio||'sem_indicio',sg=grpOf(sEst);
@@ -125,7 +125,7 @@ window.NioOfe = class extends DCLogic {
         toggle:()=>this.setState({dcOpen:open?'':r.cnj}),caret:open?'▾':'▸',open,trecho:r.t?'“'+r.t+'”':(r.r==='improcedente'||r.r==='extincao_sem_resolucao'?'Sem trecho da sentença na base.':'O trecho da sentença só está disponível para improcedência e extinção.')};});
     const dcTot=(a,b)=>dcIn.filter(r=>r.r===a).length;
     const dcTitle=dcN('imp')+' improcedentes · '+dcN('ext')+' extintos'+(dcN('pro')?' · '+dcN('pro')+' procedentes':'');
-    const dcScopeTxt=dcSelK?('Casos de '+((byKey[dcSelK]||{}).nome||dcSelK)+', o advogado selecionado na rede.'):('Casos dos advogados do filtro da rede: '+(grp==='d'?'documentados':grp==='p'?'possíveis ofensores':grp==='n'?'sem indícios':'todos')+'.');
+    const dcScopeTxt=dcSelK?('Casos de '+((byKey[dcSelK]||{}).nome||dcSelK)+', o advogado selecionado na rede.'):('Casos dos advogados do filtro da rede: '+(grp==='d'?'oficializados':grp==='p'?'possíveis ofensores':grp==='n'?'sem indícios':'todos')+'.');
     const dcClear=()=>this.setState({sel:'',dcAll:false,dcOpen:''});
     const dcMore=()=>this.setState({dcAll:!st.dcAll});
     const dcMoreOn=dcAllRows.length>8,dcMoreLabel=st.dcAll?'Mostrar menos':'Mostrar todos ('+dcAllRows.length+')';
@@ -139,7 +139,7 @@ window.NioOfe = class extends DCLogic {
     const _norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     const upQ=st.upQ||'',_nq=_norm(upQ).trim(),_dq=_nq.replace(/\D/g,'');
     const _hit=a=>!_nq||_norm(a.nome||a.lawyer_key).includes(_nq)||(_dq&&(a.oabs||[]).some(o=>String(o.number||'').includes(_dq)));
-    const upRes=!_nq?[]:[..._ups.filter(_hit).slice(0,8).map(a=>({label:a.nome||a.lawyer_key,sub:'OAB '+oabT((a.oabs||[])[0])+(a.estagio==='documentado'?' · documentado':' · ainda não documentado'),pick:()=>this.setState({upKey:a.lawyer_key,upQ:'',upMsg:''})})),{label:'Cadastrar «'+upQ.trim()+'» como novo advogado',sub:'informe a OAB em seguida',pick:()=>this.setState({upKey:NOVO,upNome:upQ.trim(),upQ:'',upMsg:''})}];
+    const upRes=!_nq?[]:[..._ups.filter(_hit).slice(0,8).map(a=>({label:a.nome||a.lawyer_key,sub:'OAB '+oabT((a.oabs||[])[0])+(a.estagio==='documentado'?' · oficializado':' · ainda não oficializado'),pick:()=>this.setState({upKey:a.lawyer_key,upQ:'',upMsg:''})})),{label:'Cadastrar «'+upQ.trim()+'» como novo advogado',sub:'informe a OAB em seguida',pick:()=>this.setState({upKey:NOVO,upNome:upQ.trim(),upQ:'',upMsg:''})}];
     const upResOn=upRes.length>0,upSearchOn=!st.upKey,upPicked=!!st.upKey;
     const _pa=(_ups.find(a=>a.lawyer_key===st.upKey)||{});
     const upPickedLabel=st.upKey===NOVO?'Novo advogado':((_pa.nome||st.upKey)+' · OAB '+oabT((_pa.oabs||[])[0]));
@@ -170,7 +170,7 @@ window.NioOfe = class extends DCLogic {
         const novo=await r.json();
         const d=await fetch('/api/ofensores',{credentials:'same-origin'});
         if(d.ok)window.__OFE__=await d.json();
-        this.setState({upBusy:false,upFile:null,upNota:'',upNome:'',upOab:'',upUf:'',upKey:'',pdf:String(novo.id),upMsg:'Dossiê enviado. O advogado já consta como documentado.'});
+        this.setState({upBusy:false,upFile:null,upNota:'',upNome:'',upOab:'',upUf:'',upKey:'',pdf:String(novo.id),upMsg:'Dossiê enviado. O advogado já consta como oficializado.'});
       }catch(e){this.setState({upBusy:false,upMsg:'Não foi possível enviar: '+e.message});}
     };
     const delAsk=id=>()=>this.setState({delId:String(id)});
