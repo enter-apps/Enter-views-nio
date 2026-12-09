@@ -1,6 +1,6 @@
 
 window.NioOfe = class extends DCLogic {
-  constructor(p){ super(p); this.state={sel:'',grp:'',q:'',pdf:'',upKey:'',upNome:'',upOab:'',upUf:'',upTipo:'nova',upNota:'',upFile:null,upMsg:'',upBusy:false,delId:'',dcF:'ie',dcAll:false,dcOpen:'',upQ:'',asNio:(()=>{try{return localStorage.getItem('nio_visao')==='nio'}catch(e){return false}})()}; }
+  constructor(p){ super(p); this.state={sel:'',grp:'',q:'',pdf:'',upKey:'',upNome:'',upOab:'',upUf:'',upTipo:'nova',upNota:'',upFile:null,upMsg:'',upBusy:false,delId:'',dcF:'ie',dcAll:false,dcOpen:'',upQ:'',dcSort:'d',dcDir:'desc',asNio:(()=>{try{return localStorage.getItem('nio_visao')==='nio'}catch(e){return false}})()}; }
   renderVals(){
     const st=this.state;
     const D=(typeof window!=='undefined'&&window.__OFE__)||{advogados:[],serie:[],contagem:{},concentracao:null,rede:null};
@@ -118,7 +118,14 @@ window.NioOfe = class extends DCLogic {
     const dcDef={ie:r=>r.r==='improcedente'||r.r==='extincao_sem_resolucao',imp:r=>r.r==='improcedente',ext:r=>r.r==='extincao_sem_resolucao',pro:r=>r.r==='procedente'||r.r==='parcialmente_procedente',all:()=>true};
     const dcN=k=>dcIn.filter(dcDef[k]).length;
     const dcChips=[['ie','Improcedentes e extintos'],['imp','Improcedentes'],['ext','Extintos'],['pro','Procedentes'],['all','Todos os resultados']].map(c=>{const on=(st.dcF||'ie')===c[0];return{label:c[1]+' · '+dcN(c[0]),pick:()=>this.setState({dcF:c[0],dcAll:false,dcOpen:''}),style:'border-radius:999px;padding:7px 14px;font:700 12.5px Arial,sans-serif;cursor:pointer;border:1px solid '+(on?'#192B1C':'rgba(25,43,28,.2)')+';background:'+(on?'#192B1C':'#fff')+';color:'+(on?'#C3FF05':'#192B1C')};});
-    const dcAllRows=dcIn.filter(dcDef[st.dcF||'ie']);
+    const _sk=st.dcSort||'d',_sd=(st.dcDir||'desc')==='asc'?1:-1;
+    const dcAllRows=dcIn.filter(dcDef[st.dcF||'ie']).map((r,i)=>[r,i]).sort((a,b)=>{const x=_sk==='v'?a[0].v:a[0].d,y=_sk==='v'?b[0].v:b[0].d;if(x==null&&y==null)return a[1]-b[1];if(x==null)return 1;if(y==null)return -1;return x<y?-_sd:x>y?_sd:a[1]-b[1];}).map(a=>a[0]);
+    const dcSortBy=k=>()=>this.setState(k===(st.dcSort||'d')?{dcDir:(st.dcDir||'desc')==='desc'?'asc':'desc'}:{dcSort:k,dcDir:'desc'});
+    const dcSortD=dcSortBy('d'),dcSortV=dcSortBy('v');
+    const _arrow=k=>_sk===k?((st.dcDir||'desc')==='desc'?' ▼':' ▲'):' ↕';
+    const dcSortDLabel='Sentença'+_arrow('d'),dcSortVLabel='Valor da causa'+_arrow('v');
+    const dcSortStyle=k=>'border:0;background:transparent;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:'+(_sk===k?'#192B1C':'inherit')+';padding:0;font-weight:'+(_sk===k?'800':'inherit');
+    const dcSortDStyle=dcSortStyle('d'),dcSortVStyle=dcSortStyle('v')+';text-align:right';
     const dcRows=(st.dcAll?dcAllRows:dcAllRows.slice(0,8)).map(r=>{const open=st.dcOpen===r.cnj;const ns=r.keys.filter(k=>dcScope.has(k)).map(k=>(byKey[k]||{}).nome||k);
       return{cnj:r.cnj,adv:(ns[0]||'')+(ns.length>1?' +'+(ns.length-1):''),res:OUTL[r.r]||r.r,resStyle:'display:inline-block;border-radius:999px;padding:3px 10px;font:800 11.5px Arial,sans-serif;'+(OUTC[r.r]||''),
         data:r.d?r.d.slice(8,10)+'/'+r.d.slice(5,7)+'/'+r.d.slice(0,4):'–',valor:r.v==null?'–':'R$ '+r.v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),
@@ -186,7 +193,7 @@ window.NioOfe = class extends DCLogic {
     const _sd=(D.dossies||[]).find(d=>String(d.id)===_pdf),_sa=_sd?(byKey[_sd.lawyer_key]||{}):{};
     const pdfOn=!!_sd,pdfSrc=_sd?'/api/ofensores/dossies/'+_sd.id+'?inline=1':'',pdfTitle=_sd?((_sa.nome||_sd.lawyer_key)+' · versão '+_sd.versao):'',pdfDown=_sd?'/api/ofensores/dossies/'+_sd.id:'#',fechaPdf=()=>this.setState({pdf:''});
     const upd=D.atualizado_em?new Date(D.atualizado_em):null;
-    return{upRes,upResOn,upSearchOn,upPicked,upPickedLabel,upClear,upSetQ,upQ,visToggle,visEnter,visNio,visEnterStyle,visNioStyle,q:st.q,setQ,clearQ,qHas,qNone,qRes,conc,concAtivos,concPct,cols,mgrid,legend,kp,funil,netEdges,netNodes,netBtns,selPill,selStage:PILL[sEst]||'Advogado sem indícios',selName:SN.name||SA.nome||'(sem nome)',selOab:'OAB '+oabT(sOab),selC90,selKpis,selIrr,selIrrNone,selLinkN,selLinks,cand,dcChips,dcRows,dcTitle,dcScopeTxt,dcClear,dcMore,dcMoreOn,dcMoreLabel,dcVazio,dcSelOn,dos,PODE,upNovo,upInpStyle,upSelStyle,upSetKey,upSetTipo,upSetNota,upSetNome,upSetOab,upSetUf,upSetFile,upFileName,upDisabled,upLabel,upMsg,upMsgOn,upSend,upNota:st.upNota,upNome:st.upNome,upOab:st.upOab,upUf:st.upUf,upTipoNova:st.upTipo==='nova',upTipoAntiga:st.upTipo!=='nova',pdfOn,pdfSrc,pdfTitle,pdfDown,fechaPdf,dosVazio:dos.length===0,vazio:N.length===0&&A.length===0,
+    return{dcSortD,dcSortV,dcSortDLabel,dcSortVLabel,dcSortDStyle,dcSortVStyle,upRes,upResOn,upSearchOn,upPicked,upPickedLabel,upClear,upSetQ,upQ,visToggle,visEnter,visNio,visEnterStyle,visNioStyle,q:st.q,setQ,clearQ,qHas,qNone,qRes,conc,concAtivos,concPct,cols,mgrid,legend,kp,funil,netEdges,netNodes,netBtns,selPill,selStage:PILL[sEst]||'Advogado sem indícios',selName:SN.name||SA.nome||'(sem nome)',selOab:'OAB '+oabT(sOab),selC90,selKpis,selIrr,selIrrNone,selLinkN,selLinks,cand,dcChips,dcRows,dcTitle,dcScopeTxt,dcClear,dcMore,dcMoreOn,dcMoreLabel,dcVazio,dcSelOn,dos,PODE,upNovo,upInpStyle,upSelStyle,upSetKey,upSetTipo,upSetNota,upSetNome,upSetOab,upSetUf,upSetFile,upFileName,upDisabled,upLabel,upMsg,upMsgOn,upSend,upNota:st.upNota,upNome:st.upNome,upOab:st.upOab,upUf:st.upUf,upTipoNova:st.upTipo==='nova',upTipoAntiga:st.upTipo!=='nova',pdfOn,pdfSrc,pdfTitle,pdfDown,fechaPdf,dosVazio:dos.length===0,vazio:N.length===0&&A.length===0,
       atualizado:upd?'Posição de '+upd.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):'Sem carga ainda'};
   }
 };
