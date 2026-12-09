@@ -82,6 +82,16 @@
  <div style="padding:26px 30px 6px;position:relative">
   <div class="vtag" style="color:#C3FF05"><b>3</b>Rede de advogados</div>
   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px"><h2 style="color:#fff">Quem divide processos com quem<span class="nio-i dk"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Cada círculo é um advogado, e o tamanho é o número de casos na Nio em 90 dias. Uma linha liga dois advogados que aparecem no mesmo processo. Clique num círculo para abrir o advogado.</span></span></h2><div style="display:flex;gap:6px;margin-left:auto"><template data-for="redeBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div></div>
+  <div style="padding:4px 0 10px;position:relative;z-index:6">
+   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <button onClick="{{rfToggle}}" style="{{rfBtnStyle}}" aria-label="Abrir filtros da rede">{{rfLabel}} ▾</button>
+    <span style="font-size:13px;color:#D6E3D8;font-weight:700">{{rfCount}}</span><span style="font-size:12px;color:#C3FF05">{{rfWait}}</span>
+    <template data-if="rfClearOn"><button onClick="{{rfClear}}" style="border:0;background:transparent;color:#C3FF05;font:700 12px 'Plus Jakarta Sans',Arial,sans-serif;cursor:pointer;text-decoration:underline">Limpar filtros</button></template>
+   </div>
+   <div style="{{rfOpenStyle}}">
+    <template data-for="rfGroups" data-as="g"><div style="margin-top:12px"><div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#C3FF05">{{g.t}}</div><div style="font-size:12px;color:#D6E3D8;opacity:.75;margin:2px 0 6px">{{g.n}}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><template data-for="g.chips" data-as="c"><button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></template></div></div></template>
+   </div>
+  </div>
   <div style="height:12px"></div>
    <div style="{{netDisp}}">
   <div style="margin:0 0 14px;max-width:460px;position:relative">
