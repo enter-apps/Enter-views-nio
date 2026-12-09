@@ -35,15 +35,15 @@ def test_caso_unico_por_cnj():
 
 
 def test_indicios_e_limites():
-    cases = [dict(cnj=str(i), d=f"2026-11-{1 + i % 25:02d}", uf="PA", comarca=None) for i in range(15)]
+    cases = [dict(cnj=str(i), d=f"2026-11-{1 + i % 25:02d}", uf="PA", comarca=None) for i in range(16)]
     facts = {c["cnj"]: dict(claim=1000.0, authors=[f"a{i}"]) for i, c in enumerate([*cases])}
     s = lawyer_signals(cases, facts, ["PA"], T)
-    assert s["reasons"] == ["nio_volume"] and s["possible"]          # 15 casos em 90d; 30d recentes não crescem 30%
-    assert lawyer_signals(cases[:14], facts, ["PA"], T)["reasons"] == []
+    assert s["reasons"] == ["nio_volume"] and s["possible"]          # acima de 15 em 90d; 30d recentes não crescem 30%
+    assert lawyer_signals(cases[:15], facts, ["PA"], T)["reasons"] == []   # exatamente 15 não dispara
     recentes = [dict(cnj=f"r{i}", d="2026-12-01", uf="PA", comarca=None) for i in range(5)]
     assert lawyer_signals(recentes, {}, ["PA"], T)["reasons"] == ["growth_30d"]   # sem base anterior: basta o mínimo de 5
-    assert "enter_volume" in lawyer_signals(cases[:3], facts, ["PA"], T, enter90=90)["reasons"]
-    assert not lawyer_signals(cases[:2], facts, ["PA"], T, enter90=89)["possible"]
+    assert "enter_volume" in lawyer_signals(cases[:3], facts, ["PA"], T, enter90=91)["reasons"]
+    assert not lawyer_signals(cases[:2], facts, ["PA"], T, enter90=90)["possible"]
 
 
 def test_fracionamento_e_fora_da_uf():
@@ -139,3 +139,10 @@ def test_concentracao_vai_ate_50_pct_do_volume():
     act = {c["cnj"] for l in L.values() for c in l["cases"]}
     c = concentration(L, act, lambda x: None, limit=10)
     assert len(c["rows"]) == 15 and c["rows"][-1]["pct_acum"] >= 50 > c["rows"][-2]["pct_acum"]
+
+
+def test_casos_por_autor_e_so_indicador():
+    cases = [dict(cnj=str(i), d="2026-05-01", uf="PA", comarca=None) for i in range(2)]
+    facts = {c["cnj"]: dict(claim=None, authors=["mesmo"]) for c in cases}
+    s = lawyer_signals(cases, facts, ["PA"], T)
+    assert s["kpis"]["casesPerAuthor"] == 2.0 and "cases_per_author" not in s["reasons"] and not s["possible"]

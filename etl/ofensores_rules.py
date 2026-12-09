@@ -172,12 +172,11 @@ def lawyer_signals(cases, facts, oab_ufs, today: date, enter90=None, rules=RULES
     order = ["fractioning", "outside_uf", "peak"]
     irr.sort(key=lambda x: (-x["cases"], order.index(x["kind"])))
     reasons = []
-    if enter90 is not None and enter90 >= rules["enterCases90dMin"]:
+    # volume: acima de 90 na Enter OU acima de 15 na Nio, nos 90 dias. Casos por autor é só indicador (não é regra).
+    if enter90 is not None and enter90 > rules["enterCases90dMin"]:
         reasons.append("enter_volume")
-    if last90 >= rules["nioCases90dMin"]:
+    if last90 > rules["nioCases90dMin"]:
         reasons.append("nio_volume")
-    if per_author is not None and per_author >= rules["casesPerAuthorMin"]:
-        reasons.append("cases_per_author")
     if _growth_passes(last30, prev30, rules["growth30dPct"], rules["growth30dMinCases"]):
         reasons.append("growth_30d")
     if len(irr) >= rules["irregularitiesMin"]:

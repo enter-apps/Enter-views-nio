@@ -7,7 +7,7 @@ import psycopg
 from datetime import date
 from . import config, common, sources
 from .ofensores_rules import (casos_por_resultado, oab_key, lawyer_key_of, primary_oab, group_case_lawyers, cases_of_lawyer, lawyer_signals,
-                              is_active_case, monthly_series, dismissal_trend, concentration, coauthor_ties, _uf)
+                              is_active_case, monthly_series, RULES, dismissal_trend, concentration, coauthor_ties, _uf)
 
 NETWORK_MAX_NODES = 300  # como o task-manager (LAWYER_NETWORK_MAX_NODES)
 SQL_DIR = os.path.join(os.path.dirname(__file__), "sql")
@@ -145,8 +145,14 @@ def main(force=False):
                 for cs in ref[r_["lawyer_key"]]["cases"]:
                     for regra in por_cnj.get(cs["cnj"], ()):
                         cont.setdefault(regra, set()).add(cs["cnj"])
+                antigas = r_["irregularidades"]
                 r_["irregularidades"] = sorted((dict(kind="superhuman", label=k_, cases=len(v_)) for k_, v_ in cont.items()),
                                                key=lambda x: (-x["cases"], x["label"]))
+                # 2 tipos de irregularidade (regras antigas + Superhuman, tipos distintos) já é alerta, por advogado
+                reasons = [x for x in r_["reasons"] if x != "irregularities"]
+                if len(antigas) + len(r_["irregularidades"]) >= RULES["irregularitiesMin"]:
+                    reasons.append("irregularities")
+                r_["reasons"], r_["possible"] = reasons, bool(reasons)
             conc, nio_tend, tend_adv, rede = build_extras(ref, elaw, japi_casos, today)
             d90, d180 = (date.fromordinal(today.toordinal() - n).isoformat() for n in (90, 180))
             dist = {}
