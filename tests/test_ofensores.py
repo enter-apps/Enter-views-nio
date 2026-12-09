@@ -154,3 +154,116 @@ def test_serie_mensal_conta_advogados_distintos():
     lw = {"a": dict(possible_now=True, accepted_on=None), "b": dict(possible_now=False, accepted_on=None), "c": dict(possible_now=False, accepted_on=None)}
     nov = next(p for p in monthly_series(cases, lw, T) if p["month"] == "2026-11")
     assert nov["advogados"] == dict(documentado=0, possivel=1, demais=2, total=3) and nov["total"] == 3
+
+
+# ── Tratamento de nomes (nomes_advogados) ──
+def test_nomes_limpeza_e_exclusao():
+    from etl import nomes_advogados as n
+    assert n.limpar_nome("WILMA DE FREITAS MANHAES - OAB RJ118737 - CPF: 036.580.017-12 (ADVOGADO)") == ("WILMA DE FREITAS MANHAES", "118737")
+    assert n.limpar_nome("IGOR GIL GASPAR registrado(a) civilmente como IGOR GIL GASPAR - OAB RJ159362 - CPF: 1 (ADVOGADO)")[0] == "IGOR GIL GASPAR"
+    assert n.normalizar("STEFAN\tBARCELOS\tIANOV") == "stefan barcelos ianov"
+    # lista: nome completo (com ou sem acento/caixa), nunca por sobrenome
+    assert n.excluido("LUÍSA PEDROSA MORAES") and n.excluido("ISABELLA TEIXEIRA ARAUJO COSTA") and n.excluido("Isabella Teixeira")
+    assert not n.excluido("Stefan Barcelos Ianov") and not n.excluido("Marcella Pedrosa da Cunha") and not n.excluido("Valesca Souza Vilas Boas Tudella")
+    # os ofensores dos dossiês nunca entram na lista
+    for nome in ("Guilherme Correia Evaristo", "Tânia Cristina Xisto Timóteo", "TANIA CRISTINA XISTO TIMOTEO", "Adonias Pereira Barros Junior"):
+        assert not n.excluido(nome)
+
+
+def test_nomes_sem_advogado_e_proprio_autor():
+    from etl import nomes_advogados as n
+    for v in ("NÃO HÁ", "não há", "NAO HA ADVOGADO", "SEM ADVOGADO", "", None, "0000"):
+        assert n.sem_advogado(v)
+    assert not n.sem_advogado("Maria Silva")
+    assert n.mesmo_que_autor("JOÃO DA SILVA - OAB RJ1 (ADVOGADO)", "joao da silva")
+    assert not n.mesmo_que_autor("João da Silva", "Maria Souza")
+
+
+def test_data_distribuicao_futura_do_elaw_e_descartada_e_a_japi_prevalece():
+    from datetime import date
+    from etl.ofensores import data_valida
+    from etl.ofensores_rules import cases_of_lawyer
+    hoje = date(2026, 12, 9)
+    assert data_valida("2026-12-23", hoje) is None and data_valida("2026-12-09", hoje) == "2026-12-09" and data_valida(None, hoje) is None
+    fs = [dict(cnj="1", source="elaw", distributed_on=data_valida("2026-12-23", hoje), uf=None, comarca=None),
+          dict(cnj="1", source="japi", distributed_on="2025-03-10", uf="RJ", comarca=None)]
+    assert cases_of_lawyer(fs)[0]["d"] == "2025-03-10"
+    # JAPI tem prioridade mesmo quando o e-law traz uma data válida diferente
+    fs = [dict(cnj="1", source="elaw", distributed_on="2025-05-01", uf=None, comarca=None),
+          dict(cnj="1", source="japi", distributed_on="2025-03-10", uf=None, comarca=None)]
+    assert cases_of_lawyer(fs)[0]["d"] == "2025-03-10"
+
+
+# ── Teia 2 (mercado telecom) ──
+def test_teia_operadoras_pelos_nomes_reais():
+    from etl.teia_rules import operadora_do_nome as o
+    for n in ("CLARO S A", "CLARO S.A.", "CLARO S/A", "Claro SA", "CLARO S. A."):
+        assert o(n) == "claro"
+    for n in ("TELEFONICA BRASIL S.A.", "TELEFÔNICA BRASIL S.A", "TELEFONICA BRASIL S/A VIVO"):
+        assert o(n) == "vivo"
+    for n in ("TIM S A", "TIM S/A", "TIM CELULAR S.A.", "TIM S/A - SUCESSORA POR INCORPORACAO DA TIM CELULAR S/A", "TIM BRASIL SERVICOS E PARTICIPACOES S.A"):
+        assert o(n) == "tim"
+    for n in ("CLIENT CO SERVICOS DE REDE NORDESTE S.A.", "CLIENT CO SERVICOS DE REDE NOERDESTE S.A"):
+        assert o(n) == "nio"
+    for n in ("CLAROS COMERCIO LTDA", "TIM SANTOS", "OI S.A. - EM RECUPERACAO JUDICIAL", "ABC6 CONSTRUCAO", ""):
+        assert o(n) is None
+
+
+def test_teia_janela_e_limites_do_mes():
+    from datetime import date
+    from etl.teia_rules import meses_da_janela, limites_do_mes
+    m = meses_da_janela(date(2026, 12, 9))
+    assert len(m) == 12 and m[0] == "2026-01" and m[-1] == "2026-12"
+    assert meses_da_janela(date(2026, 2, 3), 3) == ["2025-12", "2026-01", "2026-02"]
+    assert limites_do_mes("2026-12") == ("2026-12-01", "2027-01-01")
+
+
+def test_teia_soma_mercado_so_dos_advogados_da_nio_e_sem_excluidos():
+    from etl.teia_rules import somar_mercado
+    nio = {"oab:11108-AM", "oab:36237-GO"}
+    linhas = [
+        dict(op="claro", nome="OTTON ARAÚJO BARRETO", oab="11108", uf=None, cpf="94446539272", casos=7),   # sem UF: casa com a única UF da Nio
+        dict(op="claro", nome="Otton Araujo Barreto", oab="11108", uf="AM", cpf=None, casos=3),
+        dict(op="vivo", nome="Otton Araujo Barreto", oab="11108", uf="AM", cpf=None, casos=4),
+        dict(op="tim", nome="FREDERICO RICHELLY DE ALMEIDA", oab="36237", uf="GO", cpf=None, casos=12),
+        dict(op="claro", nome="Advogado Fora da Nio", oab="999", uf="SP", cpf=None, casos=500),             # não é da Nio: fora
+        dict(op="claro", nome="Maria Eduarda Amaral", oab="11108", uf="AM", cpf=None, casos=50),            # excluída (representa a Nio)
+    ]
+    r = somar_mercado(linhas, nio)
+    assert r["oab:11108-AM"] == {"claro": 10, "vivo": 4} and r["oab:36237-GO"] == {"tim": 12} and len(r) == 2
+
+
+def test_teia_grafo_nio_no_centro_e_limiar_do_mercado():
+    from datetime import date
+    from etl.teia_rules import montar_grafo
+    nio = [dict(key="oab:1-RJ", nome="A", oab="1", uf="RJ", casos_nio=20, tipo="possivel"),
+           dict(key="oab:2-SP", nome="B", oab="2", uf="SP", casos_nio=5, tipo="documentado"),
+           dict(key="oab:3-MG", nome="C", oab="3", uf="MG", casos_nio=0, tipo="outro")]   # sem caso na janela: fora
+    g = montar_grafo(nio, {"oab:1-RJ": {"claro": 30, "vivo": 9}, "oab:2-SP": {"tim": 10}}, date(2026, 12, 9))
+    ids = {n["id"] for n in g["nos"]}
+    assert ids == {"op:nio", "op:claro", "op:vivo", "op:tim", "adv:oab:1-RJ", "adv:oab:2-SP"}
+    a1 = next(n for n in g["nos"] if n["key"] == "oab:1-RJ")
+    assert a1["casos"] == {"nio": 20, "claro": 30} and a1["operadoras"][0] == "claro"      # vivo 9 < limiar 10: sem aresta
+    assert {(e["s"], e["t"]) for e in g["arestas"] if e["s"] == "adv:oab:2-SP"} == {("adv:oab:2-SP", "op:nio"), ("adv:oab:2-SP", "op:tim")}
+    nio_op = next(n for n in g["nos"] if n["id"] == "op:nio")
+    assert (nio_op["px"], nio_op["py"]) == (0.5, 0.52) and nio_op["advogados"] == 2
+    assert all(0.0 <= n["px"] <= 1.0 and 0.0 <= n["py"] <= 1.0 for n in g["nos"])
+    assert montar_grafo(nio, {"oab:1-RJ": {"claro": 30}}, date(2026, 12, 9)) == montar_grafo(nio, {"oab:1-RJ": {"claro": 30}}, date(2026, 12, 9))  # determinístico
+
+
+def test_teia_planejamento_incremental():
+    import time
+    from datetime import date, datetime, timezone
+    from etl import teia
+    agora = datetime.now(timezone.utc)
+    ch = {("claro", "2026-12-01", "2027-01-01"): dict(cobertos={"1", "2"}, linhas=[], gerado_em=agora),            # atualizado hoje
+          ("vivo", "2026-05-01", "2026-06-01"): dict(cobertos={"1", "2"}, linhas=[], gerado_em=datetime(2026, 6, 2, tzinfo=timezone.utc)),
+          ("tim", "2026-05-01", "2026-06-01"): dict(cobertos={"1"}, linhas=[], gerado_em=datetime(2026, 6, 2, tzinfo=timezone.utc))}
+    fila = teia.planejar(date(2026, 12, 9), ["1", "2"], ch)
+    chaves = {(o, i): f for o, i, _, f, _ in fila}
+    assert ("claro", "2026-12-01") not in chaves                       # já feito hoje
+    assert chaves[("claro", "2026-11-01")] == {"1", "2"}                # mês recente: refaz
+    assert ("vivo", "2026-05-01") not in chaves                         # mês antigo completo: não refaz
+    assert chaves[("tim", "2026-05-01")] == {"2"}                       # só a OAB nova
+    assert fila[0][1] == "2026-12-01" or fila[0][1] == "2026-11-01"      # mais recentes primeiro
+    assert teia.progresso(date(2026, 12, 9), ["1", "2"], ch) == dict(periodos=36, completos=2, completo=False)

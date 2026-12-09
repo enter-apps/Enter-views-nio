@@ -1,3 +1,5 @@
+-- (09/12/2026: a fonte passou de `base_elaw_nio` para `base_elaw_nio_enter_legado`, que tem TODOS os casos da Nio: 24.028 CNJs
+-- contra 9.218. As colunas usadas existem nas duas; `parte_adversa` (autor) entra para a regra do advogado que é a própria parte.)
 -- Dataset "Advogados ofensores · advogados da parte autora (e-law)" (PR C, 03/12/2026). Banco 2 (talisman-prod), somente
 -- leitura. Sem card salvo no Metabase: só a leitura direta no banco (SYNC_SOURCE=database) o entende (id local, ver
 -- card-registry.ts).
@@ -20,7 +22,8 @@ select distinct on (e.numero_processo)
     to_char(e.data_distribuicao, 'YYYY-MM-DD')          as data_distribuicao,
     e.estado                                            as estado,
     e.comarca                                           as comarca,
-    e.status                                            as status
-from ai_deployment.base_elaw_nio e
+    e.status                                            as status,
+    e.parte_adversa                                     as autor
+from ai_deployment.base_elaw_nio_enter_legado e
 where nullif(trim(e.numero_processo), '') is not null
 order by e.numero_processo, e.data_distribuicao desc nulls last

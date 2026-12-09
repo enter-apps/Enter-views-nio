@@ -237,3 +237,19 @@ CREATE TABLE IF NOT EXISTS ofensores_dossies (
   arquivo_nome text NOT NULL, arquivo_tamanho int, arquivo bytea NOT NULL,
   criado_em timestamptz NOT NULL DEFAULT now(), criado_por text);
 CREATE INDEX IF NOT EXISTS ix_dossie_adv ON ofensores_dossies (lawyer_key, versao);
+
+-- Teia 2 (Mercado telecom, 09/12/2026): resultado por operadora × período (cache incremental da busca pesada no monitoring) e o grafo pronto.
+CREATE TABLE IF NOT EXISTS teia_chunks (
+    op          text        NOT NULL,
+    inicio      date        NOT NULL,
+    fim         date        NOT NULL,
+    cobertos    text[]      NOT NULL DEFAULT '{}',   -- OABs (só dígitos) já consultadas neste período
+    linhas      jsonb       NOT NULL DEFAULT '[]',   -- [{oab, uf, nome, cpf, casos}]
+    gerado_em   timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (op, inicio, fim)
+);
+CREATE TABLE IF NOT EXISTS teia_grafo (
+    id          int PRIMARY KEY DEFAULT 1,
+    grafo       jsonb       NOT NULL,
+    gerado_em   timestamptz NOT NULL DEFAULT now()
+);

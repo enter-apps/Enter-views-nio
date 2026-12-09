@@ -5,7 +5,7 @@ Os oficializados e os dossiês são carga manual (ofensores_oficializados / ofen
 import json, os, sys, time
 import psycopg
 from datetime import date
-from . import config, common, sources
+from . import config, common, sources, nomes_advogados as nomes
 from .ofensores_rules import (casos_por_resultado, oab_key, lawyer_key_of, primary_oab, group_case_lawyers, cases_of_lawyer, lawyer_signals,
                               is_active_case, monthly_series, RULES, dismissal_trend, concentration, coauthor_ties, _uf)
 
@@ -52,12 +52,31 @@ def fetch_enter_volume(cur, pairs):
     return out
 
 
+def data_valida(iso, today):
+    """Data de distribuição do e-law só vale se não for futura; senão fica vazia e vale a da JAPI (que já tem prioridade)."""
+    return iso if iso and iso <= today.isoformat() else None
+
+
 def build(elaw, japi, japi_casos, volume_fn, today):
-    facts_elaw = [dict(cnj=r["cnj"], source="elaw", name=r["advogado_adverso"], distributed_on=r["data_distribuicao"], uf=r["estado"],
-                       comarca=r["comarca"], oabs=([{"number": r["oab_advogado_adverso"], "uf": None}] if oab_key(r["oab_advogado_adverso"]) else []))
-                  for r in elaw]
-    facts_japi = [dict(cnj=r["cnj"], source="japi", name=r["advogado"], distributed_on=r["data_distribuicao"], uf=r["estado"],
-                       comarca=r["comarca"], oabs=json.loads(r["oabs"] or "[]")) for r in japi]
+    autor = {r["cnj"]: r.get("autor") for r in elaw}
+    sem_adv = {r["cnj"] for r in elaw if nomes.sem_advogado(r["advogado_adverso"])}  # e-law "NÃO HÁ"/vazio: vale mesmo se a JAPI trouxer nome
+    facts_elaw = []
+    for r in elaw:
+        nome, oab_txt = nomes.limpar_nome(r["advogado_adverso"])
+        if nomes.sem_advogado(nome) or nomes.excluido(nome) or nomes.mesmo_que_autor(nome, autor.get(r["cnj"])):
+            continue
+        oab = r["oab_advogado_adverso"] if oab_key(r["oab_advogado_adverso"]) else oab_txt
+        facts_elaw.append(dict(cnj=r["cnj"], source="elaw", name=nome, distributed_on=data_valida(r["data_distribuicao"], today), uf=r["estado"],
+                               comarca=r["comarca"], oabs=([{"number": oab, "uf": None}] if oab_key(oab) else [])))
+    facts_japi = []
+    for r in japi:
+        nome = nomes.limpar_nome(r["advogado"])[0]
+        if r["cnj"] in sem_adv and nomes.excluido(nome):
+            continue  # e-law diz NÃO HÁ e a JAPI trouxe advogado da Nio/escritórios: mantém NÃO HÁ
+        if nomes.excluido(nome) or nomes.mesmo_que_autor(nome, autor.get(r["cnj"])):
+            continue
+        facts_japi.append(dict(cnj=r["cnj"], source="japi", name=nome, distributed_on=r["data_distribuicao"], uf=r["estado"],
+                               comarca=r["comarca"], oabs=json.loads(r["oabs"] or "[]")))
     groups = group_case_lawyers(facts_japi + facts_elaw)
     case_facts = {r["cnj"]: dict(claim=float(r["valor_causa"]) if r["valor_causa"] not in (None, "") else None,
                                  authors=json.loads(r["autores"] or "[]"), final=r["resultado_final"]) for r in japi_casos}
@@ -126,7 +145,7 @@ def main(force=False):
         realm = {"realm": config.JAPI_NIO_REALM_ID}
         with sources.connect() as src, src.cursor() as cur:
             cur.execute("select max(data_input) from ai_deployment.base_elaw_nio")
-            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r7"  # r7 = série de advogados por mês
+            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r8"  # r7 = série de advogados por mês
             if not force and common.last_version(app, "ofensores") == version:
                 common.skip(app, run_id, version); print("ofensores: sem carga nova"); return
             elaw = _rows(cur, "ofensores-casos.sql")

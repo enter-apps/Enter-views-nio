@@ -335,6 +335,17 @@ def _neg(d):
     return tuple(-ord(ch) for ch in (d or ""))
 
 
+@app.get("/api/ofensores/teia")
+def ofensores_teia(user=Depends(require_user)):
+    """Teia 2 (Mercado telecom): grafo pronto, montado pela ETL (etl/teia.py). Vazio até a primeira carga."""
+    with pool.connection() as c, c.cursor() as cur:
+        cur.execute("select grafo, gerado_em from teia_grafo where id = 1")
+        r = cur.fetchone()
+    corpo = dict(r[0], gerado_em=r[1].isoformat()) if r else dict(vazio=True)
+    return Response(json.dumps(corpo, separators=(",", ":")).encode(), media_type="application/json",
+                    headers={"Cache-Control": "private, no-cache"})
+
+
 @app.get("/api/ofensores/casos")
 def ofensores_casos(key: str, user=Depends(require_user)):
     return Response(json.dumps(_casos_do_advogado(key), separators=(",", ":")).encode(), media_type="application/json",
