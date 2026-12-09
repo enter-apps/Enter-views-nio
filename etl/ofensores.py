@@ -188,7 +188,7 @@ def main(force=False):
         realm = {"realm": config.JAPI_NIO_REALM_ID}
         with sources.connect() as src, src.cursor() as cur:
             cur.execute("select max(data_input) from ai_deployment.base_elaw_nio")
-            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r9"  # r7 = série de advogados por mês; r9 = exclusões da defesa + divergência e-law × JAPI (nome parecido e OAB)
+            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r10"  # r7 = série de advogados por mês; r9 = exclusões da defesa + divergência e-law × JAPI (nome parecido e OAB)
             if not force and common.last_version(app, "ofensores") == version:
                 common.skip(app, run_id, version); print("ofensores: sem carga nova"); return
             elaw = _rows(cur, "ofensores-casos.sql")
@@ -265,6 +265,10 @@ def main(force=False):
                            for d in casos_por_resultado(ref, {r["lawyer_key"] for r in keep} | set(aceitos), japi_casos)])
             c.execute("delete from ofensores_casos_advogado")
             div = divergencias(elaw, japi)
+            _t = {}
+            for _, tp in div.values():
+                _t[tp] = _t.get(tp, 0) + 1
+            print(f"ofensores: divergências e-law × JAPI na base inteira: {len(div)} {_t}", flush=True)
             c.executemany("insert into ofensores_casos_advogado (lawyer_key,cnj,distribuido_em,uf,irregularidades,elaw_advogado,divergencia) values (%s,%s,%s,%s,%s,%s,%s) on conflict do nothing",
                           [(k, cs["cnj"], cs["d"] or None, cs.get("uf"), json.dumps(sorted(por_cnj.get(cs["cnj"], ()))),
                             (div.get(cs["cnj"]) or (None, None))[0], (div.get(cs["cnj"]) or (None, None))[1])
