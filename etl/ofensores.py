@@ -2,7 +2,8 @@
 Lê a réplica (somente leitura): base_elaw_nio (e-law), JAPI (advogados × casos, valor/autores/desfecho) e o volume do
 advogado na base da Enter; aplica as regras de ofensores_rules e grava o snapshot (advogados com indício + série mensal).
 Os oficializados e os dossiês são carga manual (ofensores_oficializados / ofensores_dossies). Uso: python -m etl.ofensores"""
-import json, os, sys
+import json, os, sys, time
+import psycopg
 from datetime import date
 from . import config, common, sources
 from .ofensores_rules import (casos_por_resultado, oab_key, lawyer_key_of, primary_oab, group_case_lawyers, cases_of_lawyer, lawyer_signals,
@@ -17,8 +18,17 @@ def _sql(name):
     return s.replace("$1::uuid", "%(realm)s::uuid").replace("%", "%%").replace("%%(realm)s", "%(realm)s")
 
 
-def _rows(cur, name, params=None):
-    cur.execute(_sql(name), params)
+def _rows(cur, name, params=None, tentativas=4):
+    """A réplica cancela consultas longas por conflito com a recuperação: desfaz a transação e tenta de novo (espera crescente)."""
+    for i in range(tentativas):
+        try:
+            cur.execute(_sql(name), params)
+            break
+        except (psycopg.errors.SerializationFailure, psycopg.errors.QueryCanceled, psycopg.errors.OperationalError):
+            if i == tentativas - 1:
+                raise
+            cur.connection.rollback()
+            time.sleep(5 * (i + 1))
     cols = [d.name for d in cur.description]
     return [dict(zip(cols, r)) for r in cur.fetchall()]
 
