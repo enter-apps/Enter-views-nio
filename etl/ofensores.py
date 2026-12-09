@@ -188,7 +188,7 @@ def main(force=False):
         realm = {"realm": config.JAPI_NIO_REALM_ID}
         with sources.connect() as src, src.cursor() as cur:
             cur.execute("select max(data_input) from ai_deployment.base_elaw_nio")
-            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r8"  # r7 = série de advogados por mês
+            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r9"  # r7 = série de advogados por mês; r9 = exclusões da defesa + divergência e-law × JAPI (nome parecido e OAB)
             if not force and common.last_version(app, "ofensores") == version:
                 common.skip(app, run_id, version); print("ofensores: sem carga nova"); return
             elaw = _rows(cur, "ofensores-casos.sql")
