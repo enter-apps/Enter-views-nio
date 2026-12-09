@@ -72,33 +72,43 @@ def salvar_chunk(app, op, ini, fim, cobertos, linhas):
     app.commit()
 
 
-def planejar(hoje, oabs, chunks, atualiza=ATUALIZA_MESES):
-    """Fila de (op, mês, OABs a consultar): mais recentes primeiro. Mês antigo só falta se há OAB nova; os últimos meses refazem tudo."""
+def tolerancia(oabs):
+    """Quantas OABs podem faltar num período sem refazê-lo agora. A lista de ofensores muda a cada carga; sem isso,
+    uma OAB nova invalidaria os 36 períodos (cada um custa minutos) e o preenchimento nunca terminaria."""
+    return max(3, int(len(oabs) * 0.03))
+
+
+def planejar(hoje, oabs, chunks, atualiza=ATUALIZA_MESES, tol=None):
+    """Fila de (op, mês, OABs a consultar). Prioridade 0: período sem dados ou desatualizado; 1: faltam mais OABs que a
+    tolerância; 2: faltam poucas OABs (só quando o resto está pronto). Dentro de cada prioridade, mais recentes primeiro."""
+    tol = tolerancia(oabs) if tol is None else tol
     meses = meses_da_janela(hoje)
     fila = []
     for idx, mes in enumerate(reversed(meses)):
         ini, fim = limites_do_mes(mes)
         for op in MERCADO:
             ch = chunks.get((op, ini, fim))
-            if idx < atualiza:
-                faltam = set(oabs)
-                if ch and (time.time() - ch["gerado_em"].timestamp()) < 20 * 3600 and set(oabs) <= ch["cobertos"]:
-                    faltam = set()                      # já atualizado hoje
-            else:
-                faltam = set(oabs) - (ch["cobertos"] if ch else set())
-            if faltam:
-                fila.append((op, ini, fim, faltam, ch))
-    return fila
+            falta = set(oabs) - (ch["cobertos"] if ch else set())
+            velho = (not ch) or (time.time() - ch["gerado_em"].timestamp()) >= 20 * 3600
+            if idx < atualiza and velho:
+                fila.append((0, len(fila), op, ini, fim, set(oabs), ch))
+            elif not ch:
+                fila.append((0, len(fila), op, ini, fim, set(oabs), ch))
+            elif falta:
+                fila.append((1 if len(falta) > tol else 2, len(fila), op, ini, fim, falta, ch))
+    fila.sort(key=lambda x: (x[0], x[1]))
+    return [(op, ini, fim, falta, ch) for _, _, op, ini, fim, falta, ch in fila]
 
 
-def progresso(hoje, oabs, chunks):
+def progresso(hoje, oabs, chunks, tol=None):
+    tol = tolerancia(oabs) if tol is None else tol
     meses = meses_da_janela(hoje)
     total, feitos = len(meses) * len(MERCADO), 0
     for mes in meses:
         ini, fim = limites_do_mes(mes)
         for op in MERCADO:
             ch = chunks.get((op, ini, fim))
-            if ch and set(oabs) <= ch["cobertos"]:
+            if ch and len(set(oabs) - ch["cobertos"]) <= tol:
                 feitos += 1
     return dict(periodos=total, completos=feitos, completo=feitos == total)
 

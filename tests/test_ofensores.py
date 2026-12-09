@@ -259,11 +259,16 @@ def test_teia_planejamento_incremental():
     ch = {("claro", "2026-12-01", "2027-01-01"): dict(cobertos={"1", "2"}, linhas=[], gerado_em=agora),            # atualizado hoje
           ("vivo", "2026-05-01", "2026-06-01"): dict(cobertos={"1", "2"}, linhas=[], gerado_em=datetime(2026, 6, 2, tzinfo=timezone.utc)),
           ("tim", "2026-05-01", "2026-06-01"): dict(cobertos={"1"}, linhas=[], gerado_em=datetime(2026, 6, 2, tzinfo=timezone.utc))}
-    fila = teia.planejar(date(2026, 12, 9), ["1", "2"], ch)
+    fila = teia.planejar(date(2026, 12, 9), ["1", "2"], ch, tol=0)
     chaves = {(o, i): f for o, i, _, f, _ in fila}
     assert ("claro", "2026-12-01") not in chaves                       # já feito hoje
     assert chaves[("claro", "2026-11-01")] == {"1", "2"}                # mês recente: refaz
     assert ("vivo", "2026-05-01") not in chaves                         # mês antigo completo: não refaz
     assert chaves[("tim", "2026-05-01")] == {"2"}                       # só a OAB nova
     assert fila[0][1] == "2026-12-01" or fila[0][1] == "2026-11-01"      # mais recentes primeiro
-    assert teia.progresso(date(2026, 12, 9), ["1", "2"], ch) == dict(periodos=36, completos=2, completo=False)
+    assert teia.progresso(date(2026, 12, 9), ["1", "2"], ch, tol=0) == dict(periodos=36, completos=2, completo=False)
+    # com tolerância, uma OAB faltando não invalida o período (a lista de ofensores muda a cada carga)
+    assert teia.progresso(date(2026, 12, 9), ["1", "2"], ch)["completos"] == 3
+    f2 = teia.planejar(date(2026, 12, 9), ["1", "2"], ch)
+    ordem = [(o, i) for o, i, _, _, _ in f2]
+    assert ordem.index(("tim", "2026-05-01")) > ordem.index(("claro", "2026-01-01"))  # delta pequeno fica no fim da fila
