@@ -126,15 +126,27 @@ def main(force=False):
         realm = {"realm": config.JAPI_NIO_REALM_ID}
         with sources.connect() as src, src.cursor() as cur:
             cur.execute("select max(data_input) from ai_deployment.base_elaw_nio")
-            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r3"  # r3 = teia com oficializados e vizinhos
+            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r4"  # r4 = irregularidades do Superhuman
             if not force and common.last_version(app, "ofensores") == version:
                 common.skip(app, run_id, version); print("ofensores: sem carga nova"); return
             elaw = _rows(cur, "ofensores-casos.sql")
             japi = _rows(cur, "ofensores-japi.sql", realm)
             japi_casos = _rows(cur, "ofensores-japi-casos.sql", realm)
+            irr_rows = _rows(cur, "ofensores-irregularidades.sql")
             if not elaw and not japi:
                 raise RuntimeError("Origem devolveu 0 casos: carga abortada para não apagar o snapshot")
             result, ref = build(elaw, japi, japi_casos, lambda pairs: fetch_enter_volume(cur, pairs), today)
+            # irregularidades exibidas por advogado = achados do Superhuman nos processos dele (casos distintos por regra)
+            por_cnj = {}
+            for r_ in irr_rows:
+                por_cnj.setdefault(r_["cnj"], set()).add(r_["regra"])
+            for r_ in result:
+                cont = {}
+                for cs in ref[r_["lawyer_key"]]["cases"]:
+                    for regra in por_cnj.get(cs["cnj"], ()):
+                        cont.setdefault(regra, set()).add(cs["cnj"])
+                r_["irregularidades"] = sorted((dict(kind="superhuman", label=k_, cases=len(v_)) for k_, v_ in cont.items()),
+                                               key=lambda x: (-x["cases"], x["label"]))
             conc, nio_tend, tend_adv, rede = build_extras(ref, elaw, japi_casos, today)
             d90, d180 = (date.fromordinal(today.toordinal() - n).isoformat() for n in (90, 180))
             dist = {}

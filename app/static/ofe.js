@@ -79,7 +79,7 @@ window.NioOfe = class extends DCLogic {
       {l:'Autores distintos',v:fmt(K.distinctAuthors),d:''},
       {l:'Autores com vários',v:fmt(K.authorsWithMultiple),d:''}].map(k=>({l:k.l,v:k.v,d:k.d,box:kbox(k.hl),dst:dst(k.c)})):[];
     const sIrr=(SA.irregularidades||[]);
-    const selIrr=sIrr.map(x=>({l:IRR[x.kind]||x.kind,c:x.cases+' casos',bar:'height:100%;border-radius:999px;background:linear-gradient(90deg,#32E000,#C3FF05);width:'+Math.min(100,Math.round(x.cases/Math.max(1,SN.cases90d||(K&&K.processes.last90d)||x.cases)*100))+'%'}));
+    const selIrr=sIrr.map(x=>({l:x.label||IRR[x.kind]||x.kind,c:x.cases+(x.cases===1?' caso':' casos'),bar:'height:100%;border-radius:999px;background:linear-gradient(90deg,#32E000,#C3FF05);width:'+Math.min(100,Math.round(x.cases/Math.max(1,SA.casos_total||x.cases)*100))+'%'}));
     const selIrrNone=selIrr.length===0;
     const links=(R.edges||[]).filter(e=>e.a===selK||e.b===selK).sort((a,b)=>b.shared-a.shared);
     const selLinkN=links.length+(links.length===1?' advogado':' advogados');
