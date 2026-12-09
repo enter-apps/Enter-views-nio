@@ -118,13 +118,13 @@ window.NioOfe = class extends DCLogic {
     const dcDef={ie:r=>r.r==='improcedente'||r.r==='extincao_sem_resolucao',imp:r=>r.r==='improcedente',ext:r=>r.r==='extincao_sem_resolucao',pro:r=>r.r==='procedente'||r.r==='parcialmente_procedente',all:()=>true};
     const dcN=k=>dcIn.filter(dcDef[k]).length;
     const dcChips=[['ie','Improcedentes e extintos'],['imp','Improcedentes'],['ext','Extintos'],['pro','Procedentes'],['all','Todos os resultados']].map(c=>{const on=(st.dcF||'ie')===c[0];return{label:c[1]+' · '+dcN(c[0]),pick:()=>this.setState({dcF:c[0],dcAll:false,dcOpen:''}),style:'border-radius:999px;padding:7px 14px;font:700 12.5px Arial,sans-serif;cursor:pointer;border:1px solid '+(on?'#192B1C':'rgba(25,43,28,.2)')+';background:'+(on?'#192B1C':'#fff')+';color:'+(on?'#C3FF05':'#192B1C')};});
-    const _sk=st.dcSort||'d',_sd=(st.dcDir||'desc')==='asc'?1:-1;
-    const dcAllRows=dcIn.filter(dcDef[st.dcF||'ie']).map((r,i)=>[r,i]).sort((a,b)=>{const x=_sk==='v'?a[0].v:a[0].d,y=_sk==='v'?b[0].v:b[0].d;if(x==null&&y==null)return a[1]-b[1];if(x==null)return 1;if(y==null)return -1;return x<y?-_sd:x>y?_sd:a[1]-b[1];}).map(a=>a[0]);
+    const _dsk=st.dcSort||'d',_dsd=(st.dcDir||'desc')==='asc'?1:-1;
+    const dcAllRows=dcIn.filter(dcDef[st.dcF||'ie']).map((r,i)=>[r,i]).sort((a,b)=>{const x=_dsk==='v'?a[0].v:a[0].d,y=_dsk==='v'?b[0].v:b[0].d;if(x==null&&y==null)return a[1]-b[1];if(x==null)return 1;if(y==null)return -1;return x<y?-_dsd:x>y?_dsd:a[1]-b[1];}).map(a=>a[0]);
     const dcSortBy=k=>()=>this.setState(k===(st.dcSort||'d')?{dcDir:(st.dcDir||'desc')==='desc'?'asc':'desc'}:{dcSort:k,dcDir:'desc'});
     const dcSortD=dcSortBy('d'),dcSortV=dcSortBy('v');
-    const _arrow=k=>_sk===k?((st.dcDir||'desc')==='desc'?' ▼':' ▲'):' ↕';
+    const _arrow=k=>_dsk===k?((st.dcDir||'desc')==='desc'?' ▼':' ▲'):' ↕';
     const dcSortDLabel='Sentença'+_arrow('d'),dcSortVLabel='Valor da causa'+_arrow('v');
-    const dcSortStyle=k=>'border:0;background:transparent;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:'+(_sk===k?'#192B1C':'inherit')+';padding:0;font-weight:'+(_sk===k?'800':'inherit');
+    const dcSortStyle=k=>'border:0;background:transparent;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:'+(_dsk===k?'#192B1C':'inherit')+';padding:0;font-weight:'+(_dsk===k?'800':'inherit');
     const dcSortDStyle=dcSortStyle('d'),dcSortVStyle=dcSortStyle('v')+';text-align:right';
     const dcRows=(st.dcAll?dcAllRows:dcAllRows.slice(0,8)).map(r=>{const open=st.dcOpen===r.cnj;const ns=r.keys.filter(k=>dcScope.has(k)).map(k=>(byKey[k]||{}).nome||k);
       return{cnj:r.cnj,adv:(ns[0]||'')+(ns.length>1?' +'+(ns.length-1):''),res:OUTL[r.r]||r.r,resStyle:'display:inline-block;border-radius:999px;padding:3px 10px;font:800 11.5px Arial,sans-serif;'+(OUTC[r.r]||''),
