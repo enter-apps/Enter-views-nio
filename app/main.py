@@ -338,7 +338,8 @@ def _casos_do_advogado(key):
 
 
 _DIV = {"sem_no_elaw": "e-law sem advogado (JAPI tem): ajustar cadastro no e-law",
-        "nome_diferente": "Advogado do e-law difere da JAPI: ajustar cadastro no e-law"}
+        "nome_diferente": "Advogado do e-law difere da JAPI: ajustar cadastro no e-law",
+        "oab_diferente": "Nome parecido, mas a OAB do e-law difere da JAPI: conferir cadastro no e-law"}
 
 
 def _neg(d):

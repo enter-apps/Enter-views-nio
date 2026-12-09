@@ -290,6 +290,21 @@ def test_divergencias_elaw_x_japi():
     assert "5" not in d  # JAPI sem advogado
 
 
+def test_divergencias_usa_a_oab_para_desempatar():
+    from etl.ofensores import divergencias
+    j = lambda cnj, nome, oab: dict(cnj=cnj, advogado=nome, oabs='[{"number":"%s","uf":"SP"}]' % oab)
+    e = lambda cnj, nome, oab: dict(cnj=cnj, advogado_adverso=nome, oab_advogado_adverso=oab, autor="X")
+    d = divergencias([e("1", "Joana Pereira Lima", "12.345"), e("2", "Bruno Silva", "111"), e("3", "Bruna Silva", ""),
+                      e("4", "Carlos Souza", "999"), e("5", "Ana Maria Costa", "777")],
+                     [j("1", "J. Lima", "12345"), j("2", "Bruna Silva", "222"), j("3", "Bruno Silva", "333"),
+                      j("4", "Pedro Alves", "123"), j("5", "Ana Maria Costa", "888")])
+    assert "1" not in d                      # mesma OAB: mesma pessoa, apesar do nome
+    assert d["2"][1] == "oab_diferente"      # nome parecido, OABs diferentes
+    assert "3" not in d                      # sem OAB no e-law: vale o nome parecido
+    assert d["4"][1] == "nome_diferente"
+    assert "5" not in d                      # nome idêntico
+
+
 def test_nomes_parecidos_suaviza_abreviacao_e_digitacao():
     from etl.nomes_advogados import nomes_parecidos as p
     assert p("MARCELO GIOVANI BATISTA MAIA", "Marcelo Giovani B. Maia")

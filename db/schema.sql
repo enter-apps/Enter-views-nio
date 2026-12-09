@@ -224,7 +224,7 @@ CREATE TABLE IF NOT EXISTS ofensores_casos_advogado (
   lawyer_key text NOT NULL, cnj text NOT NULL, distribuido_em date, uf text, irregularidades jsonb NOT NULL DEFAULT '[]',
   PRIMARY KEY (lawyer_key, cnj));
 ALTER TABLE ofensores_casos_advogado ADD COLUMN IF NOT EXISTS elaw_advogado text;
-ALTER TABLE ofensores_casos_advogado ADD COLUMN IF NOT EXISTS divergencia text;  -- sem_no_elaw | nome_diferente (JAPI prevalece)
+ALTER TABLE ofensores_casos_advogado ADD COLUMN IF NOT EXISTS divergencia text;  -- sem_no_elaw | nome_diferente | oab_diferente (JAPI prevalece)
 CREATE TABLE IF NOT EXISTS ofensores_serie_mensal (
   mes text PRIMARY KEY, documentado int, possivel int, demais int, total int, advogados_documentados int);
 ALTER TABLE ofensores_serie_mensal ADD COLUMN IF NOT EXISTS advogados jsonb;

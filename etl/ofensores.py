@@ -2,7 +2,7 @@
 Lê a réplica (somente leitura): base_elaw_nio (e-law), JAPI (advogados × casos, valor/autores/desfecho) e o volume do
 advogado na base da Enter; aplica as regras de ofensores_rules e grava o snapshot (advogados com indício + série mensal).
 Os oficializados e os dossiês são carga manual (ofensores_oficializados / ofensores_dossies). Uso: python -m etl.ofensores"""
-import json, os, sys, time
+import json, os, re, sys, time
 import psycopg
 from datetime import date
 from . import config, common, sources, nomes_advogados as nomes
@@ -115,23 +115,44 @@ def build(elaw, japi, japi_casos, volume_fn, today):
 
 def divergencias(elaw, japi):
     """Casos em que o advogado do e-law e o da JAPI não batem (a JAPI prevalece; o escritório deve ajustar o cadastro no e-law).
-    Devolve {cnj: (nome_no_elaw, tipo)}; tipo = 'sem_no_elaw' (e-law vazio/"NÃO HÁ") ou 'nome_diferente'."""
+    Devolve {cnj: (nome_no_elaw, tipo)}. Tipos: 'sem_no_elaw' (e-law vazio/"NÃO HÁ"), 'nome_diferente' (outra pessoa) e
+    'oab_diferente' (nome parecido, mas a OAB do e-law não é nenhuma das OABs da JAPI).
+    Pela OAB: se o número do e-law é de um dos advogados da JAPI no caso, é a mesma pessoa, mesmo com o nome escrito diferente;
+    se o nome é só parecido (não idêntico) e as duas OABs existem e não batem, é divergência (cobre "Bruno"/"Bruna Silva").
+    Sem OAB num dos lados, vale a comparação branda do nome."""
     autor = {r["cnj"]: r.get("autor") for r in elaw}
-    japi_nomes = {}
+    japi_adv = {}
     for r in japi:
         n = nomes.limpar_nome(r["advogado"])[0]
         if n and not nomes.excluido(n) and not nomes.mesmo_que_autor(n, autor.get(r["cnj"])):
-            japi_nomes.setdefault(r["cnj"], []).append(n)
+            oabs = {oab_key(o.get("number")) for o in json.loads(r.get("oabs") or "[]")} - {None}
+            japi_adv.setdefault(r["cnj"], []).append((n, oabs))
     out = {}
     for r in elaw:
-        js = japi_nomes.get(r["cnj"])
+        js = japi_adv.get(r["cnj"])
         if not js:
             continue
-        n = nomes.limpar_nome(r["advogado_adverso"])[0]
         if nomes.sem_advogado(r["advogado_adverso"]):
             out[r["cnj"]] = ("", "sem_no_elaw")
-        elif not any(nomes.nomes_parecidos(n, j) for j in js):
-            out[r["cnj"]] = (n, "nome_diferente")
+            continue
+        igual, oab_dif = False, False
+        for parte in re.split(r"[;/,|]", r["advogado_adverso"] or ""):
+            n, oab_txt = nomes.limpar_nome(parte)
+            if not n:
+                continue
+            eo = oab_key(r.get("oab_advogado_adverso")) or oab_key(oab_txt)
+            for jn, jo in js:
+                if nomes.normalizar(n) == nomes.normalizar(jn) or (eo and eo in jo):
+                    igual = True
+                elif nomes.nomes_parecidos(n, jn):
+                    if eo and jo:
+                        oab_dif = True
+                    else:
+                        igual = True
+        if igual:
+            continue
+        nome = nomes.limpar_nome((r["advogado_adverso"] or ""))[0]
+        out[r["cnj"]] = (nome, "oab_diferente" if oab_dif else "nome_diferente")
     return out
 
 
