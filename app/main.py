@@ -307,17 +307,16 @@ def ofensores(request: Request, user=Depends(require_user)):
         corpo = _montar_ofensores(cur)
     corpo["atualizado_em"] = run[1].isoformat() if run else None
     corpo["pode_subir"] = _eh_enter(user)
-    corpo["dominios"] = os.environ.get("ENTER_EMAIL_DOMAINS", "")
     corpo["voce"] = user  # o próprio e-mail de quem pede, para conferir a liberação
     return Response(json.dumps(corpo, separators=(",", ":")).encode(), media_type="application/json",
                     headers={"Cache-Control": "private, no-cache"})
 
 
 def _eh_enter(user):
-    """Quem pode subir/remover dossiês: e-mails dos domínios em ENTER_EMAIL_DOMAINS (vírgula). Vazio = ninguém."""
+    """Quem pode subir/remover dossiês: e-mails dos domínios em ENTER_EMAIL_DOMAINS (vírgula). Sem a variável, vale getenter.ai (o ambiente do Enter Apps não repassa as variáveis do Railway)."""
     if user == "dev":
         return True
-    doms = [d.strip().lower().lstrip("@") for d in os.environ.get("ENTER_EMAIL_DOMAINS", "").split(",") if d.strip()]
+    doms = [d.strip().lower().lstrip("@") for d in (os.environ.get("ENTER_EMAIL_DOMAINS") or "getenter.ai").split(",") if d.strip()]
     return any(user.endswith("@" + d) for d in doms)
 
 
