@@ -7,7 +7,7 @@ import psycopg
 from datetime import date
 from . import config, common, sources, nomes_advogados as nomes
 from .ofensores_rules import (casos_por_resultado, oab_key, lawyer_key_of, primary_oab, group_case_lawyers, cases_of_lawyer, lawyer_signals,
-                              is_active_case, monthly_series, names_compatible, RULES, dismissal_trend, concentration, coauthor_ties, _uf)
+                              is_active_case, monthly_series, RULES, dismissal_trend, concentration, coauthor_ties, _uf)
 
 NETWORK_MAX_NODES = 300  # como o task-manager (LAWYER_NETWORK_MAX_NODES)
 SQL_DIR = os.path.join(os.path.dirname(__file__), "sql")
@@ -130,7 +130,7 @@ def divergencias(elaw, japi):
         n = nomes.limpar_nome(r["advogado_adverso"])[0]
         if nomes.sem_advogado(r["advogado_adverso"]):
             out[r["cnj"]] = ("", "sem_no_elaw")
-        elif not any(names_compatible(n, j) for j in js):
+        elif not any(nomes.nomes_parecidos(n, j) for j in js):
             out[r["cnj"]] = (n, "nome_diferente")
     return out
 

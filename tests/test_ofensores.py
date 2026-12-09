@@ -288,3 +288,16 @@ def test_divergencias_elaw_x_japi():
     assert "3" not in d  # mesmo advogado (acento)
     assert "4" not in d  # JAPI trouxe nome excluído: fica NÃO HÁ, sem divergência a corrigir
     assert "5" not in d  # JAPI sem advogado
+
+
+def test_nomes_parecidos_suaviza_abreviacao_e_digitacao():
+    from etl.nomes_advogados import nomes_parecidos as p
+    assert p("MARCELO GIOVANI BATISTA MAIA", "Marcelo Giovani B. Maia")
+    assert p("ALINE HEIDERICH BASTOS", "Aline Bastos")
+    assert p("AMANDA GONÇALVES BACON", "Amanda Gonçalves Baccon")
+    assert p("NARCOS FLAVIO DE OLIVEIRA", "Marcos Flávio de Oliveira")
+    assert p("Geraldo Calasans da Silva Júnior", "Geraldo Calasans Jr.")
+    assert p("LUÍS FERNANDO ALMEIDA COUTO", "Luís Couto")
+    assert not p("NATHALIA CAROLYNA RANGEL BATISTA", "Nathalia Carolyna Soares Pereira")
+    assert not p("ERIKA CAVALCANTE GAMA", "Marco Augusto de Argenton e Queiroz")
+    assert not p("Maria Silva", "Mario Souza") and not p("João", "João Silva")
