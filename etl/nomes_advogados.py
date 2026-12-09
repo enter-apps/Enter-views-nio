@@ -23,6 +23,14 @@ EXCLUIDOS = [
     "Francisco Antônio Fragata Junior", "Andressa de Barros Figueredo", "Fabiano Costa da Rocha Azevedo",
     "Carolina Vilas Boas Nogueira", "Ricardo da Costa Alves", "Ryhan Oliveira Barcelos", "Mario Gregório Barz Junior",
     "Luis Carlos Monteiro Laurenço", "Pedro Miranda de Oliveira",
+    # Escritórios da defesa da Nio (09/12/2026, Gabrieli): advogados e bancas que a JAPI lê como parte autora.
+    "Gianmarco Costabeber", "Eny Bittencourt", "Eny Ange Soledade Bittencourt de Araujo", "Roberto Dorea Pessoa",
+    "Denner B. Mascarenhas Barbosa", "Denner de Barros e Mascarenhas Barbosa",
+    "Deise Queiroz de Oliveira", "Paulo Diniz", "Breno Paiva Penteado", "Ageu Brisdo Machado", "Bruna Tavares",
+    "Souto Correa Advogados", "Serur Advogados", "Queiroz Cavalcanti Advocacia", "Queiroz Cavalcanti Advocacia (QCA)",
+    "Gondim Advogados", "Freire Gerbasi Advogados", "Pessoa e Pessoa Advogados",
+    "Daniel Falcão Hazin", "Bruna Correia Silva", "Patricia Nabinger", "Bruno Castro",
+    "Mariana Azevedo Cunha Longo", "Catarina Faria", "Tito Gabriel",
 ]
 
 _SEM_ADVOGADO = {"nao ha", "nao ha advogado", "sem advogado", "nao informado", "nao possui", "0", "00", "000", "0000"}

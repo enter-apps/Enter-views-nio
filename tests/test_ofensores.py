@@ -164,6 +164,8 @@ def test_nomes_limpeza_e_exclusao():
     assert n.normalizar("STEFAN\tBARCELOS\tIANOV") == "stefan barcelos ianov"
     # lista: nome completo (com ou sem acento/caixa), nunca por sobrenome
     assert n.excluido("LUÍSA PEDROSA MORAES") and n.excluido("ISABELLA TEIXEIRA ARAUJO COSTA") and n.excluido("Isabella Teixeira")
+    for nome in ("GIANMARCO COSTABEBER", "Eny Bittencourt", "Roberto Dorea Pessoa", "Denner B. Mascarenhas Barbosa", "DENNER DE BARROS E MASCARENHAS BARBOSA", "Bruna Tavares", "Serur Advogados", "Tito Gabriel"):
+        assert n.excluido(nome), nome
     assert not n.excluido("Stefan Barcelos Ianov") and not n.excluido("Marcella Pedrosa da Cunha") and not n.excluido("Valesca Souza Vilas Boas Tudella")
     # os ofensores dos dossiês nunca entram na lista
     for nome in ("Guilherme Correia Evaristo", "Tânia Cristina Xisto Timóteo", "TANIA CRISTINA XISTO TIMOTEO", "Adonias Pereira Barros Junior"):
