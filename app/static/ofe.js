@@ -1,6 +1,6 @@
 
 window.NioOfe = class extends DCLogic {
-  constructor(p){ super(p); this.state={sel:'',grp:'',q:'',pdf:'',upKey:'',upNome:'',upOab:'',upUf:'',upTipo:'nova',upNota:'',upFile:null,upMsg:'',upBusy:false,delId:'',dcF:'ie',dcAll:false,dcOpen:'',upQ:'',dcSort:'d',dcDir:'desc',asNio:(()=>{try{return localStorage.getItem('nio_visao')==='nio'}catch(e){return false}})()}; }
+  constructor(p){ super(p); this.state={sel:'',grp:'',q:'',pdf:'',upKey:'',upNome:'',upOab:'',upUf:'',upTipo:'nova',upNota:'',upFile:null,upMsg:'',upBusy:false,delId:'',dcF:'ie',dcAll:false,dcOpen:'',upQ:'',concN:60,dcSort:'d',dcDir:'desc',asNio:(()=>{try{return localStorage.getItem('nio_visao')==='nio'}catch(e){return false}})()}; }
   renderVals(){
     const st=this.state;
     const D=(typeof window!=='undefined'&&window.__OFE__)||{advogados:[],serie:[],contagem:{},concentracao:null,rede:null};
@@ -83,12 +83,16 @@ window.NioOfe = class extends DCLogic {
     const selC90=fmt(SN.cases90d!=null?SN.cases90d:K?(K.processes||{}).last90d:null);
     // ---------- 3+. concentração ----------
     const CR=C.rows||[],_mxc=Math.max(1,...CR.map(r=>r.ativos+r.encerrados));
-    const conc=CR.map(r=>{const w=((r.ativos+r.encerrados)/_mxc*100).toFixed(1);
+    const conc=CR.slice(0,st.concN||60).map(r=>{const w=((r.ativos+r.encerrados)/_mxc*100).toFixed(1);
       const _ds=(D.dossies||[]).filter(d=>d.lawyer_key===r.lawyer_key),_dd=_ds.find(d=>/^Versão nova/.test(d.nota||''))||_ds[0];
       return{name:r.nome||'(sem nome)',hasDos:!!_dd,openDos:()=>{this.setState({pdf:String(_dd.id)});setTimeout(()=>{const e=document.getElementById('dossies');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'start'});},80);},dot:r.documentado?'width:10px;height:10px;border-radius:50%;background:#32E000;flex:none':'width:10px;height:10px;border-radius:50%;border:2px solid #A7AC98;box-sizing:border-box;flex:none',
         stack:'display:flex;height:100%;border-radius:6px;overflow:hidden;width:'+w+'%;min-width:6px',sa:'background:#32E000;flex:'+r.ativos+' 1 0',sc:'background:#1A7200;flex:'+r.encerrados+' 1 0',a:String(r.ativos),c:String(r.encerrados),
         ext:fmt(r.extintos),extp:r.extintos_pct==null?'–':r.extintos_pct.toLocaleString('pt-BR',{maximumFractionDigits:0})+'%',imp:fmt(r.improcedentes),impp:r.improcedentes_pct==null?'–':r.improcedentes_pct.toLocaleString('pt-BR',{maximumFractionDigits:0})+'%',
         tip:r.ativos+' ativos · '+r.encerrados+' encerrados · '+r.pct.toLocaleString('pt-BR')+'% dos casos ativos da Nio',tipAcc:'Acumulado: '+r.casos_acum+' casos · '+r.pct_acum.toLocaleString('pt-BR')+'%'}});
+    const concMoreOn=CR.length>(st.concN||60),concMoreLabel='Mostrar mais ('+fmt(CR.length-(st.concN||60))+' restantes)';
+    const concMore=()=>this.setState({concN:(st.concN||60)+120});
+    const concScroll=e=>{const t=e.target;if(t&&t.scrollTop+t.clientHeight>=t.scrollHeight-160&&CR.length>(st.concN||60))this.setState({concN:(st.concN||60)+120});};
+    const concCount=fmt(CR.length);
     const concAtivos=fmt(C.ativos_ofensores),concPct=C.pct==null?'–':C.pct.toLocaleString('pt-BR')+'%';
     // ---------- 4. candidatos a dossiê ----------
     const dlt=p=>'font-size:11.5px;font-weight:800;margin-top:2px;color:'+(p>0?'#1A7200':'rgba(25,43,28,.5)');
@@ -193,7 +197,7 @@ window.NioOfe = class extends DCLogic {
     const _sd=(D.dossies||[]).find(d=>String(d.id)===_pdf),_sa=_sd?(byKey[_sd.lawyer_key]||{}):{};
     const pdfOn=!!_sd,pdfSrc=_sd?'/api/ofensores/dossies/'+_sd.id+'?inline=1':'',pdfTitle=_sd?((_sa.nome||_sd.lawyer_key)+' · versão '+_sd.versao):'',pdfDown=_sd?'/api/ofensores/dossies/'+_sd.id:'#',fechaPdf=()=>this.setState({pdf:''});
     const upd=D.atualizado_em?new Date(D.atualizado_em):null;
-    return{dcSortD,dcSortV,dcSortDLabel,dcSortVLabel,dcSortDStyle,dcSortVStyle,upRes,upResOn,upSearchOn,upPicked,upPickedLabel,upClear,upSetQ,upQ,visToggle,visEnter,visNio,visEnterStyle,visNioStyle,q:st.q,setQ,clearQ,qHas,qNone,qRes,conc,concAtivos,concPct,cols,mgrid,legend,kp,funil,netEdges,netNodes,netBtns,selPill,selStage:PILL[sEst]||'Advogado sem indícios',selName:SN.name||SA.nome||'(sem nome)',selOab:'OAB '+oabT(sOab),selC90,selKpis,selIrr,selIrrNone,selLinkN,selLinks,cand,dcChips,dcRows,dcTitle,dcScopeTxt,dcClear,dcMore,dcMoreOn,dcMoreLabel,dcVazio,dcSelOn,dos,PODE,upNovo,upInpStyle,upSelStyle,upSetKey,upSetTipo,upSetNota,upSetNome,upSetOab,upSetUf,upSetFile,upFileName,upDisabled,upLabel,upMsg,upMsgOn,upSend,upNota:st.upNota,upNome:st.upNome,upOab:st.upOab,upUf:st.upUf,upTipoNova:st.upTipo==='nova',upTipoAntiga:st.upTipo!=='nova',pdfOn,pdfSrc,pdfTitle,pdfDown,fechaPdf,dosVazio:dos.length===0,vazio:N.length===0&&A.length===0,
+    return{concMoreOn,concMoreLabel,concMore,concScroll,concCount,dcSortD,dcSortV,dcSortDLabel,dcSortVLabel,dcSortDStyle,dcSortVStyle,upRes,upResOn,upSearchOn,upPicked,upPickedLabel,upClear,upSetQ,upQ,visToggle,visEnter,visNio,visEnterStyle,visNioStyle,q:st.q,setQ,clearQ,qHas,qNone,qRes,conc,concAtivos,concPct,cols,mgrid,legend,kp,funil,netEdges,netNodes,netBtns,selPill,selStage:PILL[sEst]||'Advogado sem indícios',selName:SN.name||SA.nome||'(sem nome)',selOab:'OAB '+oabT(sOab),selC90,selKpis,selIrr,selIrrNone,selLinkN,selLinks,cand,dcChips,dcRows,dcTitle,dcScopeTxt,dcClear,dcMore,dcMoreOn,dcMoreLabel,dcVazio,dcSelOn,dos,PODE,upNovo,upInpStyle,upSelStyle,upSetKey,upSetTipo,upSetNota,upSetNome,upSetOab,upSetUf,upSetFile,upFileName,upDisabled,upLabel,upMsg,upMsgOn,upSend,upNota:st.upNota,upNome:st.upNome,upOab:st.upOab,upUf:st.upUf,upTipoNova:st.upTipo==='nova',upTipoAntiga:st.upTipo!=='nova',pdfOn,pdfSrc,pdfTitle,pdfDown,fechaPdf,dosVazio:dos.length===0,vazio:N.length===0&&A.length===0,
       atualizado:upd?'Posição de '+upd.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):'Sem carga ainda'};
   }
 };
