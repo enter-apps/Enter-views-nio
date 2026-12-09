@@ -126,7 +126,7 @@ def main(force=False):
         realm = {"realm": config.JAPI_NIO_REALM_ID}
         with sources.connect() as src, src.cursor() as cur:
             cur.execute("select max(data_input) from ai_deployment.base_elaw_nio")
-            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r2"  # r2 = concentração até 50%
+            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r3"  # r3 = teia com oficializados e vizinhos
             if not force and common.last_version(app, "ofensores") == version:
                 common.skip(app, run_id, version); print("ofensores: sem carga nova"); return
             elaw = _rows(cur, "ofensores-casos.sql")
@@ -149,6 +149,18 @@ def main(force=False):
             rows_of = c.fetchall()
             aceitos = {k: (a.isoformat() if a else None) for k, a, _ in rows_of}
             docs = {k for k, _, d in rows_of if d}
+        # oficializados e quem se liga a eles entram na teia mesmo fora dos 300 de maior volume (com as ligações)
+        ties_all = coauthor_ties(ref)
+        nos = {n["key"] for n in rede["nodes"]}
+        extra = {k for k in docs if k in ref} | {x for e in ties_all for x, y in ((e["a"], e["b"]), (e["b"], e["a"])) if y in docs and x in ref}
+        d90s = date.fromordinal(date.today().toordinal() - 90).isoformat()
+        for k in sorted(extra - nos):
+            l = ref[k]
+            o0 = next(iter(l["oabs"]), None) or {}
+            rede["nodes"].append(dict(key=k, name=l["name"], oab=o0.get("number"), uf=o0.get("uf"),
+                                      cases90d=len({c["cnj"] for c in l["cases"] if c["d"] and c["d"] > d90s})))
+        nos = {n["key"] for n in rede["nodes"]}
+        rede["edges"] = [e for e in ties_all if e["a"] in nos and e["b"] in nos]
         meta = {r["lawyer_key"]: dict(possible_now=r["possible"], accepted_on=aceitos.get(r["lawyer_key"]), documented=r["lawyer_key"] in docs) for r in result}
         for k, a in aceitos.items():
             meta.setdefault(k, dict(possible_now=False, accepted_on=a, documented=k in docs))
