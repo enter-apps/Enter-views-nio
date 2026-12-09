@@ -258,13 +258,13 @@ def _montar_ofensores(cur, sfx=""):
     import psycopg
     try:
         cur.execute(f"""select lawyer_key, nome, oabs, oab_principal, uf, casos_total, casos_ativos, enter_casos_90d, enter_clientes,
-                       kpis, irregularidades, motivos, possivel, tendencia, casos_fora_elaw from ofensores_advogados{sfx}""")
+                       kpis, irregularidades, motivos, possivel, tendencia, casos_fora_elaw, recente from ofensores_advogados{sfx}""")
     except psycopg.errors.UndefinedColumn:  # entre o deploy e a primeira rodada da ETL que cria a coluna
         cur.connection.rollback()
         cur.execute("""select lawyer_key, nome, oabs, oab_principal, uf, casos_total, casos_ativos, enter_casos_90d, enter_clientes,
-                       kpis, irregularidades, motivos, possivel, tendencia, 0 from ofensores_advogados""")
+                       kpis, irregularidades, motivos, possivel, tendencia, 0, false from ofensores_advogados""")
     cand = {r[0]: dict(lawyer_key=r[0], nome=r[1], oabs=r[2], oab=r[3], uf=r[4], casos_total=r[5], casos_ativos=r[6],
-                       enter_casos_90d=r[7], enter_clientes=r[8], kpis=r[9], irregularidades=r[10], motivos=r[11], possivel=r[12], tendencia=r[13], fora_elaw=r[14])
+                       enter_casos_90d=r[7], enter_clientes=r[8], kpis=r[9], irregularidades=r[10], motivos=r[11], possivel=r[12], tendencia=r[13], fora_elaw=r[14], recente=r[15])
             for r in cur.fetchall()}
     cur.execute("""select lawyer_key, nome, oabs, indicado_em, enviado_em, aceito_em, aceito_cnj, direto_em, retirado_em, observacao, documentado
                    from ofensores_oficializados""")

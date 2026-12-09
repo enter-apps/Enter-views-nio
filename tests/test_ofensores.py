@@ -325,3 +325,12 @@ def test_escopo_elaw_tira_casos_so_da_japi():
     casos = [{"cnj": "A"}, {"cnj": "C"}]
     j, c, solo = so_elaw(elaw, japi, casos)
     assert [r["cnj"] for r in j] == ["A", "A"] and [r["cnj"] for r in c] == ["A"] and solo == {"C"}
+
+
+def test_recente_regras_na_virada_do_mes():
+    from etl.ofensores_rules import lawyer_signals
+    hoje = date(2026, 12, 9)
+    # 20 casos distribuídos de 1 a 9/12: acima do mínimo de volume hoje, mas nenhum existia no dia 1 (só conta o que já foi distribuído)
+    cases = [{"cnj": f"c{i}", "d": f"2026-12-0{1 + i % 9}", "uf": "SP"} for i in range(20)]
+    assert lawyer_signals(cases, {}, ["SP"], hoje)["reasons"]
+    assert lawyer_signals(cases, {}, ["SP"], date(2026, 12, 1))["reasons"] == []

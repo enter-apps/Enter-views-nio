@@ -119,11 +119,13 @@ window.NioOfe = class extends DCLogic {
     const first=(byG.d.slice().sort((a,b)=>b.cases90d-a.cases90d)[0])||(N.slice().sort((a,b)=>b.cases90d-a.cases90d)[0]);
     const selK=st.sel&&(nodeOf[st.sel]||byKey[st.sel])?st.sel:(first?first.key:'');
     const netEdges=(R.edges||[]).filter(e=>pos[e.a]&&pos[e.b]&&vis(nodeOf[e.a])&&vis(nodeOf[e.b])).map((e,i,arr)=>{const a=pos[e.a],b=pos[e.b],hl=selK&&(e.a===selK||e.b===selK);return{dl:(i/Math.max(arr.length,1)*4).toFixed(2),x1:a.x.toFixed(1),y1:a.y.toFixed(1),x2:b.x.toFixed(1),y2:b.y.toFixed(1),c:hl?'#C3FF05':'#32E000',w:(e.strong?2.4:1.1).toFixed(1),o:hl?'.95':selK?'.14':'.32'};});
+    const _mesAtual=new Date().toLocaleDateString('pt-BR',{month:'long'});
     const netNodes=N.map(n=>{const P=pos[n.key],g=grpOf(n.estagio),gg=G[g],r=6+Math.sqrt(n.cases90d)*3,on=vis(n),sel=n.key===selK;
-      return{x:P.x.toFixed(1),y:P.y.toFixed(1),r:r.toFixed(1),hr:(r*2.6).toFixed(1),ho:on?String(gg.halo):'0',f:gg.f,sk:sel?'#FFFFFF':gg.sk,sw:sel?'3':'1.2',op:on?'1':'.12',t:(n.name||'(sem nome)')+' · '+(PILL[n.estagio]||gg.n)+' · '+n.cases90d+' casos na Nio em 90 dias',pick:()=>{if(this._moved)return;this.setState({sel:n.key});}};});
+      const rec=!!(byKey[n.key]&&byKey[n.key].recente)&&g==='p';
+      return{x:P.x.toFixed(1),y:P.y.toFixed(1),r:r.toFixed(1),hr:(r*2.6).toFixed(1),pr:(r+5).toFixed(1),ps:(rec&&on)?'':'display:none',ho:on?String(gg.halo):'0',f:gg.f,sk:sel?'#FFFFFF':gg.sk,sw:sel?'3':'1.2',op:on?'1':'.12',t:(n.name||'(sem nome)')+' · '+(PILL[n.estagio]||gg.n)+' · '+n.cases90d+' casos na Nio em 90 dias'+(rec?' · atingiu o gatilho em '+_mesAtual:''),pick:()=>{if(this._moved)return;this.setState({sel:n.key});}};});
     const cn=g=>N.filter(n=>grpOf(n.estagio)===g).length;
     const _tCart=T.carteira||N.length,_tD=(cnt.documentado||0)+(cnt.aguardando_nio||0),_tP=T.possiveis||cn('p'),_tN=Math.max(0,_tCart-_tP);
-    const netNote='Contagens de toda a carteira, iguais aos cards. A teia desenha os '+fmt(N.length)+' advogados de maior volume, mais os oficializados.';
+    const netNote='Contagens de toda a carteira, iguais aos cards. A teia desenha os '+fmt(N.length)+' advogados de maior volume, mais os oficializados. Anel pulsante: atingiu o gatilho neste mês.';
     const netBtns=[['all','Todos',_tCart],['d','Oficializados',_tD],['p','Possíveis ofensores',_tP],['n','Sem indícios',_tN]].map(b=>{const on=grp===b[0];return{label:b[1]+' · '+fmt(b[2]),pick:()=>this.setState({grp:b[0]}),style:'border-radius:999px;padding:8px 16px;font:700 13px \'Plus Jakarta Sans\',Arial,sans-serif;cursor:pointer;border:1px solid '+(on?'#C3FF05':'rgba(214,227,216,.3)')+';background:'+(on?'#C3FF05':'transparent')+';color:'+(on?'#192B1C':'#D6E3D8')};});
     // ---------- painel do advogado ----------
     const SN=nodeOf[selK]||{},SA=byKey[selK]||{};

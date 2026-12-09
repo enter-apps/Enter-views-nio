@@ -105,9 +105,12 @@ def build(elaw, japi, japi_casos, volume_fn, today):
         ufs = [o.get("uf") for o in l["oabs"] if o.get("uf")]
         sig = lawyer_signals(l["cases"], case_facts, ufs, today, enter90=v["d90"] if v else None)
         ativos = sum(1 for c in l["cases"] if is_active_case(status.get(c["cnj"]), (case_facts.get(c["cnj"]) or {}).get("final")))
+        # razões na virada do mês (mesmas regras, data de referência = dia 1): quem é possível hoje e não era é "recente"
+        sig0 = lawyer_signals(l["cases"], case_facts, ufs, today.replace(day=1), enter90=v["d90"] if v else None)
         row = dict(lawyer_key=k, nome=l["name"], oabs=l["oabs"], oab_principal=oab_key(p["number"]) if p else None,
                    uf=_uf(p.get("uf")) if p else None, casos_total=len(l["cases"]), casos_ativos=ativos,
-                   enter_casos_90d=v["d90"] if v else None, enter_clientes=v["clientes"] if v else None, **sig)
+                   enter_casos_90d=v["d90"] if v else None, enter_clientes=v["clientes"] if v else None,
+                   reasons_mes=sig0["reasons"], **sig)
         result.append(row)
         ref[k] = l
     return result, ref
@@ -207,6 +210,8 @@ def calcular(cur, app, elaw, japi, japi_casos, irr_rows, today, volume_fn):
         if len(antigas) + len(r_["irregularidades"]) >= RULES["irregularitiesMin"]:
             reasons.append("irregularities")
         r_["reasons"], r_["possible"] = reasons, bool(reasons)
+        antes = [x for x in r_["reasons_mes"] if x != "irregularities"] + (["irregularities"] if "irregularities" in reasons else [])  # irregularidades não têm data: valem nos dois momentos
+        r_["recente"] = bool(reasons) and not antes
     conc, nio_tend, tend_adv, rede = build_extras(ref, elaw, japi_casos, today)
     d90, d180 = (date.fromordinal(today.toordinal() - n).isoformat() for n in (90, 180))
     dist = {}
@@ -253,10 +258,10 @@ def gravar(app, sfx, d, fora=None):
     with app.cursor() as c:
         c.execute(f"delete from ofensores_advogados{sfx}")
         c.executemany(f"""insert into ofensores_advogados{sfx} (lawyer_key,nome,oabs,oab_principal,uf,casos_total,casos_ativos,enter_casos_90d,
-                         enter_clientes,kpis,irregularidades,motivos,possivel,tendencia,casos_fora_elaw) values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                         enter_clientes,kpis,irregularidades,motivos,possivel,tendencia,casos_fora_elaw,recente) values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                       [(r["lawyer_key"], r["nome"], json.dumps(r["oabs"]), r["oab_principal"], r["uf"], r["casos_total"], r["casos_ativos"],
                         r["enter_casos_90d"], r["enter_clientes"], json.dumps(r["kpis"]), json.dumps(r["irregularidades"]),
-                        json.dumps(r["reasons"]), r["possible"], json.dumps(d["tend_adv"].get(r["lawyer_key"])), fora.get(r["lawyer_key"], 0)) for r in keep])
+                        json.dumps(r["reasons"]), r["possible"], json.dumps(d["tend_adv"].get(r["lawyer_key"])), fora.get(r["lawyer_key"], 0), r["recente"]) for r in keep])
         c.execute(f"delete from ofensores_concentracao{sfx}")
         c.execute(f"insert into ofensores_concentracao{sfx} (id, dados, tendencia_nio, rede) values (1, %s, %s, %s)",
                   (json.dumps(d["conc"]), json.dumps(d["nio_tend"]), json.dumps(d["rede"])))

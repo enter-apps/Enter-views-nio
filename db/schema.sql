@@ -264,3 +264,6 @@ CREATE TABLE IF NOT EXISTS ofensores_concentracao_todos (LIKE ofensores_concentr
 CREATE TABLE IF NOT EXISTS ofensores_casos_desfecho_todos (LIKE ofensores_casos_desfecho INCLUDING ALL);
 CREATE TABLE IF NOT EXISTS ofensores_casos_advogado_todos (LIKE ofensores_casos_advogado INCLUDING ALL);
 CREATE TABLE IF NOT EXISTS ofensores_serie_mensal_todos (LIKE ofensores_serie_mensal INCLUDING ALL);
+-- "Recente": virou possível ofensor neste mês (regras recalculadas com data de referência no dia 1). Anel pulsante na rede de advogados.
+ALTER TABLE ofensores_advogados ADD COLUMN IF NOT EXISTS recente boolean NOT NULL DEFAULT false;
+ALTER TABLE ofensores_advogados_todos ADD COLUMN IF NOT EXISTS recente boolean NOT NULL DEFAULT false;

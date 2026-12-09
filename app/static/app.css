@@ -58,3 +58,7 @@ to{transform:rotate(360deg)}
 @keyframes nioEdge{0%{stroke-dashoffset:1;opacity:0}6%{opacity:1}30%{stroke-dashoffset:0;opacity:1}86%{stroke-dashoffset:0;opacity:1}96%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:1;opacity:0}}
 .nio-edge{stroke-dasharray:1;stroke-dashoffset:1;animation:nioEdge 10s ease-in-out infinite both}
 @media (prefers-reduced-motion:reduce){.nio-edge{animation:none;stroke-dashoffset:0}}
+
+@keyframes nioPulse{0%,100%{stroke-opacity:.12;stroke-width:1.5}50%{stroke-opacity:.8;stroke-width:4}}
+.nio-pulse{fill:none;stroke:#C3FF05;animation:nioPulse 3s ease-in-out infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.nio-pulse{animation:none;stroke-opacity:.6;stroke-width:2.5}}
