@@ -16,7 +16,7 @@
 <script src="/static/sub_api.js?v=13"></script>
 <script src="/static/sub.js?v=13"></script>
 <script src="/static/aco.js?v=13"></script>
-<script src="/static/ofe.js?v=23"></script>
+<script src="/static/ofe.js?v=24"></script>
 <script>
 (async function () {
   const root = document.getElementById('root');
@@ -57,7 +57,7 @@
           if (!d.ok) return msg('Não foi possível carregar os dados (erro ' + d.status + ').');
           window.__SUB__ = await d.json(); t = tp;
         } else if (r === 'ofensores') {
-          const [d, tp] = await Promise.all([fetch('/api/ofensores', { credentials: 'same-origin' }), fetch('/static/ofe.html?v=7').then(x => x.text())]);
+          const [d, tp] = await Promise.all([fetch('/api/ofensores', { credentials: 'same-origin' }), fetch('/static/ofe.html?v=8').then(x => x.text())]);
           if (meu !== seq) return;
           if (d.status === 401) return msg('Sessão expirada. Recarregue a página para entrar de novo.');
           if (d.status === 503) return msg('Os dados ainda estão sendo carregados. Tente novamente em alguns minutos.');
