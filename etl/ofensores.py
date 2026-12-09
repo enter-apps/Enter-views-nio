@@ -7,7 +7,7 @@ import psycopg
 from datetime import date
 from . import config, common, sources, nomes_advogados as nomes
 from .ofensores_rules import (casos_por_resultado, oab_key, lawyer_key_of, primary_oab, group_case_lawyers, cases_of_lawyer, lawyer_signals,
-                              is_active_case, monthly_series, RULES, dismissal_trend, concentration, coauthor_ties, _uf)
+                              is_active_case, monthly_series, names_compatible, RULES, dismissal_trend, concentration, coauthor_ties, _uf)
 
 NETWORK_MAX_NODES = 300  # como o task-manager (LAWYER_NETWORK_MAX_NODES)
 SQL_DIR = os.path.join(os.path.dirname(__file__), "sql")
@@ -111,6 +111,28 @@ def build(elaw, japi, japi_casos, volume_fn, today):
         result.append(row)
         ref[k] = l
     return result, ref
+
+
+def divergencias(elaw, japi):
+    """Casos em que o advogado do e-law e o da JAPI não batem (a JAPI prevalece; o escritório deve ajustar o cadastro no e-law).
+    Devolve {cnj: (nome_no_elaw, tipo)}; tipo = 'sem_no_elaw' (e-law vazio/"NÃO HÁ") ou 'nome_diferente'."""
+    autor = {r["cnj"]: r.get("autor") for r in elaw}
+    japi_nomes = {}
+    for r in japi:
+        n = nomes.limpar_nome(r["advogado"])[0]
+        if n and not nomes.excluido(n) and not nomes.mesmo_que_autor(n, autor.get(r["cnj"])):
+            japi_nomes.setdefault(r["cnj"], []).append(n)
+    out = {}
+    for r in elaw:
+        js = japi_nomes.get(r["cnj"])
+        if not js:
+            continue
+        n = nomes.limpar_nome(r["advogado_adverso"])[0]
+        if nomes.sem_advogado(r["advogado_adverso"]):
+            out[r["cnj"]] = ("", "sem_no_elaw")
+        elif not any(names_compatible(n, j) for j in js):
+            out[r["cnj"]] = (n, "nome_diferente")
+    return out
 
 
 def build_extras(ref, elaw, japi_casos, today):
@@ -221,8 +243,10 @@ def main(force=False):
                           [(d["cnj"], json.dumps(d["keys"]), d["outcome"], d["decided_on"], d["claim"], d["excerpt"], d["kind"])
                            for d in casos_por_resultado(ref, {r["lawyer_key"] for r in keep} | set(aceitos), japi_casos)])
             c.execute("delete from ofensores_casos_advogado")
-            c.executemany("insert into ofensores_casos_advogado (lawyer_key,cnj,distribuido_em,uf,irregularidades) values (%s,%s,%s,%s,%s) on conflict do nothing",
-                          [(k, cs["cnj"], cs["d"] or None, cs.get("uf"), json.dumps(sorted(por_cnj.get(cs["cnj"], ()))))
+            div = divergencias(elaw, japi)
+            c.executemany("insert into ofensores_casos_advogado (lawyer_key,cnj,distribuido_em,uf,irregularidades,elaw_advogado,divergencia) values (%s,%s,%s,%s,%s,%s,%s) on conflict do nothing",
+                          [(k, cs["cnj"], cs["d"] or None, cs.get("uf"), json.dumps(sorted(por_cnj.get(cs["cnj"], ()))),
+                            (div.get(cs["cnj"]) or (None, None))[0], (div.get(cs["cnj"]) or (None, None))[1])
                            for k in ({r["lawyer_key"] for r in keep} | set(aceitos)) if k in ref for cs in ref[k]["cases"]])
             c.execute("delete from ofensores_serie_mensal")
             c.executemany("insert into ofensores_serie_mensal (mes,documentado,possivel,demais,total,advogados_documentados,advogados) values (%s,%s,%s,%s,%s,%s,%s)",

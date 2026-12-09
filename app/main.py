@@ -322,13 +322,23 @@ def ofensores(request: Request, user=Depends(require_user)):
 
 
 def _casos_do_advogado(key):
+    import psycopg
     with pool.connection() as c, c.cursor() as cur:
-        cur.execute("""select cnj, distribuido_em, uf, irregularidades from ofensores_casos_advogado where lawyer_key=%s""", (key,))
-        rows = [dict(cnj=r[0], d=_val(r[1]), uf=r[2], irr=r[3] or []) for r in cur.fetchall()]
+        try:
+            cur.execute("""select cnj, distribuido_em, uf, irregularidades, elaw_advogado, divergencia from ofensores_casos_advogado where lawyer_key=%s""", (key,))
+            rows = [dict(cnj=r[0], d=_val(r[1]), uf=r[2], irr=r[3] or [], ea=r[4], dv=r[5]) for r in cur.fetchall()]
+        except psycopg.errors.UndefinedColumn:  # entre o deploy e a primeira rodada da ETL que cria as colunas
+            c.rollback()
+            cur.execute("""select cnj, distribuido_em, uf, irregularidades from ofensores_casos_advogado where lawyer_key=%s""", (key,))
+            rows = [dict(cnj=r[0], d=_val(r[1]), uf=r[2], irr=r[3] or [], ea=None, dv=None) for r in cur.fetchall()]
     # prioriza quem tem irregularidade (mais regras primeiro) e, dentro do grupo, o mais recente
     com = sorted([x for x in rows if x["irr"]], key=lambda x: (-len(x["irr"]), _neg(x["d"])))
     sem = sorted([x for x in rows if not x["irr"]], key=lambda x: _neg(x["d"]))
     return com + sem
+
+
+_DIV = {"sem_no_elaw": "e-law sem advogado (JAPI tem): ajustar cadastro no e-law",
+        "nome_diferente": "Advogado do e-law difere da JAPI: ajustar cadastro no e-law"}
 
 
 def _neg(d):
@@ -357,9 +367,10 @@ def ofensores_casos_csv(key: str, user=Depends(require_user)):
     import csv, io
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";")
-    w.writerow(["CNJ", "Distribuído em", "UF", "Irregularidades", "Link na plataforma"])
+    w.writerow(["CNJ", "Distribuído em", "UF", "Irregularidades", "Divergência e-law × JAPI", "Advogado no e-law", "Link na plataforma"])
     for x in _casos_do_advogado(key):
         w.writerow([x["cnj"], x["d"] or "", x["uf"] or "", " | ".join(x["irr"]),
+                    _DIV.get(x.get("dv"), ""), x.get("ea") or "",
                     f"https://www.app.getenter.ai/cases/{x['cnj']}?customer=nio&tab=irregularity-audit"])
     nome = re.sub(r"[^a-z0-9]+", "-", key.lower()).strip("-")[:40] or "advogado"
     return Response(("\ufeff" + buf.getvalue()).encode("utf-8"), media_type="text/csv; charset=utf-8",

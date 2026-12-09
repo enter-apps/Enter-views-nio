@@ -274,3 +274,17 @@ def test_teia_planejamento_incremental():
     f2 = teia.planejar(date(2026, 12, 9), ["1", "2"], ch)
     ordem = [(o, i) for o, i, _, _, _ in f2]
     assert ordem.index(("tim", "2026-05-01")) > ordem.index(("claro", "2026-01-01"))  # delta pequeno fica no fim da fila
+
+
+def test_divergencias_elaw_x_japi():
+    from etl.ofensores import divergencias
+    elaw = [dict(cnj="1", advogado_adverso="NÃO HÁ", autor="Fulano"), dict(cnj="2", advogado_adverso="Maria Souza", autor="X"),
+            dict(cnj="3", advogado_adverso="Joao Lima", autor="X"), dict(cnj="4", advogado_adverso="NÃO HÁ", autor="X"),
+            dict(cnj="5", advogado_adverso="Ana Paula", autor="X")]
+    japi = [dict(cnj="1", advogado="Pedro Alves"), dict(cnj="2", advogado="Carlos Dias"), dict(cnj="3", advogado="João Lima"),
+            dict(cnj="4", advogado="Gianmarco Costabeber")]
+    d = divergencias(elaw, japi)
+    assert d["1"] == ("", "sem_no_elaw") and d["2"] == ("Maria Souza", "nome_diferente")
+    assert "3" not in d  # mesmo advogado (acento)
+    assert "4" not in d  # JAPI trouxe nome excluído: fica NÃO HÁ, sem divergência a corrigir
+    assert "5" not in d  # JAPI sem advogado
