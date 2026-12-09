@@ -253,11 +253,18 @@ def _estagio(o, tem_dossie, possivel):
     return "possivel" if possivel else "sem_indicio"
 
 
-def _montar_ofensores(cur):
-    cur.execute("""select lawyer_key, nome, oabs, oab_principal, uf, casos_total, casos_ativos, enter_casos_90d, enter_clientes,
-                   kpis, irregularidades, motivos, possivel, tendencia from ofensores_advogados""")
+def _montar_ofensores(cur, sfx=""):
+    """sfx: '' = escopo e-law (padrão); '_todos' = JAPI inteira (só a Enter pede)."""
+    import psycopg
+    try:
+        cur.execute(f"""select lawyer_key, nome, oabs, oab_principal, uf, casos_total, casos_ativos, enter_casos_90d, enter_clientes,
+                       kpis, irregularidades, motivos, possivel, tendencia, casos_fora_elaw from ofensores_advogados{sfx}""")
+    except psycopg.errors.UndefinedColumn:  # entre o deploy e a primeira rodada da ETL que cria a coluna
+        cur.connection.rollback()
+        cur.execute("""select lawyer_key, nome, oabs, oab_principal, uf, casos_total, casos_ativos, enter_casos_90d, enter_clientes,
+                       kpis, irregularidades, motivos, possivel, tendencia, 0 from ofensores_advogados""")
     cand = {r[0]: dict(lawyer_key=r[0], nome=r[1], oabs=r[2], oab=r[3], uf=r[4], casos_total=r[5], casos_ativos=r[6],
-                       enter_casos_90d=r[7], enter_clientes=r[8], kpis=r[9], irregularidades=r[10], motivos=r[11], possivel=r[12], tendencia=r[13])
+                       enter_casos_90d=r[7], enter_clientes=r[8], kpis=r[9], irregularidades=r[10], motivos=r[11], possivel=r[12], tendencia=r[13], fora_elaw=r[14])
             for r in cur.fetchall()}
     cur.execute("""select lawyer_key, nome, oabs, indicado_em, enviado_em, aceito_em, aceito_cnj, direto_em, retirado_em, observacao, documentado
                    from ofensores_oficializados""")
@@ -276,14 +283,14 @@ def _montar_ofensores(cur):
         advs.append({**c, "lawyer_key": k, "nome": (o or {}).get("nome") or c.get("nome"), "oabs": (o or {}).get("oabs") or c.get("oabs") or [],
                      "estagio": estagio, "oficializacao": o})
     advs.sort(key=lambda a: (-(a.get("kpis") or {}).get("processes", {}).get("last90d", 0), a["nome"] or ""))
-    cur.execute("select mes, documentado, possivel, demais, total, advogados_documentados, advogados from ofensores_serie_mensal order by mes")
+    cur.execute(f"select mes, documentado, possivel, demais, total, advogados_documentados, advogados from ofensores_serie_mensal{sfx} order by mes")
     serie = [dict(mes=r[0], documentado=r[1], possivel=r[2], demais=r[3], total=r[4], advogados_documentados=r[5], advogados=r[6]) for r in cur.fetchall()]
     contagem = {}
     for a in advs:
         contagem[a["estagio"]] = contagem.get(a["estagio"], 0) + 1
-    cur.execute("select cnj, lawyer_keys, resultado, decidido_em, valor, trecho from ofensores_casos_desfecho order by decidido_em desc nulls last, cnj")
+    cur.execute(f"select cnj, lawyer_keys, resultado, decidido_em, valor, trecho from ofensores_casos_desfecho{sfx} order by decidido_em desc nulls last, cnj")
     desfechos = [dict(cnj=r[0], keys=r[1], r=r[2], d=_val(r[3]), v=float(r[4]) if r[4] is not None else None, t=r[5]) for r in cur.fetchall()]
-    cur.execute("select dados, tendencia_nio, rede from ofensores_concentracao where id=1")
+    cur.execute(f"select dados, tendencia_nio, rede from ofensores_concentracao{sfx} where id=1")
     cr = cur.fetchone()
     conc = (cr[0] if cr else None) or None
     if conc:
@@ -310,10 +317,12 @@ def _montar_ofensores(cur):
 
 
 @app.get("/api/ofensores")
-def ofensores(request: Request, user=Depends(require_user)):
+def ofensores(request: Request, escopo: str = "", user=Depends(require_user)):
+    sfx = _sfx(user, escopo)
     with pool.connection() as c, c.cursor() as cur:
         run = _last_run(cur, "ofensores")
-        corpo = _montar_ofensores(cur)
+        corpo = _montar_ofensores(cur, sfx)
+    corpo["escopo"] = "todos" if sfx else "elaw"
     corpo["atualizado_em"] = run[1].isoformat() if run else None
     corpo["pode_subir"] = _eh_enter(user)
     corpo["voce"] = user  # o próprio e-mail de quem pede, para conferir a liberação
@@ -321,15 +330,20 @@ def ofensores(request: Request, user=Depends(require_user)):
                     headers={"Cache-Control": "private, no-cache"})
 
 
-def _casos_do_advogado(key):
+def _sfx(user, escopo):
+    """Escopo padrão = só casos que estão no e-law. 'todos' (JAPI inteira) só vale para a Enter; qualquer outro pedido volta ao padrão."""
+    return "_todos" if escopo == "todos" and _eh_enter(user) else ""
+
+
+def _casos_do_advogado(key, sfx=""):
     import psycopg
     with pool.connection() as c, c.cursor() as cur:
         try:
-            cur.execute("""select cnj, distribuido_em, uf, irregularidades, elaw_advogado, divergencia from ofensores_casos_advogado where lawyer_key=%s""", (key,))
+            cur.execute(f"""select cnj, distribuido_em, uf, irregularidades, elaw_advogado, divergencia from ofensores_casos_advogado{sfx} where lawyer_key=%s""", (key,))
             rows = [dict(cnj=r[0], d=_val(r[1]), uf=r[2], irr=r[3] or [], ea=r[4], dv=r[5]) for r in cur.fetchall()]
         except psycopg.errors.UndefinedColumn:  # entre o deploy e a primeira rodada da ETL que cria as colunas
             c.rollback()
-            cur.execute("""select cnj, distribuido_em, uf, irregularidades from ofensores_casos_advogado where lawyer_key=%s""", (key,))
+            cur.execute(f"""select cnj, distribuido_em, uf, irregularidades from ofensores_casos_advogado{sfx} where lawyer_key=%s""", (key,))
             rows = [dict(cnj=r[0], d=_val(r[1]), uf=r[2], irr=r[3] or [], ea=None, dv=None) for r in cur.fetchall()]
     # prioriza quem tem irregularidade (mais regras primeiro) e, dentro do grupo, o mais recente
     com = sorted([x for x in rows if x["irr"]], key=lambda x: (-len(x["irr"]), _neg(x["d"])))
@@ -358,18 +372,18 @@ def ofensores_teia(user=Depends(require_user)):
 
 
 @app.get("/api/ofensores/casos")
-def ofensores_casos(key: str, user=Depends(require_user)):
-    return Response(json.dumps(_casos_do_advogado(key), separators=(",", ":")).encode(), media_type="application/json",
+def ofensores_casos(key: str, escopo: str = "", user=Depends(require_user)):
+    return Response(json.dumps(_casos_do_advogado(key, _sfx(user, escopo)), separators=(",", ":")).encode(), media_type="application/json",
                     headers={"Cache-Control": "private, no-cache"})
 
 
 @app.get("/api/ofensores/casos.csv")
-def ofensores_casos_csv(key: str, user=Depends(require_user)):
+def ofensores_casos_csv(key: str, escopo: str = "", user=Depends(require_user)):
     import csv, io
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";")
     w.writerow(["CNJ", "Distribuído em", "UF", "Irregularidades", "Divergência e-law × JAPI", "Advogado no e-law", "Link na plataforma"])
-    for x in _casos_do_advogado(key):
+    for x in _casos_do_advogado(key, _sfx(user, escopo)):
         w.writerow([x["cnj"], x["d"] or "", x["uf"] or "", " | ".join(x["irr"]),
                     _DIV.get(x.get("dv"), ""), x.get("ea") or "",
                     f"https://www.app.getenter.ai/cases/{x['cnj']}?customer=nio&tab=irregularity-audit"])

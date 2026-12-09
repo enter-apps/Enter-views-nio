@@ -255,3 +255,12 @@ CREATE TABLE IF NOT EXISTS teia_grafo (
     grafo       jsonb       NOT NULL,
     gerado_em   timestamptz NOT NULL DEFAULT now()
 );
+
+-- Escopo e-law (09/12/2026): o padrão só conta casos que estão no e-law (base_elaw_nio_enter_legado); a Enter pode ligar de volta os
+-- casos só da JAPI (ex.: agravo/2ª instância com outro número). O escopo "todos" fica nas cópias *_todos das mesmas tabelas.
+ALTER TABLE ofensores_advogados ADD COLUMN IF NOT EXISTS casos_fora_elaw int NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS ofensores_advogados_todos (LIKE ofensores_advogados INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS ofensores_concentracao_todos (LIKE ofensores_concentracao INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS ofensores_casos_desfecho_todos (LIKE ofensores_casos_desfecho INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS ofensores_casos_advogado_todos (LIKE ofensores_casos_advogado INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS ofensores_serie_mensal_todos (LIKE ofensores_serie_mensal INCLUDING ALL);

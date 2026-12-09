@@ -316,3 +316,12 @@ def test_nomes_parecidos_suaviza_abreviacao_e_digitacao():
     assert not p("NATHALIA CAROLYNA RANGEL BATISTA", "Nathalia Carolyna Soares Pereira")
     assert not p("ERIKA CAVALCANTE GAMA", "Marco Augusto de Argenton e Queiroz")
     assert not p("Maria Silva", "Mario Souza") and not p("João", "João Silva")
+
+
+def test_escopo_elaw_tira_casos_so_da_japi():
+    from etl.ofensores import so_elaw
+    elaw = [{"cnj": "A"}, {"cnj": "B"}]
+    japi = [{"cnj": "A"}, {"cnj": "A"}, {"cnj": "C"}]
+    casos = [{"cnj": "A"}, {"cnj": "C"}]
+    j, c, solo = so_elaw(elaw, japi, casos)
+    assert [r["cnj"] for r in j] == ["A", "A"] and [r["cnj"] for r in c] == ["A"] and solo == {"C"}
