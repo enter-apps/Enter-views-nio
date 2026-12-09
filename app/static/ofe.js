@@ -1,6 +1,6 @@
 
 window.NioOfe = class extends DCLogic {
-  constructor(p){ super(p); this.state={sel:'',grp:'',q:'',pdf:'',upKey:'',upNome:'',upOab:'',upUf:'',upTipo:'nova',upNota:'',upFile:null,upMsg:'',upBusy:false,delId:'',dcF:'ie',dcAll:false,dcOpen:'',upQ:'',concN:60,cxN:10,serieM:'proc',candAll:false,cx:null,dcSort:'d',dcDir:'desc',asNio:(()=>{try{return localStorage.getItem('nio_visao')==='nio'}catch(e){return false}})()}; }
+  constructor(p){ super(p); this.state={sel:'',grp:'',q:'',pdf:'',upKey:'',upNome:'',upOab:'',upUf:'',upTipo:'nova',upNota:'',upFile:null,upMsg:'',upBusy:false,delId:'',dcF:'ie',dcAll:false,dcOpen:'',upQ:'',concN:60,cxN:5,serieM:'proc',candAll:false,cx:null,dcSort:'d',dcDir:'desc',asNio:(()=>{try{return localStorage.getItem('nio_visao')==='nio'}catch(e){return false}})()}; }
   renderVals(){
     const st=this.state;
     const D=(typeof window!=='undefined'&&window.__OFE__)||{advogados:[],serie:[],contagem:{},concentracao:null,rede:null};
@@ -108,7 +108,7 @@ window.NioOfe = class extends DCLogic {
     const candAll=A.filter(a=>a.estagio==='possivel'||a.estagio==='aguardando_analise').sort((a,b)=>((b.kpis||{}).processes||{}).last90d-((a.kpis||{}).processes||{}).last90d);
     const candAllN=candAll.length;
     const cand=(st.candAll?candAll:candAll.slice(0,8)).map(a=>{const k=a.kpis||{},p=k.processes||{},t=k.avgClaim||{},s=k.sumClaim||{};const on=a.lawyer_key===selK&&!!st.sel;
-      return{pick:()=>{this.setState({sel:a.lawyer_key,grp:'all',dcAll:false,dcOpen:'',cxN:10});},rowSt:'grid-template-columns:2.2fr .9fr .9fr .9fr .8fr .8fr .8fr 1.3fr;cursor:pointer;'+(on?'background:#EEF9E2;box-shadow:inset 3px 0 0 #32E000;':''),name:a.nome||'(sem nome)',oab:'OAB '+oabT((a.oabs||[])[0]),p:fmt(p.last90d),dp:dlt(p.changePct),dpt:p.changePct==null?'sem base anterior':pctTxt(p.changePct)+' vs 90d ant.',tk:money(t.last90d),dt:dlt(t.changePct),dtt:pctTxt(t.changePct),sm:money(s.last90d),ds:dlt(s.changePct),dst:pctTxt(s.changePct),pa:k.casesPerAuthor==null?'–':k.casesPerAuthor.toLocaleString('pt-BR'),au:fmt(k.distinctAuthors),mu:fmt(k.authorsWithMultiple),
+      return{pick:()=>{this.setState({sel:a.lawyer_key,grp:'all',dcAll:false,dcOpen:'',cxN:5});},rowSt:'grid-template-columns:2.2fr .9fr .9fr .9fr .8fr .8fr .8fr 1.3fr;cursor:pointer;'+(on?'background:#EEF9E2;box-shadow:inset 3px 0 0 #32E000;':''),name:a.nome||'(sem nome)',oab:'OAB '+oabT((a.oabs||[])[0]),p:fmt(p.last90d),dp:dlt(p.changePct),dpt:p.changePct==null?'sem base anterior':pctTxt(p.changePct)+' vs 90d ant.',tk:money(t.last90d),dt:dlt(t.changePct),dtt:pctTxt(t.changePct),sm:money(s.last90d),ds:dlt(s.changePct),dst:pctTxt(s.changePct),pa:k.casesPerAuthor==null?'–':k.casesPerAuthor.toLocaleString('pt-BR'),au:fmt(k.distinctAuthors),mu:fmt(k.authorsWithMultiple),
         sit:'display:inline-block;border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:800;background:#1A7200;color:#fff',sitt:'Possível ofensor',why:(a.motivos||[]).slice(0,2).map(m=>MOT[m]||m).join(' · ')||'irregularidades'};});
     const candMoreOn=candAllN>8,candMoreLabel=st.candAll?'Mostrar menos':'Mostrar todos ('+candAllN+')',candMore=()=>this.setState({candAll:!st.candAll});
     // ---------- casos do advogado selecionado (irregularidades do Superhuman primeiro) ----------
@@ -117,7 +117,7 @@ window.NioOfe = class extends DCLogic {
     const cxOn=!!st.sel&&!!selK&&!!(SA.lawyer_key||SN.key)&&cxAll!==null&&cxAll.length>0;
     const cxLoading=!!st.sel&&!!selK&&cxAll===null;
     const cxComIrr=cxAll?cxAll.filter(x=>x.irr&&x.irr.length).length:0;
-    const cxN=st.cxN||10;
+    const cxN=st.cxN||5;
     const _fd=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'–';
     const cxRows=(cxAll||[]).slice(0,cxN).map(x=>({cnj:x.cnj,d:_fd(x.d),uf:x.uf||'–',irr:(x.irr||[]).length?x.irr.join(' · '):'Sem irregularidade apontada',irrSt:'font-size:11.5px;margin-top:2px;'+((x.irr||[]).length?'font-weight:700;color:#FFB4A0':'color:#D6E3D8;opacity:.7'),lk:'https://www.app.getenter.ai/cases/'+encodeURIComponent(x.cnj)+'?customer=nio&tab=irregularity-audit'}));
     const cxTitle=(SN.name||SA.nome||'')+' · '+(cxAll?cxAll.length:0)+' processos'+(cxComIrr?' · '+cxComIrr+' com irregularidade':'');

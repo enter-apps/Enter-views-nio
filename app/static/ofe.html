@@ -108,7 +108,7 @@
    <template data-for="netNodes" data-as="n"><g class="nd" onClick="{{n.pick}}"><circle cx="{{n.x}}" cy="{{n.y}}" r="{{n.hr}}" fill="url(#halo)" opacity="{{n.ho}}"></circle><circle cx="{{n.x}}" cy="{{n.y}}" r="{{n.r}}" fill="{{n.f}}" stroke="{{n.sk}}" stroke-width="{{n.sw}}" opacity="{{n.op}}"><title>{{n.t}}</title></circle></g></template>
   </svg>
  </div>
-  <aside style="border-left:1px solid rgba(214,227,216,.15);padding:24px 24px 26px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));display:flex;flex-direction:column;gap:20px;min-width:0">
+  <aside style="max-height:760px;overflow-y:auto;border-left:1px solid rgba(214,227,216,.15);padding:24px 24px 26px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));display:flex;flex-direction:column;gap:20px;min-width:0">
    <div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C3FF05">Advogado</span><span style="{{selPill}}">{{selStage}}</span></div>
     <div style="font-size:22px;font-weight:800;letter-spacing:-0.02em;margin-top:10px;line-height:1.2">{{selName}}</div>
