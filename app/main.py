@@ -276,8 +276,8 @@ def _montar_ofensores(cur):
         advs.append({**c, "lawyer_key": k, "nome": (o or {}).get("nome") or c.get("nome"), "oabs": (o or {}).get("oabs") or c.get("oabs") or [],
                      "estagio": estagio, "oficializacao": o})
     advs.sort(key=lambda a: (-(a.get("kpis") or {}).get("processes", {}).get("last90d", 0), a["nome"] or ""))
-    cur.execute("select mes, documentado, possivel, demais, total, advogados_documentados from ofensores_serie_mensal order by mes")
-    serie = [dict(mes=r[0], documentado=r[1], possivel=r[2], demais=r[3], total=r[4], advogados_documentados=r[5]) for r in cur.fetchall()]
+    cur.execute("select mes, documentado, possivel, demais, total, advogados_documentados, advogados from ofensores_serie_mensal order by mes")
+    serie = [dict(mes=r[0], documentado=r[1], possivel=r[2], demais=r[3], total=r[4], advogados_documentados=r[5], advogados=r[6]) for r in cur.fetchall()]
     contagem = {}
     for a in advs:
         contagem[a["estagio"]] = contagem.get(a["estagio"], 0) + 1

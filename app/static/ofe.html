@@ -37,9 +37,9 @@
 
 <!-- V1 -->
 <section style="background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(25,43,28,.06),0 12px 32px rgba(25,43,28,.08);border:1px solid rgba(25,43,28,.07);padding:28px 32px;position:relative">
- <div class="vtag">Processos por mês de distribuição</div>
- <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px"><h2>Quanto entra por mês e quanto vem de ofensores</h2></div>
- <p class="sub">Cada barra é o mês de distribuição do processo (data de distribuição no e-law, não a de cadastro) contra a Nio, nos últimos 12 meses, separados pelo tipo do advogado.<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Fonte: base_elaw_nio (data de distribuição e advogado da parte autora). O caso conta uma vez, na categoria mais forte entre os advogados dele. A classificação de hoje vale para os meses passados.</span></span></p>
+ <div class="vtag">{{serieTit}}</div>
+ <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px"><h2>Quanto entra por mês e quanto vem de ofensores</h2><div style="display:flex;gap:8px;margin-left:auto"><template data-for="serieBtns" data-as="b"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></template></div></div>
+ <p class="sub">{{serieSub}}<span class="nio-i"><b tabindex="0" aria-label="Mais informações">i</b><span role="tooltip">Fonte: base_elaw_nio (data de distribuição e advogado da parte autora). O caso conta uma vez, na categoria mais forte entre os advogados dele. A classificação de hoje vale para os meses passados.</span></span></p>
   <div style="position:relative;height:300px;margin:28px 52px 0 48px">
   <template data-for="mgrid" data-as="g">
    <div style="{{g.style}}"></div>

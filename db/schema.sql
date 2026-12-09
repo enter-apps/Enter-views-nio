@@ -225,6 +225,7 @@ CREATE TABLE IF NOT EXISTS ofensores_casos_advogado (
   PRIMARY KEY (lawyer_key, cnj));
 CREATE TABLE IF NOT EXISTS ofensores_serie_mensal (
   mes text PRIMARY KEY, documentado int, possivel int, demais int, total int, advogados_documentados int);
+ALTER TABLE ofensores_serie_mensal ADD COLUMN IF NOT EXISTS advogados jsonb;
 -- Carga manual (cópia do task-manager): advogados já oficializados com a Nio e seus dossiês.
 CREATE TABLE IF NOT EXISTS ofensores_oficializados (
   lawyer_key text PRIMARY KEY, nome text NOT NULL, oabs jsonb NOT NULL DEFAULT '[]',

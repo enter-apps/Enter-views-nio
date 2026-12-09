@@ -126,7 +126,7 @@ def main(force=False):
         realm = {"realm": config.JAPI_NIO_REALM_ID}
         with sources.connect() as src, src.cursor() as cur:
             cur.execute("select max(data_input) from ai_deployment.base_elaw_nio")
-            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r6"  # r6 = casos por advogado
+            version = f"{cur.fetchone()[0]}|{today.isoformat()}|r7"  # r7 = série de advogados por mês
             if not force and common.last_version(app, "ofensores") == version:
                 common.skip(app, run_id, version); print("ofensores: sem carga nova"); return
             elaw = _rows(cur, "ofensores-casos.sql")
@@ -206,8 +206,8 @@ def main(force=False):
                           [(k, cs["cnj"], cs["d"] or None, cs.get("uf"), json.dumps(sorted(por_cnj.get(cs["cnj"], ()))))
                            for k in ({r["lawyer_key"] for r in keep} | set(aceitos)) if k in ref for cs in ref[k]["cases"]])
             c.execute("delete from ofensores_serie_mensal")
-            c.executemany("insert into ofensores_serie_mensal (mes,documentado,possivel,demais,total,advogados_documentados) values (%s,%s,%s,%s,%s,%s)",
-                          [(p["month"], p["documentado"], p["possivel"], p["demais"], p["total"], p["advogados_documentados"]) for p in serie])
+            c.executemany("insert into ofensores_serie_mensal (mes,documentado,possivel,demais,total,advogados_documentados,advogados) values (%s,%s,%s,%s,%s,%s,%s)",
+                          [(p["month"], p["documentado"], p["possivel"], p["demais"], p["total"], p["advogados_documentados"], json.dumps(p["advogados"])) for p in serie])
         common.ok(app, run_id, version, len(result), len(keep), 0)
         print(f"ofensores ok: {len(result)} advogados, {len(keep)} com indício/oficializados")
     except Exception:

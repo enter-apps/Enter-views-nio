@@ -200,6 +200,7 @@ def monthly_series(cases, lawyers, today: date, months=12):
     while len(ms) < months:
         ms.insert(0, prev(ms[0]))
     pts = {m: dict(month=m, documentado=0, possivel=0, demais=0, total=0, advogados_documentados=0) for m in ms}
+    adv_mes = {m: set() for m in ms}  # advogados distintos com processo distribuído no mês
     last = lambda m: (date(int(m[:4]) + (int(m[5:]) == 12), int(m[5:]) % 12 + 1, 1) - timedelta(days=1)).isoformat()
     seen = set()
     for c in cases:
@@ -211,6 +212,7 @@ def monthly_series(cases, lawyers, today: date, months=12):
             continue
         seen.add(c["cnj"])
         end = last(p["month"])
+        adv_mes[p["month"]].update(k for k in c["keys"] if k in lawyers)
         ls = [lawyers[k] for k in c["keys"] if k in lawyers]
         if any(l["accepted_on"] and l["accepted_on"] <= end for l in ls):
             p["documentado"] += 1
@@ -223,6 +225,18 @@ def monthly_series(cases, lawyers, today: date, months=12):
     for p in pts.values():
         end = last(p["month"])
         p["advogados_documentados"] = sum(1 for a in acc if a <= end)
+        # advogados do mês, cada um na categoria mais forte (mesma regra dos processos)
+        a = dict(documentado=0, possivel=0, demais=0)
+        for k in adv_mes[p["month"]]:
+            l = lawyers[k]
+            if l["accepted_on"] and l["accepted_on"] <= end:
+                a["documentado"] += 1
+            elif l["possible_now"] or l["accepted_on"] or l.get("documented"):
+                a["possivel"] += 1
+            else:
+                a["demais"] += 1
+        a["total"] = a["documentado"] + a["possivel"] + a["demais"]
+        p["advogados"] = a
     return [pts[m] for m in ms]
 
 

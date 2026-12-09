@@ -146,3 +146,11 @@ def test_casos_por_autor_e_so_indicador():
     facts = {c["cnj"]: dict(claim=None, authors=["mesmo"]) for c in cases}
     s = lawyer_signals(cases, facts, ["PA"], T)
     assert s["kpis"]["casesPerAuthor"] == 2.0 and "cases_per_author" not in s["reasons"] and not s["possible"]
+
+
+def test_serie_mensal_conta_advogados_distintos():
+    from etl.ofensores_rules import monthly_series
+    cases = [dict(cnj="1", d="2026-11-05", keys=["a"]), dict(cnj="2", d="2026-11-10", keys=["a", "b"]), dict(cnj="3", d="2026-11-12", keys=["c"])]
+    lw = {"a": dict(possible_now=True, accepted_on=None), "b": dict(possible_now=False, accepted_on=None), "c": dict(possible_now=False, accepted_on=None)}
+    nov = next(p for p in monthly_series(cases, lw, T) if p["month"] == "2026-11")
+    assert nov["advogados"] == dict(documentado=0, possivel=1, demais=2, total=3) and nov["total"] == 3
