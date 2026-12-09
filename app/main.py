@@ -307,6 +307,7 @@ def ofensores(request: Request, user=Depends(require_user)):
         corpo = _montar_ofensores(cur)
     corpo["atualizado_em"] = run[1].isoformat() if run else None
     corpo["pode_subir"] = _eh_enter(user)
+    corpo["voce"] = user  # o próprio e-mail de quem pede, para conferir a liberação
     return Response(json.dumps(corpo, separators=(",", ":")).encode(), media_type="application/json",
                     headers={"Cache-Control": "private, no-cache"})
 
