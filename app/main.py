@@ -295,6 +295,15 @@ def _montar_ofensores(cur):
         est = {a["lawyer_key"]: a["estagio"] for a in advs}
         for n in rede["nodes"]:
             n["estagio"] = est.get(n["key"], "sem_indicio")
+        # oficializado sempre aparece na teia, mesmo fora dos maiores volumes que a cópia desenhou
+        presentes = {n["key"] for n in rede["nodes"]}
+        for a in advs:
+            if a["estagio"] in ("documentado", "aguardando_nio") and a["lawyer_key"] not in presentes:
+                o0 = (a.get("oabs") or [{}])[0]
+                rede["nodes"].append(dict(key=a["lawyer_key"], name=a.get("nome"), oab=o0.get("number"), uf=o0.get("uf"),
+                                          cases90d=int(((a.get("kpis") or {}).get("processes") or {}).get("last90d") or 0),
+                                          estagio=a["estagio"]))
+                rede["hidden"] = max(0, (rede.get("hidden") or 0) - 1)
     return {"advogados": advs, "serie": serie, "dossies": dossies, "contagem": contagem,
             "concentracao": conc, "tendencia_nio": cr[1] if cr else None, "rede": rede, "desfechos": desfechos,
             "ativos_com_ofensor": sum(a.get("casos_ativos") or 0 for a in advs if a["estagio"] == "documentado")}
