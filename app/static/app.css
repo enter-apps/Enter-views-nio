@@ -53,3 +53,8 @@ to{transform:rotate(360deg)}
 .nd{cursor:pointer;transition:opacity .15s}
 .nd:hover{opacity:.85}
 
+
+/* teia: as ligações se desenham em sequência e recomeçam, como um gif */
+@keyframes nioEdge{0%{stroke-dashoffset:1;opacity:0}6%{opacity:1}30%{stroke-dashoffset:0;opacity:1}86%{stroke-dashoffset:0;opacity:1}96%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:1;opacity:0}}
+.nio-edge{stroke-dasharray:1;stroke-dashoffset:1;animation:nioEdge 10s ease-in-out infinite both}
+@media (prefers-reduced-motion:reduce){.nio-edge{animation:none;stroke-dashoffset:0}}

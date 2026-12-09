@@ -51,12 +51,12 @@ window.NioOfe = class extends DCLogic {
     const pos={};['d','p','n'].forEach((g,gi)=>{const arr=byG[g];arr.forEach((n,i)=>{const ang=(i/Math.max(arr.length,1))*Math.PI*2+gi*0.7+((hash(n.key)%100)/100-.5)*.35;const r=rings[g][0]+((hash(n.key+'r')%100)/100)*(rings[g][1]-rings[g][0]);pos[n.key]={x:CX+Math.cos(ang)*r*1.4,y:CY+Math.sin(ang)*r*.86};});});
     {const ks=Object.keys(pos);if(ks.length){const mx=ks.reduce((a,k)=>a+pos[k].x,0)/ks.length-CX,my=ks.reduce((a,k)=>a+pos[k].y,0)/ks.length-CY;ks.forEach(k=>{pos[k].x-=mx;pos[k].y-=my;});}}
     const nodeOf={};N.forEach(n=>nodeOf[n.key]=n);
-    const grp=st.grp||(byG.d.length?'d':'all');
+    const grp=st.grp||'all';
     const vis=n=>grp==='all'||grpOf(n.estagio)===grp;
     const deg={};(R.edges||[]).forEach(e=>{deg[e.a]=(deg[e.a]||0)+e.shared;deg[e.b]=(deg[e.b]||0)+e.shared;});
     const first=(byG.d.slice().sort((a,b)=>b.cases90d-a.cases90d)[0])||(N.slice().sort((a,b)=>b.cases90d-a.cases90d)[0]);
     const selK=st.sel&&(nodeOf[st.sel]||byKey[st.sel])?st.sel:(first?first.key:'');
-    const netEdges=(R.edges||[]).filter(e=>pos[e.a]&&pos[e.b]&&vis(nodeOf[e.a])&&vis(nodeOf[e.b])).map(e=>{const a=pos[e.a],b=pos[e.b],hl=selK&&(e.a===selK||e.b===selK);return{x1:a.x.toFixed(1),y1:a.y.toFixed(1),x2:b.x.toFixed(1),y2:b.y.toFixed(1),c:hl?'#C3FF05':'#32E000',w:(e.strong?2.4:1.1).toFixed(1),o:hl?'.95':selK?'.14':'.32'};});
+    const netEdges=(R.edges||[]).filter(e=>pos[e.a]&&pos[e.b]&&vis(nodeOf[e.a])&&vis(nodeOf[e.b])).map((e,i,arr)=>{const a=pos[e.a],b=pos[e.b],hl=selK&&(e.a===selK||e.b===selK);return{dl:(i/Math.max(arr.length,1)*4).toFixed(2),x1:a.x.toFixed(1),y1:a.y.toFixed(1),x2:b.x.toFixed(1),y2:b.y.toFixed(1),c:hl?'#C3FF05':'#32E000',w:(e.strong?2.4:1.1).toFixed(1),o:hl?'.95':selK?'.14':'.32'};});
     const netNodes=N.map(n=>{const P=pos[n.key],g=grpOf(n.estagio),gg=G[g],r=6+Math.sqrt(n.cases90d)*3,on=vis(n),sel=n.key===selK;
       return{x:P.x.toFixed(1),y:P.y.toFixed(1),r:r.toFixed(1),hr:(r*2.6).toFixed(1),ho:on?String(gg.halo):'0',f:gg.f,sk:sel?'#FFFFFF':gg.sk,sw:sel?'3':'1.2',op:on?'1':'.12',t:(n.name||'(sem nome)')+' · '+(PILL[n.estagio]||gg.n)+' · '+n.cases90d+' casos na Nio em 90 dias',pick:()=>this.setState({sel:n.key})};});
     const cn=g=>N.filter(n=>grpOf(n.estagio)===g).length;
