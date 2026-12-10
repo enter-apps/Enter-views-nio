@@ -47,6 +47,14 @@ def localiza(cep_ibge, uf, comarca):
     return (ib, "comarca") if ib else ("", "sem_localizacao")
 
 
+def duas_oticas(cep_ibge, uf, comarca):
+    """As duas óticas ficam separadas, nunca misturadas num só número:
+    cep     = onde o cliente mora (só casos da base Enter com CEP válido);
+    comarca = onde o processo tramita (todos os casos do RJ cuja comarca vira município).
+    Cada ótica tem a própria cobertura; '' = não localizado naquela ótica."""
+    return {"ibge_cep": cep_ibge or "", "ibge_comarca": ibge_da_comarca(uf, comarca)}
+
+
 def agrega_por_processo(obrigacoes):
     """obrigacoes: dicts {cnj, uf, comarca, tipo_pagamento, total_geral, status_obrigacao}. Soma por processo e grupo."""
     por = defaultdict(lambda: {"condenacao": 0.0, "acordo": 0.0, "garantia": 0.0, "em_aberto": 0.0, "n_obrigacoes": 0})

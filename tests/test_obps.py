@@ -23,3 +23,9 @@ def test_localizacao_cep_comarca_e_sem():
 def test_cobertura_comarca_rj_na_amostra_real_conhecida():
     assert len(R.MUN_RJ) == 92
     assert R.ibge_da_comarca("RJ", "Nova Iguaçu") == "3303500" and R.ibge_da_comarca("RJ", "Nilópolis") == "3303203"
+
+
+def test_duas_oticas_independentes():
+    assert R.duas_oticas("3301702", "RJ", "Nova Iguaçu") == {"ibge_cep": "3301702", "ibge_comarca": "3303500"}   # podem divergir
+    assert R.duas_oticas(None, "RJ", "Nilópolis") == {"ibge_cep": "", "ibge_comarca": "3303203"}
+    assert R.duas_oticas(None, "BA", "SALVADOR") == {"ibge_cep": "", "ibge_comarca": ""}
