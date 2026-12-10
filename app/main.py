@@ -191,6 +191,51 @@ def subsidios(request: Request, user=Depends(require_user)):
     return _servir(request, "subsidios", "subsidios", _montar_subsidios)
 
 
+AN_COLS = ["operadora","ano_mes","cod_ibge","municipio","classificacao","acessos_total","telefonia_fixa","internet_fixa",
+           "internet_cobre","internet_fibra","internet_outros"]
+AN_DESDE = "2019-01"          # histórico servido ao painel; a tabela guarda desde 2007 (ver docs/anatel.md)
+AN_CASOS_COLS = ["cod_ibge","ano_mes","n","n_elegivel","valor_pago","valor_causa"]
+
+
+def _montar_anatel(cur):
+    """Acessos da Anatel (mensal) + processos da Nio por município do CEP e mês de entrada (horário). Acesso é estoque:
+    o painel compara a ÚLTIMA foto de acessos com processos de uma janela, nunca soma meses de acessos."""
+    acessos, n = _colunar(cur, f"select {','.join(AN_COLS)} from anatel_acessos where ano_mes >= %s order by ano_mes, operadora, cod_ibge",
+                          AN_COLS, (AN_DESDE,))
+    casos, nc = _colunar(cur, """select coalesce(municipio_ibge::text,'') as cod_ibge, to_char(data_entrada,'YYYY-MM') as ano_mes, count(*),
+                  count(*) filter (where elegivel), sum(valor_pago), sum(valor_causa)
+                  from entradas_snapshot where data_entrada is not null group by 1, 2 order by 2, 1""", AN_CASOS_COLS)
+    cur.execute("""select count(*), count(*) filter (where municipio_ibge is not null), count(*) filter (where cep_status='ok'),
+                   count(*) filter (where cep_status='sem_cep'), count(*) filter (where cep_status='sem_documento'),
+                   count(*) filter (where valor_pago is not null)
+                   from entradas_snapshot""")
+    t = cur.fetchone()
+    cur.execute("select ultimo_mes, carga_em, bl_last_modified, tf_last_modified, cnpjs_fora_do_mapa from anatel_cargas order by id desc limit 1")
+    cg = cur.fetchone()
+    return {"n": n, "acessos": acessos, "n_casos": nc, "casos": casos,
+            "cobertura": {"total": t[0], "com_municipio": t[1], "cep_ok": t[2], "sem_cep": t[3], "sem_comprovante": t[4], "com_valor_pago": t[5]},
+            "anatel": {"ultimo_mes": cg[0], "carga_em": cg[1].isoformat(), "bl_publicado": cg[2], "tf_publicado": cg[3], "cnpjs_fora_do_mapa": cg[4]} if cg else None}
+
+
+@app.get("/api/anatel")
+def anatel(request: Request, user=Depends(require_user)):
+    # dois relógios: a Anatel muda 1x/mês, os processos a cada hora; o cache vale enquanto os DOIS runs forem os mesmos
+    with pool.connection() as c, c.cursor() as cur:
+        ra, re_ = _last_run(cur, "anatel"), _last_run(cur, "entradas")
+        if not ra or not re_:
+            raise HTTPException(503, "sem carga ainda")
+        chave = (ra[0], re_[0])
+        if _cache2.get("anatel", (None,))[0] != chave:
+            corpo = _montar_anatel(cur)
+            corpo["atualizado_em"] = max(ra[1], re_[1]).isoformat()
+            body = json.dumps(corpo, separators=(",", ":")).encode()
+            _cache2["anatel"] = (chave, body, '"%s"' % hashlib.sha1(body).hexdigest()[:16])
+    _, body, etag = _cache2["anatel"]
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers={"ETag": etag})
+    return Response(body, media_type="application/json", headers={"ETag": etag, "Cache-Control": "private, max-age=60"})
+
+
 AC_COLS = ["acordo_id","cnj","escritorio","fase","fase_ordem","rito","uf","assunto","origem","entrada_em","encerrado_em",
            "desfecho","motivo_recusa","tentativas","proposta_1","proposta_ultima","contra_ultima","valor_final","alcada_efetiva",
            "alcada_aprovada","audiencia_em","arquivado","submetido_em","apto_em","tem_proposta","sem_acao_registrada","elegivel","sub_objeto","valor_pago","subsidio_disp_em"]

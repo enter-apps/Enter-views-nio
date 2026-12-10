@@ -1,0 +1,237 @@
+{
+ "snapshot": {
+  "ultimo_mes": "2026-10",
+  "bl_zip_sha256": "90673aaefd9734fc87172f4cc553b67993ee6fd06d246267640e3140477ded73",
+  "tf_zip_sha256": "dc4ef7f4de92c6b8e66ac134ad067469ee038fd554fce8e95ebd7f1651647513"
+ },
+ "valores": {
+  "Nio|2008-12": {
+   "telefonia_fixa": 4561641,
+   "internet_fixa": 818508,
+   "internet_cobre": 752340,
+   "internet_fibra": 5221,
+   "internet_outros": 60947,
+   "total_baixada": 853549
+  },
+  "Vivo|2008-12": {
+   "telefonia_sem_municipio": 17486,
+   "telefonia_fixa": 0,
+   "internet_fixa": 32,
+   "internet_cobre": 0,
+   "internet_fibra": 0,
+   "internet_outros": 32
+  },
+  "Tim|2008-12": {
+   "telefonia_sem_municipio": 43766,
+   "telefonia_fixa": 0,
+   "internet_fixa": 10343,
+   "internet_cobre": 189,
+   "internet_fibra": 265,
+   "internet_outros": 9889,
+   "total_baixada": 430
+  },
+  "Claro|2008-12": {
+   "telefonia_sem_municipio": 550856,
+   "telefonia_fixa": 0,
+   "internet_fixa": 273229,
+   "internet_cobre": 9426,
+   "internet_fibra": 4188,
+   "internet_outros": 259615,
+   "total_baixada": 988
+  },
+  "Nio|2012-12": {
+   "telefonia_fixa": 3915582,
+   "internet_fixa": 1302216,
+   "internet_cobre": 1229522,
+   "internet_fibra": 2257,
+   "internet_outros": 70437,
+   "total_baixada": 1009703
+  },
+  "Vivo|2012-12": {
+   "telefonia_sem_municipio": 153470,
+   "telefonia_fixa": 0,
+   "internet_fixa": 91376,
+   "internet_cobre": 91174,
+   "internet_fibra": 191,
+   "internet_outros": 11
+  },
+  "Tim|2012-12": {
+   "telefonia_sem_municipio": 86456,
+   "telefonia_fixa": 0,
+   "internet_fixa": 15710,
+   "internet_cobre": 523,
+   "internet_fibra": 11335,
+   "internet_outros": 3852,
+   "total_baixada": 509
+  },
+  "Claro|2012-12": {
+   "telefonia_sem_municipio": 1282213,
+   "telefonia_fixa": 0,
+   "internet_fixa": 698383,
+   "internet_cobre": 9666,
+   "internet_fibra": 7486,
+   "internet_outros": 681231,
+   "total_baixada": 49632
+  },
+  "Nio|2016-12": {
+   "telefonia_fixa": 2889355,
+   "internet_fixa": 1312419,
+   "internet_cobre": 1211558,
+   "internet_fibra": 80423,
+   "internet_outros": 20438,
+   "total_baixada": 855203
+  },
+  "Vivo|2016-12": {
+   "telefonia_fixa": 389378,
+   "internet_fixa": 202026,
+   "internet_cobre": 194657,
+   "internet_fibra": 7258,
+   "internet_outros": 111,
+   "total_baixada": 98270
+  },
+  "Tim|2016-12": {
+   "telefonia_fixa": 106611,
+   "internet_fixa": 140628,
+   "internet_cobre": 133775,
+   "internet_fibra": 5159,
+   "internet_outros": 1694,
+   "total_baixada": 51376
+  },
+  "Claro|2016-12": {
+   "telefonia_fixa": 1612551,
+   "internet_fixa": 1049334,
+   "internet_cobre": 6050,
+   "internet_fibra": 13922,
+   "internet_outros": 1029362,
+   "total_baixada": 291364
+  },
+  "Nio|2020-12": {
+   "telefonia_fixa": 1819559,
+   "internet_fixa": 1085485,
+   "internet_cobre": 521792,
+   "internet_fibra": 548247,
+   "internet_outros": 15446,
+   "total_baixada": 725401
+  },
+  "Vivo|2020-12": {
+   "telefonia_fixa": 257942,
+   "internet_fixa": 220638,
+   "internet_cobre": 113527,
+   "internet_fibra": 106958,
+   "internet_outros": 153,
+   "total_baixada": 50104
+  },
+  "Tim|2020-12": {
+   "telefonia_fixa": 177238,
+   "internet_fixa": 179896,
+   "internet_cobre": 132855,
+   "internet_fibra": 46732,
+   "internet_outros": 309,
+   "total_baixada": 73164
+  },
+  "Claro|2020-12": {
+   "telefonia_fixa": 1147223,
+   "internet_fixa": 1129889,
+   "internet_cobre": 5809,
+   "internet_fibra": 30721,
+   "internet_outros": 1093359,
+   "total_baixada": 156382
+  },
+  "Nio|2024-12": {
+   "telefonia_fixa": 899431,
+   "internet_fixa": 838953,
+   "internet_cobre": 8197,
+   "internet_fibra": 813131,
+   "internet_outros": 17625,
+   "total_baixada": 497166
+  },
+  "Vivo|2024-12": {
+   "telefonia_fixa": 195888,
+   "internet_fixa": 320710,
+   "internet_cobre": 7224,
+   "internet_fibra": 312225,
+   "internet_outros": 1261,
+   "total_baixada": 15569
+  },
+  "Tim|2024-12": {
+   "telefonia_fixa": 86775,
+   "internet_fixa": 132745,
+   "internet_cobre": 12249,
+   "internet_fibra": 120495,
+   "internet_outros": 1,
+   "total_baixada": 33617
+  },
+  "Claro|2024-12": {
+   "telefonia_fixa": 902354,
+   "internet_fixa": 1270758,
+   "internet_cobre": 7160,
+   "internet_fibra": 127194,
+   "internet_outros": 1136404,
+   "total_baixada": 116420
+  },
+  "Nio|2025-03": {
+   "telefonia_fixa": 845660,
+   "internet_fixa": 827698,
+   "internet_cobre": 7617,
+   "internet_fibra": 802784,
+   "internet_outros": 17297,
+   "total_baixada": 485123
+  },
+  "Vivo|2025-03": {
+   "telefonia_fixa": 191316,
+   "internet_fixa": 332927,
+   "internet_cobre": 6315,
+   "internet_fibra": 325395,
+   "internet_outros": 1217,
+   "total_baixada": 14711
+  },
+  "Tim|2025-03": {
+   "telefonia_fixa": 90572,
+   "internet_fixa": 118956,
+   "internet_cobre": 8357,
+   "internet_fibra": 110548,
+   "internet_outros": 51,
+   "total_baixada": 30934
+  },
+  "Claro|2025-03": {
+   "telefonia_fixa": 883053,
+   "internet_fixa": 1288624,
+   "internet_cobre": 7184,
+   "internet_fibra": 146444,
+   "internet_outros": 1134996,
+   "total_baixada": 117493
+  },
+  "Nio|2026-08": {
+   "telefonia_fixa": 526837,
+   "internet_fixa": 671048,
+   "internet_cobre": 3733,
+   "internet_fibra": 664641,
+   "internet_outros": 2674,
+   "total_baixada": 357092
+  },
+  "Vivo|2026-08": {
+   "telefonia_fixa": 161477,
+   "internet_fixa": 395095,
+   "internet_cobre": 4741,
+   "internet_fibra": 389411,
+   "internet_outros": 943,
+   "total_baixada": 12104
+  },
+  "Tim|2026-08": {
+   "telefonia_fixa": 85052,
+   "internet_fixa": 114076,
+   "internet_cobre": 904,
+   "internet_fibra": 113121,
+   "internet_outros": 51,
+   "total_baixada": 30592
+  },
+  "Claro|2026-08": {
+   "telefonia_fixa": 739073,
+   "internet_fixa": 1376710,
+   "internet_cobre": 6872,
+   "internet_fibra": 317271,
+   "internet_outros": 1052567,
+   "total_baixada": 121547
+  }
+ }
+}
