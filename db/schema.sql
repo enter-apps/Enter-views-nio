@@ -267,3 +267,32 @@ CREATE TABLE IF NOT EXISTS ofensores_serie_mensal_todos (LIKE ofensores_serie_me
 -- "Recente": virou possível ofensor neste mês (regras recalculadas com data de referência no dia 1). Anel pulsante na rede de advogados.
 ALTER TABLE ofensores_advogados ADD COLUMN IF NOT EXISTS recente boolean NOT NULL DEFAULT false;
 ALTER TABLE ofensores_advogados_todos ADD COLUMN IF NOT EXISTS recente boolean NOT NULL DEFAULT false;
+
+-- ===== Anatel (carga mensal): acessos STFC + banda larga fixa do RJ por operadora/município/mês =====
+-- Acesso é um estoque (nunca somar meses). Telefonia sem município (2007-2013) fica com cod_ibge='' / 'Sem município'.
+CREATE TABLE IF NOT EXISTS anatel_acessos (
+  operadora       text NOT NULL,
+  ano_mes         text NOT NULL,          -- YYYY-MM
+  cod_ibge        text NOT NULL,          -- '' = sem município informado
+  municipio       text NOT NULL,
+  classificacao   text NOT NULL,          -- Baixada | Fora da Baixada | Sem município
+  acessos_total   integer NOT NULL,
+  telefonia_fixa  integer NOT NULL,
+  internet_fixa   integer NOT NULL,
+  internet_cobre  integer NOT NULL,
+  internet_fibra  integer NOT NULL,
+  internet_outros integer NOT NULL,
+  PRIMARY KEY (operadora, ano_mes, cod_ibge)
+);
+CREATE INDEX IF NOT EXISTS ix_anatel_mes ON anatel_acessos (ano_mes, operadora);
+
+-- Uma linha por carga bem-sucedida: de onde veio (Last-Modified/ETag/SHA-256 dos zips) e o que a validação avisou.
+CREATE TABLE IF NOT EXISTS anatel_cargas (
+  id bigserial PRIMARY KEY,
+  carga_em timestamptz NOT NULL DEFAULT now(),
+  run_id bigint,
+  bl_last_modified text, bl_etag text, bl_sha256 text, bl_bytes bigint,
+  tf_last_modified text, tf_etag text, tf_sha256 text, tf_bytes bigint,
+  ultimo_mes text, linhas int,
+  cnpjs_fora_do_mapa jsonb, validacao jsonb, membros jsonb
+);

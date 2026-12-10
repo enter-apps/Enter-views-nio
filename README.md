@@ -23,17 +23,18 @@ API /api/entradas (colunar, gzip, ETag, cache por carga)  →  navegador filtra 
 | Entradas | `python -m etl.run` | base_elaw_nio, extratores | `entradas_snapshot` | `0 * * * *` |
 | Subsídios | `python -m etl.subsidios` | nio_subsidios, task_manager (contestação e audiência), base_elaw_nio | `subsidios_snapshot`, `subsidios_casos_snapshot` (SLA e jornada), `tarefas_snapshot` (prazos) | `10 * * * *` (depois de Entradas) |
 | Acordos | `python -m etl.acordos` | exportação da Central de Acordos (`acordos_exportacao_*`) | `acordos_casos_snapshot`, `acordos_eventos_snapshot` | `*/15 * * * *` |
+| Anatel (mensal) | `python -m etl.anatel` | zips públicos da Anatel (acessos STFC + banda larga fixa, UF=RJ) | `anatel_acessos`, `anatel_cargas` | `0 9 * * *` (checa HEAD e pula se a Anatel não republicou; ver `docs/anatel.md`) |
 
 Cada execução grava uma linha em `etl_runs` (coluna `job`). `--force` ignora a checagem de versão. O que falta em Acordos está em `docs/ACORDOS-O-QUE-FALTA.md`.
 
 ## API
-`/api/entradas`, `/api/subsidios`, `/api/acordos` (colunar, gzip, ETag, cache por carga do job) e `/api/subsidios/export.csv?horizonte_du=5` (CNJ a CNJ, só elegíveis). Os filtros (célula, UF, objeto, subobjeto, operador) rodam no navegador sobre colunas que já vêm unidas ao snapshot de Entradas.
+`/api/entradas`, `/api/subsidios`, `/api/acordos`, `/api/anatel` (colunar, gzip, ETag, cache por carga do job) e `/api/subsidios/export.csv?horizonte_du=5` (CNJ a CNJ, só elegíveis). Os filtros (célula, UF, objeto, subobjeto, operador) rodam no navegador sobre colunas que já vêm unidas ao snapshot de Entradas.
 
 ## Serviços no Railway (mesmo repo)
 | Serviço | Start command | Observações |
 |---|---|---|
 | web | `railway.toml` (uvicorn) | healthcheck `/healthz` |
-| etl-entradas / etl-subsidios / etl-acordos | comandos da tabela acima | um serviço por job, cada um com seu Cron Schedule |
+| etl-entradas / etl-subsidios / etl-acordos / etl-anatel | comandos da tabela acima | um serviço por job, cada um com seu Cron Schedule |
 | Postgres | template Postgres | `DATABASE_URL` referenciada em todos; rodar `python db/migrate.py` a cada deploy |
 
 Variáveis: `DATABASE_URL` (app), `SOURCE_DATABASE_URL` (usuário **somente leitura** em ai_deployment, documents_service, black_pearl), `AUTH_MODE` (só `off` em dev).
